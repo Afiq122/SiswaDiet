@@ -634,10 +634,38 @@ const ML=Object.values(MB);
 /* ===== EXPERT SYSTEM: knowledge base above, inference below ===== */
 function elig(P){const out=[],rej={},al=P.al.filter(a=>a!='none'&&a!='skip');
  ML.forEach(m=>{let r=0;if(m.lv>DL[P.diet])r='diet';else if(m.al.some(a=>al.includes(a)))r='allergen';else if(m.unk&&P.al.some(a=>a!='none'))r='unknown';else if(P.dl.some(x=>m.ing.includes(x)))r='dislike';r?rej[m.id]=r:out.push(m)});return{out,rej}}
-function targets(P){const w=P.w||60,h=P.h||165,g=P.goal,ad=(P.age||20)>=18,t=Math.round((10*w+6.25*h-5*(P.age||20)-78)*(ACT[P.act]||1.375));
- if(ad&&g==='gain')return{tdee:t,kLo:t+200,kHi:t+500,pro:Math.round(w*.9)};
- const[pk,lo,hi]=g==='muscle'?[ad?1.6:1.2,.8,1.3]:ad&&g==='light'?[1,.7,.95]:[.9,.9,1.1];
- return{tdee:t,kLo:Math.max(ad&&g==='light'?1200:1100,Math.round(t*lo)),kHi:Math.round(t*hi),pro:Math.round(w*pk*.9)}}
+/* ===== EXTENDED RULES R34-R65 ===== */
+const BMIc=P=>{const w=+P.w,h=+P.h/100;if(!(w>0&&h>0))return null;const v=w/(h*h);return{v:+v.toFixed(1),c:v<18.5?'underweight':v<25?'normal':v<30?'overweight':'obese'}};
+const genderOff=P=>P.gen=='man'?5:P.gen=='woman'?-161:-78;
+const TIER=b=>b<8?'tight':b<=15?'moderate':'flexible',TW={tight:20,moderate:10,flexible:5},TID={tight:'R59',moderate:'R60',flexible:'R61'};
+function goalWarn(P){const B=BMIc(P),g=P.goal,o={};if(!B)return o;
+ if(B.c=='underweight'&&g=='light')o.block='Your BMI ('+B.v+') is underweight, so losing weight is not recommended. Choose another goal.';
+ else if(B.c=='obese'&&g=='gain')o.block='Your BMI ('+B.v+') is in the obese range, so gaining weight is not recommended. Choose another goal.';
+ else if(B.c=='overweight'&&g=='gain')o.warn='Your BMI ('+B.v+') is overweight. Gaining weight may not suit you; consider maintain or muscle.';
+ return o}
+function logDays(){const m={};(S.logs||[]).forEach(l=>{if(l.nutrition&&l.nutrition.k)m[l.d]=(m[l.d]||0)+l.nutrition.k});return Object.keys(m).sort().map(d=>({d,k:m[d]}))}
+function logStreak(){const ds=new Set((S.logs||[]).map(l=>l.d));let n=0,d=new Date();while(ds.has(d.toLocaleDateString('en-CA'))){n++;d.setDate(d.getDate()-1)}return n}
+function targets(P){const w=P.w||60,h=P.h||165,g=P.goal,age=P.age||20,ad=age>=18,fr=[],B=BMIc({w,h}),go=genderOff(P),t=Math.round((10*w+6.25*h-5*age+go)*(ACT[P.act]||1.375)),mt=!(ad&&g==='gain')&&g!=='muscle'&&!(ad&&g==='light');
+ fr.push(go==5?'R41':go==-161?'R42':'R43','R34',{underweight:'R35',normal:'R36',overweight:'R37',obese:'R38'}[B.c],ad?'R40':'R39');
+ let r;if(ad&&g==='gain')r={tdee:t,kLo:t+200,kHi:t+500,pro:w*.9};
+ else{const[pk,lo,hi]=g==='muscle'?[ad?1.6:1.2,.8,1.3]:ad&&g==='light'?[1,.7,.95]:[.9,.9,1.1];r={tdee:t,kLo:Math.max(ad&&g==='light'?1200:1100,Math.round(t*lo)),kHi:Math.round(t*hi),pro:w*pk*.9}}
+ if(mt&&B.c=='underweight'){r.kLo=t;r.kHi=Math.round(t*1.2);fr.push('R47')}else if(mt&&B.v>=25){r.kLo=Math.max(1100,Math.round(t*.85));r.kHi=t;fr.push('R48')}
+ if(!ad){r.kHi=Math.min(r.kHi,Math.round(t*1.15));r.kLo=Math.min(Math.max(r.kLo,1400),r.kHi-100)}
+ if(P.ex=='strength'&&['3-4','5+'].includes(P.exf)){r.pro*=1.1;fr.push('R49')}else if(P.ex=='strength'&&P.exf=='1-2'){r.pro*=1.05;fr.push('R52')}
+ if(P.ex=='cardio'&&P.act=='vry'){r.kLo+=100;r.kHi+=100;fr.push('R50')}
+ if(P.sleep=='<6')fr.push('R51');
+ const L=logDays().slice(-3);if(L.length==3){if(L.every(x=>x.k>r.kHi)){r.kLo-=100;r.kHi-=100;fr.push('R62')}else if(L.every(x=>x.k<r.kLo)){r.kLo+=100;r.kHi+=100;fr.push('R63')}}
+ if(logStreak()>=7)fr.push('R64');
+ r.pro=Math.round(r.pro);r.fr=fr;return r}
+function ruleNotes(P){const B=BMIc(P),g=goalWarn(P),T=targets(P),n=[];
+ if(B)n.push('BMI '+B.v+' ('+B.c+') · '+(P.age>=18?'adult':'teenager')+' · budget tier: '+TIER(P.bud));
+ if(g.warn)n.push(g.warn);if(P.sleep=='<6')n.push('Sleep under 6 hours: aim for 7–9 hours. Poor sleep makes hunger harder to control.');
+ if(T.fr.includes('R62'))n.push('You went over your calories 3 logged days in a row, so tomorrow’s target is lowered by 100 kcal.');
+ if(T.fr.includes('R63'))n.push('You ate under your calories 3 logged days in a row, so tomorrow’s target is raised by 100 kcal.');
+ if(logStreak()>=7)n.push(logStreak()+'-day logging streak. Great job!');
+ return n.length?'<div class="bn">'+n.map(esc).join('<br>')+'</div>':''}
+const XR=[['R34','IF weight > 0 AND height > 0 THEN BMI = weight / height²'],['R35','IF BMI < 18.5 THEN category = underweight'],['R36','IF BMI >= 18.5 AND < 25 THEN category = normal'],['R37','IF BMI >= 25 THEN category = overweight'],['R38','IF BMI >= 30 THEN category = obese'],['R39','IF age < 18 THEN age category = teenager; calories capped at 115% TDEE, minimum 1400'],['R40','IF age >= 18 THEN age category = adult'],['R41','IF gender = man THEN BMR offset = +5'],['R42','IF gender = woman THEN BMR offset = −161'],['R43','IF gender = other / prefer not to say THEN BMR offset = −78'],['R44','IF BMI underweight AND goal = lose weight THEN block goal'],['R45','IF BMI obese AND goal = gain weight THEN block goal'],['R46','IF BMI overweight AND goal = gain weight THEN show warning'],['R47','IF BMI underweight AND goal = maintain THEN calories = 100–120% TDEE'],['R48','IF BMI >= 25 AND goal = maintain THEN calories = 85–100% TDEE'],['R49','IF strength training 3+ days/week THEN protein target × 1.10'],['R50','IF cardio AND very active THEN calorie range + 100 kcal'],['R51','IF sleep < 6 hours THEN show sleep tip'],['R52','IF strength training 1–2 days/week THEN protein target × 1.05'],['R53','IF breakfast < 15% or > 35% of daily calories THEN day score − 5'],['R54','IF lunch > 45% of daily calories THEN day score − 5'],['R55','IF dinner > 45% of daily calories THEN day score − 5'],['R56','IF snacks > 20% of daily calories THEN day score − 5'],['R57','IF a meal was used the previous day THEN score − 30'],['R58','IF a meal was already used 2 times this week THEN score − 40'],['R59','IF budget < RM 8 THEN tier = tight, savings weight × 2'],['R60','IF budget RM 8–15 THEN tier = moderate, normal savings weight'],['R61','IF budget > RM 15 THEN tier = flexible, savings weight × 0.5'],['R62','IF last 3 logged days all above calorie range THEN lower target by 100 kcal'],['R63','IF last 3 logged days all below calorie range THEN raise target by 100 kcal'],['R64','IF 7 consecutive days logged THEN show streak message'],['R65','IF any rule above fires THEN it is listed under “Rules used” for the run']];
+function rulesDetails(t){const f=new Set(t&&t.rules||[]);return`<details class="mt"><summary>Extended rules R34–R65 (${f.size} used in your last run)</summary><ul class="rule-list sm">${XR.map(([id,x])=>`<li>${f.has(id)?'<b>':''}${id}: ${esc(x)}${f.has(id)?' ✓</b>':''}</li>`).join('')}</ul></details>`}
 function combos(p){const sn=[{m:[],rm:0,k:0,p:0}];p.s.forEach((x,i)=>{sn.push({m:[x],rm:x.rm,k:x.k,p:x.p});for(let j=i+1;j<p.s.length;j++){const y=p.s[j];sn.push({m:[x,y],rm:x.rm+y.rm,k:x.k+y.k,p:x.p+y.p})}});
  const o=[];for(const b of p.b)for(const l of p.ld)for(const d of p.ld){if(l==d)continue;for(const s of sn)o.push({m:[b,l,d,...s.m],rm:+(b.rm+l.rm+d.rm+s.rm).toFixed(2),k:b.k+l.k+d.k+s.k,p:b.p+l.p+d.p+s.p})}return o}
 function analyse(P){const{out,rej}=elig(P),T=targets(P),p={b:out.filter(m=>m.c=='b'),ld:out.filter(m=>m.c=='ld'),s:out.filter(m=>m.c=='s')};
@@ -645,14 +673,15 @@ function analyse(P){const{out,rej}=elig(P),T=targets(P),p={b:out.filter(m=>m.c==
  const cs=combos(p),good=cs.filter(c=>c.k>=T.kLo&&c.k<=T.kHi&&c.p>=T.pro),c5=x=>Math.ceil(x*2)/2,minAny=cs.reduce((a,c)=>Math.min(a,c.rm),99);
  const gs=[...good].sort((a,b)=>a.rm-b.rm),seen=new Set();let rec=null;for(const c of gs){c.m.forEach(m=>seen.add(m.id));if(seen.size>=12){rec=c.rm;break}}
  return{out,rej,T,cs,good,minAny,minGoal:gs.length?gs[0].rm:null,sg:gs.length?[c5(gs[0].rm),c5(rec??gs[gs.length-1].rm)]:null}}
-const score=(c,T,b)=>Math.min(c.p/T.pro,1.15)*50+(1-Math.min(1,Math.abs(c.k-(T.kLo+T.kHi)/2)/T.kHi))*30+(b-c.rm)/b*10;
+const score=(c,T,b)=>{let x=Math.min(c.p/T.pro,1.15)*50+(1-Math.min(1,Math.abs(c.k-(T.kLo+T.kHi)/2)/T.kHi))*30+(b-c.rm)/b*TW[TIER(b)];const mid=(T.kLo+T.kHi)/2,sh=i=>c.m[i]?c.m[i].k/mid:0,sn=c.m.slice(3).reduce((a,m)=>a+m.k,0)/mid;
+ if(sh(0)<.15||sh(0)>.35)x-=5;if(sh(1)>.45)x-=5;if(sh(2)>.45)x-=5;if(sn>.2)x-=5;return x};
 function build(P){const a=analyse(P);const rj={};Object.values(a.rej).forEach(r=>rj[r]=(rj[r]||0)+1);
- const tr={all:ML.length,ok:a.out.length,rej:rj,T:a.T,n:a.cs.length,minAny:a.minAny,minGoal:a.minGoal,sg:a.sg,fit:0};
+ const tr={rules:[...a.T.fr,TID[TIER(P.bud)]],all:ML.length,ok:a.out.length,rej:rj,T:a.T,n:a.cs.length,minAny:a.minAny,minGoal:a.minGoal,sg:a.sg,fit:0};
  if(a.none)return{mode:'none',tr,why:'pool'};
  let pool=a.good.filter(c=>c.rm<=P.bud),mode='full';if(!pool.length){pool=a.cs.filter(c=>c.rm<=P.bud);mode='partial'}
  tr.fit=pool.length;if(!pool.length)return{mode:'none',tr,why:'budget'};
- const used={},days=[];for(let d=0;d<7;d++){let best,bs=-1e9;for(const c of pool){let s=score(c,a.T,P.bud);c.m.forEach(m=>s-=14*(used[m.id]||0));if(s>bs){bs=s;best=c}}
-  best.m.forEach(m=>used[m.id]=(used[m.id]||0)+1);days.push(best.m.map(m=>m.id))}
+ const used={},days=[];let prev=new Set();for(let d=0;d<7;d++){let best,bs=-1e9;for(const c of pool){let s=score(c,a.T,P.bud);c.m.forEach(m=>{s-=14*(used[m.id]||0);if(prev.has(m.id))s-=30;if((used[m.id]||0)>=2)s-=40});if(s>bs){bs=s;best=c}}
+  best.m.forEach(m=>used[m.id]=(used[m.id]||0)+1);prev=new Set(best.m.map(m=>m.id));days.push(best.m.map(m=>m.id))}
  return{mode,days,tr,P:JSON.parse(JSON.stringify(P))}}
 function val(s,P){const e={};
  if(s===0){
@@ -662,6 +691,7 @@ function val(s,P){const e={};
   if(!(P.h>=100&&P.h<=230))e.h='Enter a height from 100 to 230 cm.';
   if(!GOALS.some(([id])=>id===currentGoal(P.goal)))e.goal='Choose a goal.';
   else if(goalNeedsAdult(P.goal)&&P.age<18)e.goal='Weight change goals are for adults 18+. Pick another goal.';
+  else{const gw=goalWarn(P);if(gw.block)e.goal=gw.block}
   if(!P.gen)e.gen='Choose one option, or "Prefer not to say".';
  }
  if(s==1){if(!P.act)e.act='Choose your activity level.';}
@@ -713,6 +743,7 @@ ${GOALS.map(([id,title,detail])=>card('goal',id,title,detail,goalNeedsAdult(id)&
 `};
 const b1=()=>`<h2>Your routine</h2><div class="f"><span class="lb">Daily activity</span></div>${ACTS.map(([v,t,s])=>card('act',v,t,s)).join('')}${er('act')}
 <div class="two">${sel('ex',['Exercise type (optional)',[['','Choose'],['strength','Strength'],['cardio','Cardio'],['sports','Sports'],['walk','Walking'],['other','Other'],['none','None']]])}${sel('exf',['Days per week (optional)',[['','Choose'],['0','Never'],['1-2','1–2'],['3-4','3–4'],['5+','5+']]])}</div>
+<div class="two">${sel('sleep',['Sleep per night (optional)',[['','Choose'],['<6','Less than 6 hours'],['6-7','6–7 hours'],['7-8','7–8 hours'],['8+','8+ hours']]])}</div>
 `;
 const b2=()=>`<h2>Health &amp; safety</h2><div class="f"><span class="lb">Food allergies (required)</span><div class="chs">${chM('al','none','None')}${ALG.map(([v,t])=>chM('al',v,t)).join('')}${chM('al','skip','Prefer not to say')}</div>${er('al')}</div>
 <div class="f"><span class="lb">Health notes (optional)</span><div class="chs">${chM('hn','none','None')}${HN.map(([v,t])=>chM('hn',v,t)).join('')}${chM('hn','skip','Prefer not to say')}</div></div>
@@ -757,7 +788,7 @@ function goalNotice(plan,profile,d,action=''){
 }
 function vRes(){const p=PL,P=S.P,t=p.tr,ce=Math.ceil((t.minAny||0)*2)/2;
  if(p.mode=='none')return`<div class="wel">${sisi('empty',120)}<h2>We couldn’t find a complete day</h2><p class="mut">${p.why=='pool'?'Your food choices leave too few meals in our list. Try removing some dislikes.':`Under ${rm(P.bud)} a day we can’t fit breakfast, lunch and dinner. The cheapest complete day for your food choices is ${rm(t.minAny)}.`}</p><p class="mut sm">Filters applied: allergies, ${LB[P.diet]} diet, dislikes and budget. We never relax allergy rules.</p>${p.why=='budget'?`<button class="btn" data-a="setbudgen" data-v="${ce}">Use ${rm(ce)} a day instead</button>`:''}<button class="btn s" data-a="edit" data-v="4">Change my budget</button><button class="btn s" data-a="edit" data-v="3">Change food choices</button></div>`;
- const pt=p.mode=='partial';return`<div class="wel">${sisi(pt?'budget':'celebrate',130)}<h1>${pt?'A plan that fits your budget':'Your meal plan is ready!'}</h1>${pt?goalNotice(p,P,day):`<p class="mut">7 days of meals that fit ${rm(P.bud)} a day and your food rules.</p>`}
+ const pt=p.mode=='partial';return`<div class="wel">${sisi(pt?'budget':'celebrate',130)}<h1>${pt?'A plan that fits your budget':'Your meal plan is ready!'}</h1>${ruleNotes(P)}${pt?goalNotice(p,P,day):`<p class="mut">7 days of meals that fit ${rm(P.bud)} a day and your food rules.</p>`}
 <div class="week-days">${DAYS.map((label,i)=>`<button class="dp ${i==day?'on':''}" aria-pressed="${i==day}" data-a="day" data-v="${i}">${label}</button>`).join('')}</div>
 <div class="card preview"><div class="result-cost"><h3>Estimated day cost</h3><strong>${rm(tot(p.days[day]))}</strong></div>${p.days[day].map((id,i)=>{const meal=MB[id];return `<div class="result-meal">${foodThumb(meal)}<div class="result-meal-copy"><span class="mut sm">${SL[i]}</span><strong>${esc(meal.n)}</strong><span class="mut sm">${meal.k} kcal · ${meal.p} g protein</span>${meal.portion?`<span class="mut sm">${esc(meal.portion)}</span>`:''}</div><strong class="result-meal-price">${rm(meal.rm)}</strong></div>`}).join('')}</div>
 ${pt&&t.minGoal>P.bud?`<button class="btn s" data-a="setbudgen" data-v="${t.minGoal}">Rebuild at ${rm(t.minGoal)} a day</button>`:''}
@@ -1252,7 +1283,7 @@ function updateLogEstimate(updateCost=false){
  if(updateCost&&!$('#lc').dataset.edited)$('#lc').value=valid?(meal.rm*servings).toFixed(2):'';
 }
 function howSheet(){const t=(S.plan||PL)?.tr,r=t?.rej||{};return`<h2>How recommendations work</h2><p class="mut">SiswaDiet is a rule-based expert system. The same answers always give the same plan.</p><ol class="sm"><li><b>R1 Allergies.</b> Meals with your allergens are removed. Meals with incomplete allergen data are hidden if you list allergies or prefer not to say.</li><li><b>R2 Diet.</b> Vegan, vegetarian and pescatarian rules apply to every meal.</li><li><b>R3 Dislikes.</b> Disliked ingredients are skipped.</li><li><b>R4 Budget.</b> Breakfast + lunch + dinner (+ up to 2 snacks) must total no more than your daily budget. Nothing goes over.</li><li><b>R5 Variety.</b> Repeats are penalised across the week.</li><li><b>R6 Goal.</b> Days are ranked by how close they get to rough protein and calorie targets. “Goal minimum” is the cheapest day in this meal list that reaches them.</li></ol>
-${t?`<div class="card sm"><h3>Your last run</h3><p>${t.ok} of ${t.all} meals kept. Removed: ${r.allergen||0} allergen, ${r.unknown||0} unknown data, ${r.diet||0} diet, ${r.dislike||0} dislike.</p><p>${t.n} complete days checked, ${t.fit} fit your budget. Targets: about ${t.T.pro} g protein, ${t.T.kLo}–${t.T.kHi} kcal.${t.minGoal!=null?` Cheapest day reaching them: ${rm(t.minGoal)}.`:' No day in this list reaches them.'}</p></div>`:''}<p class="mut sm mt">Limits: meals, prices and nutrition are illustrative estimates, not a verified database. Under-18 profiles never get weight-loss targets. Ask a doctor or dietitian about health conditions.</p>`}
+${t?`<div class="card sm"><h3>Your last run</h3><p>${t.ok} of ${t.all} meals kept. Removed: ${r.allergen||0} allergen, ${r.unknown||0} unknown data, ${r.diet||0} diet, ${r.dislike||0} dislike.</p><p>${t.n} complete days checked, ${t.fit} fit your budget. Targets: about ${t.T.pro} g protein, ${t.T.kLo}–${t.T.kHi} kcal.${t.minGoal!=null?` Cheapest day reaching them: ${rm(t.minGoal)}.`:' No day in this list reaches them.'}</p></div>`:''}${rulesDetails(t)}<p class="mut sm mt">Limits: meals, prices and nutrition are illustrative estimates, not a verified database. Under-18 profiles never get weight-loss targets. Ask a doctor or dietitian about health conditions.</p>`}
 
 const SCAN_ENDPOINT = 'https://siswadiet-meal-scan.afiqalim0984.workers.dev/estimate';
 const scanConfigured=()=>!S.sample&&Number.isInteger(Number(S.P.age))&&Number(S.P.age)>=18&&/^https:\/\/[^/]+\/estimate$/.test(SCAN_ENDPOINT);
