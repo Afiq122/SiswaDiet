@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C5CE7">
-<meta name="siswadiet-build" content="29">
+<meta name="siswadiet-build" content="31">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>SiswaDiet</title>
 <link rel="manifest" href="manifest.json?v=logo3"><link rel="icon" href="icon-192.png?v=logo3" sizes="192x192" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=logo3">
@@ -636,6 +636,7 @@ function elig(P){const out=[],rej={},al=P.al.filter(a=>a!='none'&&a!='skip');
  ML.forEach(m=>{let r=0;if(m.lv>DL[P.diet])r='diet';else if(m.al.some(a=>al.includes(a)))r='allergen';else if(m.unk&&P.al.some(a=>a!='none'))r='unknown';else if(P.dl.some(x=>m.ing.includes(x)))r='dislike';r?rej[m.id]=r:out.push(m)});return{out,rej}}
 /* ===== EXTENDED RULES R34-R65 ===== */
 const BMIc=P=>{const w=+P.w,h=+P.h/100;if(!(w>0&&h>0))return null;const v=w/(h*h);return{v:+v.toFixed(1),c:v<18.5?'underweight':v<25?'normal':v<30?'overweight':'obese'}};
+const HNa=P=>(P.hn||[]).filter(x=>!['none','skip'].includes(x));
 const genderOff=P=>P.gen=='man'?5:P.gen=='woman'?-161:-78;
 const TIER=b=>b<8?'tight':b<=15?'moderate':'flexible',TW={tight:20,moderate:10,flexible:5},TID={tight:'R59',moderate:'R60',flexible:'R61'};
 function goalWarn(P){const B=BMIc(P),g=P.goal,o={};if(!B)return o;
@@ -656,6 +657,13 @@ function targets(P){const w=P.w||60,h=P.h||165,g=P.goal,age=P.age||20,ad=age>=18
  if(P.sleep=='<6')fr.push('R51');
  const L=logDays().slice(-3);if(L.length==3){if(L.every(x=>x.k>r.kHi)){r.kLo-=100;r.kHi-=100;fr.push('R62')}else if(L.every(x=>x.k<r.kLo)){r.kLo+=100;r.kHi+=100;fr.push('R63')}}
  if(logStreak()>=7)fr.push('R64');
+ const hn=HNa(P);r.hn=hn;
+ if(hn.includes('diabetes'))fr.push('R66','R67');
+ if(hn.includes('chol'))fr.push('R68','R69');
+ if(hn.length&&ad&&g==='light'){r.kLo=Math.max(1400,Math.round(t*.85));r.kHi=Math.max(Math.round(t*.95),r.kLo+100);fr.push('R70')}
+ if(hn.includes('meds')&&(g==='light'||g==='muscle'))fr.push('R71');
+ if(hn.some(x=>['diabetes','chol'].includes(x))||fr.includes('R70'))fr.push('R72');
+ if(hn.includes('bp'))fr.push('R73');
  r.pro=Math.round(r.pro);r.fr=fr;return r}
 function ruleNotes(P){const B=BMIc(P),g=goalWarn(P),T=targets(P),n=[];
  if(B)n.push('BMI '+B.v+' ('+B.c+') · '+(P.age>=18?'adult':'teenager')+' · budget tier: '+TIER(P.bud));
@@ -663,9 +671,13 @@ function ruleNotes(P){const B=BMIc(P),g=goalWarn(P),T=targets(P),n=[];
  if(T.fr.includes('R62'))n.push('You went over your calories 3 logged days in a row, so tomorrow’s target is lowered by 100 kcal.');
  if(T.fr.includes('R63'))n.push('You ate under your calories 3 logged days in a row, so tomorrow’s target is raised by 100 kcal.');
  if(logStreak()>=7)n.push(logStreak()+'-day logging streak. Great job!');
+ const adj=[];if(T.fr.includes('R66'))adj.push('diabetes (lower-carb meals preferred)');if(T.fr.includes('R68'))adj.push('high cholesterol (lower-fat meals, fewer egg and beef meals)');if(T.fr.includes('R70'))adj.push('your health notes (safer weight-loss calories, minimum 1400 kcal)');
+ if(adj.length)n.push('Adjusted for: '+adj.join('; ')+'.');
+ if(T.fr.includes('R73'))n.push('High blood pressure: salt is not tracked in this app. Choose less salty options and ask a doctor or dietitian.');
+ if(T.fr.includes('R71'))n.push('You take regular medication. Check with a doctor before starting a weight-loss or muscle-gain plan.');
  return n.length?'<div class="bn">'+n.map(esc).join('<br>')+'</div>':''}
-const XR=[['R34','IF weight > 0 AND height > 0 THEN BMI = weight / height²'],['R35','IF BMI < 18.5 THEN category = underweight'],['R36','IF BMI >= 18.5 AND < 25 THEN category = normal'],['R37','IF BMI >= 25 THEN category = overweight'],['R38','IF BMI >= 30 THEN category = obese'],['R39','IF age < 18 THEN age category = teenager; calories capped at 115% TDEE, minimum 1400'],['R40','IF age >= 18 THEN age category = adult'],['R41','IF gender = man THEN BMR offset = +5'],['R42','IF gender = woman THEN BMR offset = −161'],['R43','IF gender = other / prefer not to say THEN BMR offset = −78'],['R44','IF BMI underweight AND goal = lose weight THEN block goal'],['R45','IF BMI obese AND goal = gain weight THEN block goal'],['R46','IF BMI overweight AND goal = gain weight THEN show warning'],['R47','IF BMI underweight AND goal = maintain THEN calories = 100–120% TDEE'],['R48','IF BMI >= 25 AND goal = maintain THEN calories = 85–100% TDEE'],['R49','IF strength training 3+ days/week THEN protein target × 1.10'],['R50','IF cardio AND very active THEN calorie range + 100 kcal'],['R51','IF sleep < 6 hours THEN show sleep tip'],['R52','IF strength training 1–2 days/week THEN protein target × 1.05'],['R53','IF breakfast < 15% or > 35% of daily calories THEN day score − 5'],['R54','IF lunch > 45% of daily calories THEN day score − 5'],['R55','IF dinner > 45% of daily calories THEN day score − 5'],['R56','IF snacks > 20% of daily calories THEN day score − 5'],['R57','IF a meal was used the previous day THEN score − 30'],['R58','IF a meal was already used 2 times this week THEN score − 40'],['R59','IF budget < RM 8 THEN tier = tight, savings weight × 2'],['R60','IF budget RM 8–15 THEN tier = moderate, normal savings weight'],['R61','IF budget > RM 15 THEN tier = flexible, savings weight × 0.5'],['R62','IF last 3 logged days all above calorie range THEN lower target by 100 kcal'],['R63','IF last 3 logged days all below calorie range THEN raise target by 100 kcal'],['R64','IF 7 consecutive days logged THEN show streak message'],['R65','IF any rule above fires THEN it is listed under “Rules used” for the run']];
-function rulesDetails(t){const f=new Set(t&&t.rules||[]);return`<details class="mt"><summary>Extended rules R34–R65 (${f.size} used in your last run)</summary><ul class="rule-list sm">${XR.map(([id,x])=>`<li>${f.has(id)?'<b>':''}${id}: ${esc(x)}${f.has(id)?' ✓</b>':''}</li>`).join('')}</ul></details>`}
+const XR=[['R34','IF weight > 0 AND height > 0 THEN BMI = weight / height²'],['R35','IF BMI < 18.5 THEN category = underweight'],['R36','IF BMI >= 18.5 AND < 25 THEN category = normal'],['R37','IF BMI >= 25 THEN category = overweight'],['R38','IF BMI >= 30 THEN category = obese'],['R39','IF age < 18 THEN age category = teenager; calories capped at 115% TDEE, minimum 1400'],['R40','IF age >= 18 THEN age category = adult'],['R41','IF gender = man THEN BMR offset = +5'],['R42','IF gender = woman THEN BMR offset = −161'],['R43','IF gender = other / prefer not to say THEN BMR offset = −78'],['R44','IF BMI underweight AND goal = lose weight THEN block goal'],['R45','IF BMI obese AND goal = gain weight THEN block goal'],['R46','IF BMI overweight AND goal = gain weight THEN show warning'],['R47','IF BMI underweight AND goal = maintain THEN calories = 100–120% TDEE'],['R48','IF BMI >= 25 AND goal = maintain THEN calories = 85–100% TDEE'],['R49','IF strength training 3+ days/week THEN protein target × 1.10'],['R50','IF cardio AND very active THEN calorie range + 100 kcal'],['R51','IF sleep < 6 hours THEN show sleep tip'],['R52','IF strength training 1–2 days/week THEN protein target × 1.05'],['R53','IF breakfast < 15% or > 35% of daily calories THEN day score − 5'],['R54','IF lunch > 45% of daily calories THEN day score − 5'],['R55','IF dinner > 45% of daily calories THEN day score − 5'],['R56','IF snacks > 20% of daily calories THEN day score − 5'],['R57','IF a meal was used the previous day THEN score − 30'],['R58','IF a meal was already used 2 times this week THEN score − 40'],['R59','IF budget < RM 8 THEN tier = tight, savings weight × 2'],['R60','IF budget RM 8–15 THEN tier = moderate, normal savings weight'],['R61','IF budget > RM 15 THEN tier = flexible, savings weight × 0.5'],['R62','IF last 3 logged days all above calorie range THEN lower target by 100 kcal'],['R63','IF last 3 logged days all below calorie range THEN raise target by 100 kcal'],['R64','IF 7 consecutive days logged THEN show streak message'],['R65','IF any rule above fires THEN it is listed under “Rules used” for the run'],['R66','IF diabetes AND a meal has carbs > 60 g THEN meal score − 10'],['R67','IF diabetes AND carbs > 50% of the day’s calories THEN day score − 15'],['R68','IF high cholesterol AND a meal’s fat > 35% of its calories THEN meal score − 10'],['R69','IF high cholesterol AND a meal contains egg or beef THEN meal score − 8'],['R70','IF any health condition AND goal = lose weight (adult) THEN calories = 85–95% of TDEE, minimum 1400'],['R71','IF takes regular medication AND goal = lose weight or gain muscle THEN show a stronger doctor warning'],['R72','IF diabetes or high cholesterol or R70 applies THEN show “Adjusted for” on the results screen'],['R73','IF high blood pressure THEN show a salt tip (sodium is not tracked)']];
+function rulesDetails(t){const f=new Set(t&&t.rules||[]);return`<details class="mt"><summary>Extended rules R34–R73 (${f.size} used in your last run)</summary><ul class="rule-list sm">${XR.map(([id,x])=>`<li>${f.has(id)?'<b>':''}${id}: ${esc(x)}${f.has(id)?' ✓</b>':''}</li>`).join('')}</ul></details>`}
 function combos(p){const sn=[{m:[],rm:0,k:0,p:0}];p.s.forEach((x,i)=>{sn.push({m:[x],rm:x.rm,k:x.k,p:x.p});for(let j=i+1;j<p.s.length;j++){const y=p.s[j];sn.push({m:[x,y],rm:x.rm+y.rm,k:x.k+y.k,p:x.p+y.p})}});
  const o=[];for(const b of p.b)for(const l of p.ld)for(const d of p.ld){if(l==d)continue;for(const s of sn)o.push({m:[b,l,d,...s.m],rm:+(b.rm+l.rm+d.rm+s.rm).toFixed(2),k:b.k+l.k+d.k+s.k,p:b.p+l.p+d.p+s.p})}return o}
 function analyse(P){const{out,rej}=elig(P),T=targets(P),p={b:out.filter(m=>m.c=='b'),ld:out.filter(m=>m.c=='ld'),s:out.filter(m=>m.c=='s')};
@@ -674,7 +686,9 @@ function analyse(P){const{out,rej}=elig(P),T=targets(P),p={b:out.filter(m=>m.c==
  const gs=[...good].sort((a,b)=>a.rm-b.rm),seen=new Set();let rec=null;for(const c of gs){c.m.forEach(m=>seen.add(m.id));if(seen.size>=12){rec=c.rm;break}}
  return{out,rej,T,cs,good,minAny,minGoal:gs.length?gs[0].rm:null,sg:gs.length?[c5(gs[0].rm),c5(rec??gs[gs.length-1].rm)]:null}}
 const score=(c,T,b)=>{let x=Math.min(c.p/T.pro,1.15)*50+(1-Math.min(1,Math.abs(c.k-(T.kLo+T.kHi)/2)/T.kHi))*30+(b-c.rm)/b*TW[TIER(b)];const mid=(T.kLo+T.kHi)/2,sh=i=>c.m[i]?c.m[i].k/mid:0,sn=c.m.slice(3).reduce((a,m)=>a+m.k,0)/mid;
- if(sh(0)<.15||sh(0)>.35)x-=5;if(sh(1)>.45)x-=5;if(sh(2)>.45)x-=5;if(sn>.2)x-=5;return x};
+ if(sh(0)<.15||sh(0)>.35)x-=5;if(sh(1)>.45)x-=5;if(sh(2)>.45)x-=5;if(sn>.2)x-=5;
+ const hn=T.hn||[];if(hn.includes('diabetes')){c.m.forEach(m=>{if(m.cb>60)x-=10});const tk=c.m.reduce((a,m)=>a+m.k,0),tc=c.m.reduce((a,m)=>a+m.cb*4,0);if(tk&&tc/tk>.5)x-=15}
+ if(hn.includes('chol'))c.m.forEach(m=>{if(m.k&&m.f*9/m.k>.35)x-=10;if(m.ing.includes('egg')||m.ing.includes('beef'))x-=8});return x};
 function build(P){const a=analyse(P);const rj={};Object.values(a.rej).forEach(r=>rj[r]=(rj[r]||0)+1);
  const tr={rules:[...a.T.fr,TID[TIER(P.bud)]],all:ML.length,ok:a.out.length,rej:rj,T:a.T,n:a.cs.length,minAny:a.minAny,minGoal:a.minGoal,sg:a.sg,fit:0};
  if(a.none)return{mode:'none',tr,why:'pool'};
@@ -739,7 +753,7 @@ ${fld('age','Age',P.age,'type="number" inputmode="numeric" min="13" max="80" req
 <div class="two">${fld('w','Weight (kg)',P.w,'type="number" inputmode="decimal" min="25" max="250" step="any" required')}${fld('h','Height (cm)',P.h,'type="number" inputmode="decimal" min="100" max="230" step="any" required')}</div>
 <h3 class="mt">What's your goal?</h3>
 ${GOALS.map(([id,title,detail])=>card('goal',id,title,detail,goalNeedsAdult(id)&&Number(P.age)>0&&Number(P.age)<18)).join('')}${er('goal')}
-<div class="f"><span class="lb" id="gender-label">Gender</span><div class="gender-options" role="group" aria-labelledby="gender-label">${['woman','man','self','skip'].map(v=>chS('gen',v,LB[v])).join('')}</div>${er('gen')}</div>${P.gen=='self'?fld('gt','Describe (optional)',P.gt,'maxlength="30"'):''}
+<div class="f"><span class="lb" id="gender-label">Gender</span><div class="gender-options" role="group" aria-labelledby="gender-label">${['woman','man','self','skip'].map(v=>chS('gen',v,LB[v])).join('')}</div>${er('gen')}<p class="mut sm">Used only to estimate your calorie needs. Choosing Other or Prefer not to say uses an average.</p></div>${P.gen=='self'?fld('gt','Describe (optional)',P.gt,'maxlength="30"'):''}
 `};
 const b1=()=>`<h2>Your routine</h2><div class="f"><span class="lb">Daily activity</span></div>${ACTS.map(([v,t,s])=>card('act',v,t,s)).join('')}${er('act')}
 <div class="two">${sel('ex',['Exercise type (optional)',[['','Choose'],['strength','Strength'],['cardio','Cardio'],['sports','Sports'],['walk','Walking'],['other','Other'],['none','None']]])}${sel('exf',['Days per week (optional)',[['','Choose'],['0','Never'],['1-2','1–2'],['3-4','3–4'],['5+','5+']]])}</div>
@@ -747,7 +761,7 @@ const b1=()=>`<h2>Your routine</h2><div class="f"><span class="lb">Daily activit
 `;
 const b2=()=>`<h2>Health &amp; safety</h2><div class="f"><span class="lb">Food allergies (required)</span><div class="chs">${chM('al','none','None')}${ALG.map(([v,t])=>chM('al',v,t)).join('')}${chM('al','skip','Prefer not to say')}</div>${er('al')}</div>
 <div class="f"><span class="lb">Health notes (optional)</span><div class="chs">${chM('hn','none','None')}${HN.map(([v,t])=>chM('hn',v,t)).join('')}${chM('hn','skip','Prefer not to say')}</div></div>
-${S.P.hn.some(x=>!['none','skip'].includes(x))?'<div class="bn w">Simple rules can’t check health conditions or medicines. Please ask a doctor or dietitian before changing how you eat.</div>':''}<p class="mut sm mt">If you list allergies or prefer not to say, meals with incomplete allergen data are hidden.</p>`;
+${S.P.hn.some(x=>!['none','skip'].includes(x))?'<div class="bn w">Simple rules can’t check health conditions or medicines. Please ask a doctor or dietitian before changing how you eat. Diabetes and high cholesterol lightly adjust which meals are preferred.</div>':''}<p class="mut sm mt">If you list allergies or prefer not to say, meals with incomplete allergen data are hidden.</p>`;
 const b3=()=>`<h2>Food preferences</h2><div class="f"><span class="lb">Dietary pattern</span></div>${[['omni','Omnivore','Eats everything'],['veg','Vegetarian','No meat or fish'],['vegan','Vegan','No animal products'],['pesc','Pescatarian','Fish, no meat']].map(([v,t,s])=>card('diet',v,t,s)).join('')}${er('diet')}<div class="f"><span class="lb">Foods you dislike (optional)</span><div class="chs">${DIS.map(([v,t])=>chM('dl',v,t)).join('')}</div></div>`;
 const tier=b=>!(b>0)?null:b<A.minAny?'none':!A.good.some(c=>c.rm<=b)?'part':new Set(A.good.filter(c=>c.rm<=b).flatMap(c=>c.m.map(m=>m.id))).size<12?'tight':'good';
 function bfeed(){const b=S.P.bud,T=A.T,g=GN();if(A.none)return'<div class="bn e"><b>Too few meals match your food choices.</b> Go back and remove some dislikes.</div>';
