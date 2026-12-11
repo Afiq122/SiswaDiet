@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C5CE7">
-<meta name="siswadiet-build" content="35">
+<meta name="siswadiet-build" content="36">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>SiswaDiet</title>
 <link rel="manifest" href="manifest.json?v=logo3"><link rel="icon" href="icon-192.png?v=logo3" sizes="192x192" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=logo3">
@@ -583,6 +583,17 @@ html:has(.auth-shell),body:has(.auth-shell){overflow:hidden;overscroll-behavior:
 /* Match the viewport canvas and bottom safe area to the open sheet. */
 :root.sheet-open,:root.sheet-open[data-theme=dark]{background:var(--card)}
 .bk::after{content:"";position:absolute;left:50%;bottom:-96px;transform:translateX(-50%);width:min(100%,520px);height:calc(96px + max(2px,env(safe-area-inset-bottom,0px)));background:var(--card);pointer-events:none}
+
+/* ===== Fit fixes: tall bottom sheets, always-visible Save button, full-screen welcome ===== */
+.sheet{max-height:94vh;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 10px)}
+.sheet-foot{position:sticky;bottom:0;z-index:3;margin:14px -16px calc(-20px - env(safe-area-inset-bottom,0px));padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));background:var(--card);box-shadow:0 -10px 14px -10px rgba(20,22,43,.18)}
+#log-other[hidden],#log-portions[hidden]{display:none!important}
+:root.wel-view{--wel-top:#efe6fa;--wel-bottom:#faf7fe;background:var(--wel-top)}
+:root.wel-view[data-theme=dark]{--wel-top:var(--lav);--wel-bottom:var(--bg)}
+.wel-view body{min-height:100vh;min-height:100dvh;background:linear-gradient(180deg,var(--wel-top),var(--wel-bottom))}
+.app.wel-shell{max-width:none;min-height:100vh;min-height:100dvh;margin:0;padding:0;display:flex}
+.app.wel-shell>.v{display:flex;flex:1;width:100%}
+.app.wel-shell .wel.full{flex:1;width:100%;max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;border-radius:0;background:none;justify-content:center;box-sizing:border-box;padding:calc(28px + env(safe-area-inset-top,0px)) 24px calc(28px + env(safe-area-inset-bottom,0px))}
 </style></head><body>
 <div id="update-slot" class="update-slot" hidden>
  <section class="update-card" aria-labelledby="update-title">
@@ -1406,7 +1417,7 @@ function loggedMealsSheet(){
 }
 function logSheet(s){
  const o=elig(S.P).out,id=o.some(meal=>meal.id===s.v)?s.v:'',sl=s.i!=null?Math.min(s.i,3):({b:0,ld:1,s:3}[MB[id]?.c]??0);return`<div class="row sp"><h2>Log a meal</h2>${sisi('meal',56)}</div><div class="f"><label for="lsl">Meal time</label><select id="lsl">${['Breakfast','Lunch','Dinner','Snack'].map((t,i)=>`<option value="${i}" ${i==sl?'selected':''}>${t}</option>`).join('')}</select></div>
-<div class="f"><label for="lm">Meal</label><select id="lm">${o.map(m=>`<option value="${m.id}" ${m.id==id?'selected':''}>${esc(m.n)}</option>`).join('')}<option value="" ${id?'':'selected'}>Something else</option></select></div><div id="log-portions" ${id?'':'hidden'}><div class="f"><label for="lqty">Servings</label><input id="lqty" type="number" inputmode="decimal" step="any" min="0.25" max="10" value="1"></div><p id="lportion" class="mut sm"></p></div><div id="log-other" class="f" ${id?'hidden':''}><label for="ln">Meal name</label><input id="ln" maxlength="40"></div><div class="f"><label for="lc">Actual cost (RM)</label><input id="lc" type="number" inputmode="decimal" step="0.01" min="0" value="${id?MB[id].rm:''}"><p id="lest" class="mut sm mt" aria-live="polite"></p></div><p id="le" class="er" role="alert"></p><p class="mut sm mt">Meals you add yourself are not safety-checked. Logged today only.</p><button class="btn" data-a="savelog">Save log</button>`}
+<div class="f"><label for="lm">Meal</label><select id="lm">${o.map(m=>`<option value="${m.id}" ${m.id==id?'selected':''}>${esc(m.n)}</option>`).join('')}<option value="" ${id?'':'selected'}>Something else</option></select></div><div id="log-portions" ${id?'':'hidden'}><div class="f"><label for="lqty">Servings</label><input id="lqty" type="number" inputmode="decimal" step="any" min="0.25" max="10" value="1"></div><p id="lportion" class="mut sm"></p></div><div id="log-other" class="f" ${id?'hidden':''}><label for="ln">Meal name</label><input id="ln" maxlength="40"></div><div class="f"><label for="lc">Actual cost (RM)</label><input id="lc" type="number" inputmode="decimal" step="0.01" min="0" value="${id?MB[id].rm:''}"><p id="lest" class="mut sm mt" aria-live="polite"></p></div><p id="le" class="er" role="alert"></p><p class="mut sm mt">Meals you add yourself are not safety-checked. Logged today only.</p><div class="sheet-foot"><button class="btn" data-a="savelog">Save log</button></div>`}
 function updateLogEstimate(updateCost=false){
  const meal=MB[$('#lm').value],servings=Number($('#lqty').value);
  $('#log-portions').hidden=!meal;
@@ -1565,8 +1576,10 @@ function R(){const f={load:vLoad,auth:vAuth,welcome:vWel,wiz:vWiz,rev:vRev,ana:v
  root.classList.toggle('dashboard-view',V==='app');
  root.classList.toggle('plan-result-view',V==='res');
  root.classList.toggle('account-loading',V==='load');
+ root.classList.toggle('wel-view',V==='welcome'||V==='ana');
  $('meta[name="theme-color"]').content=sheet?(root.dataset.theme==='dark'?'#271839':'#fff'):isToday?(root.dataset.theme==='dark'?'#2d203f':'#efe6fa'):isWeek?(root.dataset.theme==='dark'?'#161020':'#f7f3fd'):(isExplore||isProgress||isProfile)?(root.dataset.theme==='dark'?'#161020':'#f1e8fa'):(V==='res'||V==='load')?(root.dataset.theme==='dark'?'#241a31':'#f0e5ff'):'#6C5CE7';
- const app=$('#app');app.className=V==='auth'?'app auth-shell':V==='app'?'app dashboard'+(isToday?' today-page':isWeek?' week-page':isExplore?' explore-page':isProgress?' progress-page':isProfile?' profile-page':''):V==='res'?'app plan-result-page':V==='load'?'app account-loading-shell':'app';syncAuthViewport(app);
+ if((V==='welcome'||V==='ana')&&!sheet)$('meta[name="theme-color"]').content=root.dataset.theme==='dark'?'#2B2866':'#efe6fa';
+ const app=$('#app');app.className=V==='auth'?'app auth-shell':V==='app'?'app dashboard'+(isToday?' today-page':isWeek?' week-page':isExplore?' explore-page':isProgress?' progress-page':isProfile?' profile-page':''):V==='res'?'app plan-result-page':V==='load'?'app account-loading-shell':(V==='welcome'||V==='ana')?'app wel-shell':'app';syncAuthViewport(app);
  app.innerHTML=`<div class="v${foc?' nv':''}" id="vw" tabindex="-1">${f()}</div>${V=='app'?nav():''}`;$('#sh').innerHTML=sheet?shv():'';
  app.inert=!!sheet;$('#update-slot').inert=!!sheet;syncSheetScroll(!!sheet);
  if(sheet){if(sheet.t==='log')updateLogEstimate();$('#sh .x').focus({preventScroll:true})}else if(foc){$('#vw').focus({preventScroll:true});scrollTo(0,0);foc=0}}
