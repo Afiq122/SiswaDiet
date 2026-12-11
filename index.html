@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C5CE7">
-<meta name="siswadiet-build" content="49">
+<meta name="siswadiet-build" content="51">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>SiswaDiet</title>
 <link rel="manifest" href="manifest.json?v=logo3"><link rel="icon" href="icon-192.png?v=logo3" sizes="192x192" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=logo3">
@@ -50,6 +50,7 @@ nav button{flex:1;min-height:60px;border:0;background:none;color:var(--mut);font
 .sp::after{content:"";position:absolute;left:14%;right:14%;bottom:-3%;height:7%;border-radius:50%;background:rgba(108,92,231,.2);z-index:-1}
 .sp-load img{position:absolute;left:50%;bottom:0;transform:translateX(-50%);opacity:0}.sp-load img:first-child{opacity:1}
 .sp:not(.row) b{position:absolute;opacity:0;pointer-events:none}.sp:not(.row) i{width:6px;height:6px;border-radius:50%;background:var(--pri);opacity:.3;position:absolute;top:8%;right:-4%}
+.age-note{margin:-6px 0 12px}
 .hb{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.hb span{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(46,160,90,.18);color:#1f8a4c}.hb span i{font-style:normal;margin-right:2px}.hb .ht-a{background:rgba(245,158,11,.2);color:#8a5a00}.hb .ht-r{background:rgba(220,60,60,.16);color:#b3261e}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.ht-why{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;font-size:12px}.ht-why li{padding-left:8px;border-left:3px solid #1f8a4c}.ht-why .ht-a{border-color:#d38a00}.ht-why .ht-r{border-color:#b3261e}:root[data-theme=dark] .hb .ht-a{color:#ffd37a}:root[data-theme=dark] .hb .ht-r{color:#ff9d96}:root[data-theme=dark] .hb span{color:#7be0a2}
 .dc{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(108,92,231,.08);font-size:13px;line-height:1.5}.dc b{display:block;margin-bottom:2px}
 .logo{width:min(66vw,230px);height:auto;border-radius:28%;filter:drop-shadow(0 12px 18px rgba(108,92,231,.35))}
@@ -966,6 +967,7 @@ const SV=['wave','plan','empty','meal','budget'],TIP=['Hi! Tell me a little abou
 const b0=()=>{const P=S.P;return`<h2>About you</h2>
 ${fld('name','Name or nickname',P.name,'maxlength="30" autocomplete="nickname" required')}
 ${fld('age','Age',P.age,'type="number" inputmode="numeric" min="18" max="80" required')}
+<p class="mut sm age-note">Designed for university students, open to adults 18 and above.</p>
 <div class="two">${fld('w','Weight (kg)',P.w,'type="number" inputmode="decimal" min="25" max="250" step="any" required')}${fld('h','Height (cm)',P.h,'type="number" inputmode="decimal" min="100" max="230" step="any" required')}</div>
 <h3 class="mt">What's your goal?</h3>
 ${GOALS.map(([id,title,detail])=>card('goal',id,title,detail,goalNeedsAdult(id)&&Number(P.age)>0&&Number(P.age)<18)).join('')}${er('goal')}
