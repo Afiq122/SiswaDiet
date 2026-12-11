@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C5CE7">
-<meta name="siswadiet-build" content="39">
+<meta name="siswadiet-build" content="40">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>SiswaDiet</title>
 <link rel="manifest" href="manifest.json?v=logo3"><link rel="icon" href="icon-192.png?v=logo3" sizes="192x192" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=logo3">
@@ -798,7 +798,7 @@ function scan(p,T,b,cap,o){
   const f=kb/mid;if(f<.15||f>.35)x-=5;if(kl/mid>.45)x-=5;if(kd/mid>.45)x-=5;if(ks/mid>.2)x-=5;x-=pen;if(dia&&k&&tc/k>.5)x-=15;if(bp&&hs>1)x-=10*(hs-1);return x};
  const mk=(bi,li,di,si)=>{const s=sub[si],ms=[Bm[bi].m,Lm[li].m,Lm[di].m];if(s.a>=0)ms.push(Sm[s.a].m);if(s.b>=0)ms.push(Sm[s.b].m);
   return{m:ms,rm:+((Bm[bi].r+Lm[li].r+Lm[di].r+s.r)/100).toFixed(2),k:Bm[bi].k+Lm[li].k+Lm[di].k+s.k,p:Bm[bi].p+Lm[li].p+Lm[di].p+s.p}};
- const cands=[],kLo=T.kLo,kHi=T.kHi,pro=T.pro,wantGood=o.good,doScore=o.score;let cnt=0;
+ const cands=[],kLo=o.lo!=null?o.lo:T.kLo,kHi=T.kHi,pro=T.pro,wantGood=o.good,doScore=o.score;let cnt=0;
  for(let bi=0;bi<Bm.length;bi++){const B=Bm[bi];
   for(let li=0;li<Lm.length;li++)for(let di=li+1;di<Lm.length;di++){const Lx=Lm[li],D=Lm[di];
    const br=B.r+Lx.r+D.r,bk=B.k+Lx.k+D.k,bp2=B.p+Lx.p+D.p,bpen=B.pen+Lx.pen+D.pen,bc4=B.c4+Lx.c4+D.c4,bhi=B.hi+Lx.hi+D.hi;
@@ -818,16 +818,17 @@ function analyse(P){const{out,rej}=elig(P),T=targets(P),p={b:out.filter(m=>m.c==
   for(const c of gs){c.m.forEach(m=>seen.add(m.id));if(seen.size>=12){rec=c.rm;break}}
   const bs=[...p.b].sort((a,b)=>a.rm-b.rm),ls=[...p.ld].sort((a,b)=>a.rm-b.rm);
   const top=(l,f,n)=>[...l].sort((x,y)=>f(y)-f(x)).slice(0,n).reduce((t,m)=>t+f(m),0),mk=m=>m.k,mp=m=>m.p;
-  st={maxK:Math.round(top(p.b,mk,1)+top(p.ld,mk,2)+top(p.s,mk,2)),maxP:Math.round(top(p.b,mp,1)+top(p.ld,mp,2)+top(p.s,mp,2)),good:gs,n:r.n,minAny:+(bs[0].rm+ls[0].rm+ls[1].rm).toFixed(2),minGoal:gs.length?gs[0].rm:null,sg:gs.length?[c5(gs[0].rm),c5(rec??gs[gs.length-1].rm)]:null};_ac={k:key,v:st}}
+  st={maxK:Math.round(top(p.b,mk,1)+top(p.ld,mk,2)+top(p.s,mk,2)),maxP:Math.round(top(p.b,mp,1)+top(p.ld,mp,2)+top(p.s,mp,2)),good:gs,n:r.n,minAny:+(bs[0].rm+ls[0].rm+ls[1].rm).toFixed(2),minGoal:gs.length?gs[0].rm:null,minFull:(()=>{const md=(T.kLo+T.kHi)/2,lo=Math.min(Math.round(md*.97),T.kHi),f=scan(p,{...T,kLo:lo},P.bud,Infinity,{good:true,score:false}).cands;return f.length?Math.min(...f.map(c=>c.rm)):null})(),sg:gs.length?[c5(gs[0].rm),c5(rec??gs[gs.length-1].rm)]:null};_ac={k:key,v:st}}
  return{out,rej,T,cs:[],...st,p}}
 const score=(c,T,b)=>{let x=Math.min(c.p/T.pro,1.15)*50+(1-Math.min(1,Math.abs(c.k-(T.kLo+T.kHi)/2)/T.kHi))*30+(b-c.rm)/b*TW[TIER(b)];const mid=(T.kLo+T.kHi)/2,sh=i=>c.m[i]?c.m[i].k/mid:0,sn=c.m.slice(3).reduce((a,m)=>a+m.k,0)/mid;
  if(sh(0)<.15||sh(0)>.35)x-=5;if(sh(1)>.45)x-=5;if(sh(2)>.45)x-=5;if(sn>.2)x-=5;
  const hn=T.hn||[];if(hn.includes('diabetes')){c.m.forEach(m=>{if(m.cb>60)x-=10});const tk=c.m.reduce((a,m)=>a+m.k,0),tc=c.m.reduce((a,m)=>a+m.cb*4,0);if(tk&&tc/tk>.5)x-=15}
  if(hn.includes('chol'))c.m.forEach(m=>{if(m.k&&m.f*9/m.k>.35)x-=10;if(m.ing.includes('egg')||m.ing.includes('beef'))x-=8});if(hn.includes('bp')){const hs=c.m.filter(m=>m.na=='high').length;x-=12*hs;if(hs>1)x-=10*(hs-1)}return x};
 function build(P){const a=analyse(P);const rj={};Object.values(a.rej).forEach(r=>rj[r]=(rj[r]||0)+1);
- const tr={rules:[...a.T.fr,TID[TIER(P.bud)]],all:ML.length,ok:a.out.length,rej:rj,T:a.T,n:a.n,minAny:a.minAny,minGoal:a.minGoal,sg:a.sg,maxK:a.maxK,maxP:a.maxP,fit:0};
+ const tr={rules:[...a.T.fr,TID[TIER(P.bud)]],all:ML.length,ok:a.out.length,rej:rj,T:a.T,n:a.n,minAny:a.minAny,minGoal:a.minGoal,minFull:a.minFull,sg:a.sg,maxK:a.maxK,maxP:a.maxP,fit:0};
  if(a.none)return{mode:'none',tr,why:'pool'};
- const cap=Math.round(P.bud*100);let sr=scan(a.p,a.T,P.bud,cap,{good:true,score:true}),pool=sr.cands,mode='full';
+ const cap=Math.round(P.bud*100);const md=(a.T.kLo+a.T.kHi)/2;let sr=a.minFull!=null&&P.bud>=a.minFull-1e-9?scan(a.p,a.T,P.bud,cap,{good:true,score:true,lo:Math.min(Math.round(md*.97),a.T.kHi)}):null,pool=sr?sr.cands:[],mode='full';
+ if(!pool.length){sr=scan(a.p,a.T,P.bud,cap,{good:true,score:true});pool=sr.cands}
  if(!pool.length){sr=scan(a.p,a.T,P.bud,cap,{good:false,score:true});pool=sr.cands;mode='partial'}
  tr.fit=sr.cnt;if(!pool.length)return{mode:'none',tr,why:'budget'};
  const used={},days=[];let prev=new Set();for(let d=0;d<7;d++){let best,bs=-1e9;for(const c of pool){let s=score(c,a.T,P.bud);c.m.forEach(m=>{s-=14*(used[m.id]||0);if(prev.has(m.id))s-=30;if((used[m.id]||0)>=2)s-=40});if(s>bs){bs=s;best=c}}
@@ -922,6 +923,14 @@ function goalBudgetReason(budget,minimum,info){
  if(minimum>budget)return 'The cheapest day in SiswaDiet that meets both targets and matches your food settings costs '+rm(minimum)+'. That’s '+rm(minimum-budget)+' more than your daily budget.';
  return 'A different set of meals can meet both targets at this budget. Rebuild the plan to find a better match.';
 }
+function budgetShort(plan,P){const t=plan&&plan.tr;return !!(plan&&plan.days&&t&&t.minFull!=null&&P.bud<t.minFull-1e-9)}
+function budgetNotice(plan,P,act=''){
+ const t=plan.tr,T=t.T,md=(T.kLo+T.kHi)/2,n=plan.days.length;let k=0,p=0,c=0,f=0;
+ plan.days.forEach(ids=>ids.forEach(id=>{const m=MB[id];k+=m.k;p+=m.p;c+=m.cb;f+=m.f}));k/=n;p/=n;c/=n;f/=n;
+ const tc=Math.round(md*.5/4),tf=Math.round(md*.3/9),pct=x=>Math.min(100,Math.round(x)),need=t.minFull,more=Math.max(0,need-P.bud);
+ return `<section class="bn w budget-short" aria-label="Budget too low for full targets"><b>Your budget can’t reach all your daily targets</b>
+ <p class="sm mt">We still made a plan that fits ${rm(P.bud)} a day, but it averages about ${Math.round(k).toLocaleString('en-MY')} of ${Math.round(md).toLocaleString('en-MY')} kcal (${pct(k/md*100)}%), ${Math.round(c)} of ${tc} g carbs, ${Math.round(f)} of ${tf} g fat and ${Math.round(p)} of ${Math.round(T.pro)} g protein.</p>
+ <p class="sm mt">With your food settings, reaching all of them takes about <b>${rm(need)}</b> a day (${rm(more)} more). Raise your budget to get there.</p>${act}</section>`}
 function goalNotice(plan,profile,d,action=''){
  const T=plan.tr.T, stats=mealStats(plan.days[d]),[proteinGap,calorieGap]=goalGap(stats,T);
  const missed=plan.days.filter(ids=>goalGap(mealStats(ids),T).some(gap=>gap>0)).length;
@@ -938,10 +947,10 @@ function goalNotice(plan,profile,d,action=''){
 }
 function vRes(){const p=PL,P=S.P,t=p.tr,ce=Math.ceil((t.minAny||0)*2)/2;
  if(p.mode=='none')return`<div class="wel">${sisi('empty',120)}<h2>We couldn’t find a complete day</h2><p class="mut">${p.why=='pool'?'Your food choices leave too few meals in our list. Try removing some dislikes.':`Under ${rm(P.bud)} a day we can’t fit breakfast, lunch and dinner. The cheapest complete day for your food choices is ${rm(t.minAny)}.`}</p><p class="mut sm">Filters applied: allergies, ${LB[P.diet]} diet, dislikes and budget. We never relax allergy rules.</p>${p.why=='budget'?`<button class="btn" data-a="setbudgen" data-v="${ce}">Use ${rm(ce)} a day instead</button>`:''}<button class="btn s" data-a="edit" data-v="4">Change my budget</button><button class="btn s" data-a="edit" data-v="3">Change food choices</button></div>`;
- const pt=p.mode=='partial';return`<div class="wel">${sisi(pt?'budget':'celebrate',130)}<h1>${pt?'A plan that fits your budget':'Your meal plan is ready!'}</h1>${ruleNotes(P)}${pt?goalNotice(p,P,day):`<p class="mut">7 days of meals that fit ${rm(P.bud)} a day and your food rules.</p>`}
+ const pt=p.mode=='partial';return`<div class="wel">${sisi(pt?'budget':'celebrate',130)}<h1>${pt?'A plan that fits your budget':'Your meal plan is ready!'}</h1>${ruleNotes(P)}${pt?goalNotice(p,P,day):`<p class="mut">7 days of meals that fit ${rm(P.bud)} a day and your food rules.</p>${budgetShort(p,P)?budgetNotice(p,P):''}`}
 <div class="week-days">${DAYS.map((label,i)=>`<button class="dp ${i==day?'on':''}" aria-pressed="${i==day}" data-a="day" data-v="${i}">${label}</button>`).join('')}</div>
 <div class="card preview"><div class="result-cost"><h3>Estimated day cost</h3><strong>${rm(tot(p.days[day]))}</strong></div>${p.days[day].map((id,i)=>{const meal=MB[id];return `<div class="result-meal">${foodThumb(meal)}<div class="result-meal-copy"><span class="mut sm">${SL[i]}</span><strong>${esc(meal.n)}</strong><span class="mut sm">${meal.k} kcal · ${meal.p} g protein</span>${meal.portion?`<span class="mut sm">${esc(meal.portion)}</span>`:''}${badges(meal,p.P||S.P)}</div><strong class="result-meal-price">${rm(meal.rm)}</strong></div>`}).join('')}${dayCheck(p.days[day],p.P||S.P)}</div>
-${pt&&t.minGoal>P.bud?`<button class="btn s" data-a="setbudgen" data-v="${t.minGoal}">Rebuild at ${rm(t.minGoal)} a day</button>`:''}
+${(pt&&t.minGoal>P.bud)||budgetShort(p,P)?`<button class="btn s" data-a="setbudgen" data-v="${Math.ceil(Math.max(pt?t.minGoal:0,t.minFull||0)*2)/2}">Rebuild at ${rm(Math.ceil(Math.max(pt?t.minGoal:0,t.minFull||0)*2)/2)} a day</button>`:''}
 <button class="btn" data-a="done">Open my plan</button><button class="lk" data-a="how">How recommendations work</button></div>`}
 
 /* ===== APP SCREENS ===== */
@@ -1033,7 +1042,8 @@ function vHome(){
  ${nutritionCards(nutritionLogs,P)}
  ${S.sample?'<div class="bn w">You’re viewing a sample profile. Edit it in Profile to use your own details.</div>':''}
 ${changed?'<div class="bn w">Your details changed. <button class="lk" data-a="gen">Regenerate plan</button></div>':''}
-${!changed&&pl.mode==='partial'?goalNotice(pl,P,d,pl.tr.minGoal>P.bud?`<button class="btn s" data-a="budget-preview" data-v="${pl.tr.minGoal}">Try ${rm(pl.tr.minGoal)} a day</button>`:pl.tr.minGoal==null?'<button class="btn s" data-a="profileedit" data-v="3">Review food preferences</button>':'<button class="btn s" data-a="gen">Rebuild meal plan</button>'):''}
+${!changed&&pl.mode==='partial'?goalNotice(pl,P,d,pl.tr.minGoal>P.bud?`<button class="btn s" data-a="budget-preview" data-v="${Math.max(pl.tr.minGoal,pl.tr.minFull||0)}">Try ${rm(Math.max(pl.tr.minGoal,pl.tr.minFull||0))} a day</button>`:pl.tr.minGoal==null?'<button class="btn s" data-a="profileedit" data-v="3">Review food preferences</button>':'<button class="btn s" data-a="gen">Rebuild meal plan</button>'):''}
+${!changed&&pl.mode==='full'&&budgetShort(pl,P)?budgetNotice(pl,P,`<button class="btn s" data-a="budget-preview" data-v="${Math.ceil(pl.tr.minFull*2)/2}">Try ${rm(Math.ceil(pl.tr.minFull*2)/2)} a day</button>`):''}
 ${next>=0?`<div class="card"><h3>Next meal to log</h3>${mrow(ids[next],next,d,1)}</div>`:''}
 
 <div class="card"><h3>Today’s meals</h3>${ids.map((id,i)=>mrow(id,i,d,1)).join('')}${dayCheck(ids,S.P)}</div>`}
@@ -1365,7 +1375,7 @@ function budgetSheet(s){
  ${preview?.error?`<p class="er mt" role="alert">${preview.error}</p>`:''}
  ${next?`<div class="budget-compare"><div><span class="mut sm">Current budget</span><strong>${rm(current)}</strong><small class="mut">per day</small></div><div><span class="mut sm">New budget</span><strong>${rm(proposed)}</strong><small class="mut">per day</small></div></div>`:`<p class="mut sm mt">Current budget: ${rm(current)} per day.</p>`}
  ${next?.mode==='none'?`<div class="bn w">${next.why==='budget'?'This budget cannot cover breakfast, lunch and dinner. The cheapest day that fits your food settings costs '+rm(next.tr.minAny)+'.':'There aren’t enough meals that match your food settings.'}</div>`:''}
- ${next?.days?`${next.mode==='partial'?goalNotice(next,preview.profile,wd(),next.tr.minGoal>proposed?`<button class="btn s" data-a="budget-quick" data-v="${next.tr.minGoal}">Preview ${rm(next.tr.minGoal)} a day</button>`:''):'<div class="bn k"><b>Fits your estimated nutrition goals</b></div>'}<p class="sm mt">Average planned cost per day: ${rm(average(S.plan))} → ${rm(average(next))}.</p>
+ ${next?.days?`${next.mode==='partial'?goalNotice(next,preview.profile,wd(),next.tr.minGoal>proposed?`<button class="btn s" data-a="budget-quick" data-v="${next.tr.minGoal}">Preview ${rm(next.tr.minGoal)} a day</button>`:''):(budgetShort(next,preview.profile)?budgetNotice(next,preview.profile,`<button class="btn s" data-a="budget-quick" data-v="${Math.ceil(next.tr.minFull*2)/2}">Preview ${rm(Math.ceil(next.tr.minFull*2)/2)} a day</button>`):'<div class="bn k"><b>Fits your estimated nutrition goals</b></div>')}<p class="sm mt">Average planned cost per day: ${rm(average(S.plan))} → ${rm(average(next))}.</p>
  <details class="card mt preview-days"><summary>See all seven days</summary>${next.days.map((ids,d)=>{
   const old=S.plan.days[d], changes=Math.max(old.length,ids.length)-ids.filter((id,i)=>id===old[i]).length;
   return `<details><summary>${DAYS[d]} · ${rm(tot(old))} → ${rm(tot(ids))} · ${changes===0?'No meal changes':changes+' meal slots changed'}</summary>
