@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C5CE7">
-<meta name="siswadiet-build" content="32">
+<meta name="siswadiet-build" content="33">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>SiswaDiet</title>
 <link rel="manifest" href="manifest.json?v=logo3"><link rel="icon" href="icon-192.png?v=logo3" sizes="192x192" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=logo3">
@@ -628,12 +628,59 @@ const MEALS=[['oat','Oats & banana','b',2.5,300,10,55,6,'gluten',0,'oats banana'
 ["pl-roti-canai","Roti canai (Plain)","b",1.5,301,6.65,45.5,10.26,"gluten unknown",1,"wheat","1 piece (95 g), without gravy","https://myfcd.moh.gov.my/myfcd97/index.php/site/detail_product/221023/0/10/-1/0/0/"],
 ["pl-nasi-lemak","Nasi lemak (Plain)","b",2,389,9.66,58.19,13.11,"unknown",3,"rice coconut","1 reference plate (230 g)","https://myfcd.moh.gov.my/myfcd97/index.php/site/detail_product/221019/0/10/-1/0/0/"],
 ["pl-mee-goreng","Mee goreng (Fried wheat noodles)","ld",5.9,281,9.35,40.63,9.01,"gluten unknown",3,"wheat noodles","1 plate (170 g)","https://myfcd.moh.gov.my/myfcd97/index.php/site/detail_product/221010/0/10/-1/0/0/"],
-["pl-nasi-goreng","Nasi goreng (Fried rice)","ld",5.9,637,16.17,86.79,25.08,"unknown",3,"rice oil","1 plate (330 g)","https://myfcd.moh.gov.my/myfcd97/index.php/site/detail_product/221021/0/10/-1/0/0/"]
+["pl-nasi-goreng","Nasi goreng (Fried rice)","ld",5.9,637,16.17,86.79,25.08,"unknown",3,"rice oil","1 plate (330 g)","https://myfcd.moh.gov.my/myfcd97/index.php/site/detail_product/221021/0/10/-1/0/0/"],
+/* Campus-cafe foods (pork-free). Last column = data trust level. */
+["fm-nasi-lemak-basic", "Nasi lemak (basic)", "b", 3.5, 500.0, 15.0, 62.0, 21.0, "egg peanut seafood unknown", 2, "anchovy coconut egg peanut rice", "1 plate with egg, sambal, ikan bilis, peanuts", "", "Third-party site (not verified)"],
+["fm-chicken-rice-nasi-ayam", "Chicken rice (nasi ayam)", "ld", 7.0, 476.0, 20.2, 66.5, 14.5, "soy", 3, "chicken rice", "1 plate (315 g)", "", "MyFCD (official Malaysian database)"],
+["fm-nasi-campur", "Nasi campur", "ld", 7.0, 600.0, 25.0, 80.0, 20.0, "seafood", 3, "chicken fish rice", "Rice, 1 meat, 2 vegetables", "", "Third-party site (not verified)"],
+["fm-nasi-kandar", "Nasi kandar", "ld", 10.0, 800.0, 32.0, 95.0, 33.0, "gluten", 3, "chicken rice", "Rice, fried chicken, curry, vegetables", "", "Third-party site (not verified)"],
+["fm-nasi-goreng-kampung", "Nasi goreng kampung", "ld", 6.0, 600.0, 18.0, 75.0, 25.0, "egg seafood unknown", 2, "anchovy egg rice", "1 plate", "", "Estimate (low confidence)"],
+["fm-nasi-goreng-pattaya", "Nasi goreng pattaya", "ld", 8.0, 780.0, 28.0, 95.0, 32.0, "egg", 3, "chicken egg rice", "1 plate with chicken and egg", "", "Third-party site (not verified)"],
+["fm-nasi-kerabu-no-meat-or-fish", "Nasi kerabu (no meat or fish)", "ld", 5.0, 350.0, 7.0, 70.0, 5.0, "unknown", 0, "coconut rice", "1 set", "", "Third-party site (not verified)"],
+["fm-nasi-dagang", "Nasi dagang", "b", 6.0, 420.0, 14.0, 60.0, 14.0, "seafood", 2, "coconut fish rice", "1 set with tuna curry", "", "Third-party site (not verified)"],
+["fm-bubur-ayam-chicken-porridge", "Bubur ayam (chicken porridge)", "b", 4.5, 300.0, 15.0, 45.0, 7.0, "unknown", 3, "chicken rice", "1 bowl", "", "Estimate (low confidence)"],
+["fm-mee-goreng-mamak", "Mee goreng mamak", "ld", 6.0, 580.0, 18.0, 75.0, 23.0, "egg gluten soy", 1, "egg noodles tofu", "1 plate", "", "Third-party site (not verified)"],
+["fm-maggi-goreng", "Maggi goreng", "ld", 5.5, 650.0, 16.0, 75.0, 32.0, "egg gluten", 1, "egg noodles", "1 plate with egg", "", "Third-party site (not verified)"],
+["fm-bihun-goreng", "Bihun goreng", "b", 5.0, 430.0, 11.0, 60.0, 17.0, "egg soy", 1, "egg rice", "1 plate", "", "Third-party site (not verified)"],
+["fm-char-kway-teow", "Char kway teow", "ld", 8.0, 740.0, 23.0, 76.0, 38.0, "egg seafood soy", 2, "egg noodles prawn rice", "1 plate", "", "Third-party site (not verified)"],
+["fm-curry-laksa", "Curry laksa", "ld", 8.0, 550.0, 22.0, 52.0, 28.0, "gluten seafood soy", 3, "chicken coconut noodles prawn tofu", "1 bowl", "", "Third-party site (not verified)"],
+["fm-assam-laksa", "Assam laksa", "ld", 6.0, 380.0, 18.0, 70.0, 3.0, "gluten seafood", 2, "fish noodles prawn rice", "1 bowl", "", "Third-party site (not verified)"],
+["fm-sarawak-laksa", "Sarawak laksa", "b", 8.0, 470.0, 24.0, 55.0, 17.0, "gluten seafood unknown", 3, "chicken coconut prawn rice", "1 bowl", "", "Third-party site (not verified)"],
+["fm-mee-rebus", "Mee rebus", "ld", 6.0, 570.0, 23.0, 82.0, 17.0, "egg gluten soy", 1, "egg noodles tofu", "1 bowl with egg and tofu", "", "Third-party site (not verified)"],
+["fm-penang-prawn-mee", "Penang prawn mee", "b", 7.0, 290.0, 19.0, 49.0, 2.0, "egg gluten seafood", 2, "egg noodles prawn", "1 bowl", "", "Third-party site (not verified)"],
+["fm-chicken-hor-fun-soup", "Chicken hor fun soup", "ld", 7.0, 400.0, 20.0, 55.0, 11.0, "seafood", 3, "chicken noodles prawn rice", "1 bowl", "", "Third-party site (not verified)"],
+["fm-roti-telur", "Roti telur", "b", 3.0, 380.0, 13.0, 42.0, 17.0, "dairy egg gluten unknown", 1, "egg", "1 piece", "", "Estimate (low confidence)"],
+["fm-capati-with-dhal", "Capati with dhal", "b", 3.0, 360.0, 12.0, 55.0, 10.0, "gluten unknown", 0, "", "1 piece with dhal", "", "Estimate (low confidence)"],
+["fm-tosai-with-dhal", "Tosai with dhal", "b", 2.8, 210.0, 7.0, 34.0, 5.0, "unknown", 0, "rice", "1 piece with dhal", "", "Estimate (low confidence)"],
+["fm-roti-john", "Roti John", "ld", 7.0, 720.0, 25.0, 77.0, 35.0, "egg gluten", 3, "beef bread chicken egg", "1 roll", "", "Third-party site (not verified)"],
+["fm-murtabak-chicken-or-beef", "Murtabak (chicken or beef)", "ld", 8.0, 470.0, 24.0, 51.0, 19.0, "egg gluten", 3, "beef chicken egg", "1 piece, no curry", "", "Third-party site (not verified)"],
+["fm-white-rice", "White rice", "s", 1.5, 206.0, 3.7, 47.6, 0.2, "", 0, "rice", "1 bowl (159 g)", "", "MyFCD (official Malaysian database)"],
+["fm-fried-chicken-ayam-goreng", "Fried chicken (ayam goreng)", "s", 4.0, 271.0, 15.5, 18.7, 14.9, "gluten", 3, "chicken", "1 piece (94 g)", "", "MyFCD (official Malaysian database)"],
+["fm-fried-fish-ikan-goreng", "Fried fish (ikan goreng)", "s", 4.0, 200.0, 20.0, 4.0, 12.0, "seafood unknown", 2, "fish", "1 medium piece", "", "Estimate (low confidence)"],
+["fm-boiled-egg", "Boiled egg", "s", 1.0, 75.0, 6.3, 0.6, 5.0, "egg unknown", 1, "egg", "1 egg", "", "Estimate (low confidence)"],
+["fm-fried-tempeh", "Fried tempeh", "s", 1.5, 200.0, 13.0, 10.0, 12.0, "soy unknown", 0, "tempeh", "3 slices", "", "Estimate (low confidence)"],
+["fm-fried-tofu", "Fried tofu", "s", 1.5, 150.0, 10.0, 5.0, 10.0, "soy unknown", 0, "tofu", "2 pieces", "", "Estimate (low confidence)"],
+["fm-stir-fried-vegetables", "Stir-fried vegetables", "s", 2.0, 90.0, 3.0, 7.0, 6.0, "unknown", 0, "", "1 portion", "", "Estimate (low confidence)"],
+["fm-yong-tau-foo", "Yong tau foo", "s", 7.0, 300.0, 20.0, 20.0, 16.0, "seafood soy", 2, "fish tofu", "6 pieces in soup", "", "Third-party site (not verified)"],
+["fm-chicken-satay", "Chicken satay", "s", 10.0, 560.0, 42.0, 22.0, 34.0, "peanut", 3, "chicken peanut", "10 sticks with peanut sauce", "", "Third-party site (not verified)"],
+["fm-karipap-curry-puff", "Karipap (curry puff)", "s", 1.0, 130.0, 2.0, 17.0, 6.0, "gluten", 0, "", "1 piece", "", "Third-party site (not verified)"],
+["fm-pisang-goreng", "Pisang goreng", "s", 1.0, 130.0, 1.0, 24.0, 3.0, "gluten", 0, "banana", "1 piece", "", "Third-party site (not verified)"],
+["fm-popiah", "Popiah", "s", 3.0, 200.0, 7.0, 27.0, 7.0, "egg gluten", 1, "egg", "1 roll", "", "Third-party site (not verified)"],
+["fm-kuih-lapis", "Kuih lapis", "s", 1.0, 90.0, 1.0, 20.0, 1.0, "", 0, "coconut rice", "1 piece", "", "Third-party site (not verified)"],
+["fm-keropok-lekor", "Keropok lekor", "s", 4.0, 250.0, 10.0, 35.0, 8.0, "seafood", 2, "fish", "1 portion", "", "Third-party site (not verified)"],
+["fm-papaya", "Papaya", "s", 2.0, 60.0, 0.7, 15.0, 0.4, "unknown", 0, "", "1 cut portion (140 g)", "", "Estimate (low confidence)"],
+["fm-watermelon", "Watermelon", "s", 2.0, 60.0, 1.2, 15.0, 0.3, "unknown", 0, "", "1 cut portion (200 g)", "", "Estimate (low confidence)"],
+["fm-teh-o-kosong", "Teh O kosong", "s", 1.2, 2.0, 0.0, 0.5, 0.0, "unknown", 0, "", "1 glass, no sugar", "", "Estimate (low confidence)"],
+["fm-teh-tarik", "Teh tarik", "s", 2.5, 130.0, 3.0, 20.0, 4.0, "dairy", 1, "", "1 glass (250 ml)", "", "Third-party site (not verified)"],
+["fm-milo-ais", "Milo ais", "s", 3.5, 230.0, 6.0, 37.0, 6.0, "dairy", 1, "", "1 glass (350 ml)", "", "Third-party site (not verified)"],
+["fm-sirap-bandung", "Sirap bandung", "s", 2.5, 190.0, 2.0, 32.0, 6.0, "dairy unknown", 1, "", "1 glass (250 ml)", "", "Estimate (low confidence)"],
+["fm-soy-milk", "Soy milk", "s", 2.0, 130.0, 7.0, 18.0, 3.5, "soy unknown", 0, "", "1 glass (250 ml)", "", "Estimate (low confidence)"]
 ];
-const MB={};MEALS.forEach(a=>MB[a[0]]={id:a[0],n:a[1],c:a[2],rm:a[3],k:a[4],p:a[5],cb:a[6],f:a[7],al:a[8].split(' ').filter(x=>x&&x!='unknown'),unk:a[8].includes('unknown'),lv:a[9],ing:a[10].split(' '),portion:a[11],source:a[12]});
+const MB={};MEALS.forEach(a=>MB[a[0]]={id:a[0],n:a[1],c:a[2],rm:a[3],k:a[4],p:a[5],cb:a[6],f:a[7],al:a[8].split(' ').filter(x=>x&&x!='unknown'),unk:a[8].includes('unknown'),lv:a[9],ing:a[10].split(' '),portion:a[11],source:a[12],trust:a[13]});
 const ML=Object.values(MB);
 /* Estimated sodium level per meal (low / med / high). Estimates, not lab values. */
 const NA={oat:'low',eggt:'med',nlk:'high',eggs:'med',tuns:'med',tofs:'med',pbt:'med',gyo:'low',rcd:'high',chr:'med',gcr:'med',tem:'med',efr:'high',dal:'med',fsh:'low',bef:'high',cwr:'med',chk:'low',sup:'high',tfs:'med',etn:'med',tbe:'med',ikk:'med',nc:'high',bge:'low',soy:'low',ban:'low',pnt:'low',ygt:'low',kcp:'low',mlk:'low','pl-nasi-putih':'low','pl-ayam-goreng':'med','pl-telur-goreng':'med','pl-telur-rebus':'low','pl-chicken-breast':'low','pl-roti-canai':'high','pl-nasi-lemak':'high','pl-mee-goreng':'high','pl-nasi-goreng':'high'};
+Object.assign(NA,{'fm-nasi-lemak-basic':'high','fm-chicken-rice-nasi-ayam':'med','fm-nasi-campur':'high','fm-nasi-kandar':'high','fm-nasi-goreng-kampung':'high','fm-nasi-goreng-pattaya':'high','fm-nasi-kerabu-no-meat-or-fish':'med','fm-nasi-dagang':'med','fm-bubur-ayam-chicken-porridge':'med','fm-mee-goreng-mamak':'high','fm-maggi-goreng':'high','fm-bihun-goreng':'med','fm-char-kway-teow':'high','fm-curry-laksa':'high','fm-assam-laksa':'high','fm-sarawak-laksa':'high','fm-mee-rebus':'high','fm-penang-prawn-mee':'high','fm-chicken-hor-fun-soup':'med','fm-roti-telur':'med','fm-capati-with-dhal':'med','fm-tosai-with-dhal':'med','fm-roti-john':'med','fm-murtabak-chicken-or-beef':'med','fm-white-rice':'low','fm-fried-chicken-ayam-goreng':'med','fm-fried-fish-ikan-goreng':'med','fm-boiled-egg':'low','fm-fried-tempeh':'low','fm-fried-tofu':'low','fm-stir-fried-vegetables':'med','fm-yong-tau-foo':'med','fm-chicken-satay':'med','fm-karipap-curry-puff':'med','fm-pisang-goreng':'low','fm-popiah':'med','fm-kuih-lapis':'low','fm-keropok-lekor':'med','fm-papaya':'low','fm-watermelon':'low','fm-teh-o-kosong':'low','fm-teh-tarik':'low','fm-milo-ais':'low','fm-sirap-bandung':'low','fm-soy-milk':'low'});
 ML.forEach(m=>{m.na=NA[m.id]||'med'});
 
 /* ===== EXPERT SYSTEM: knowledge base above, inference below ===== */
@@ -688,22 +735,50 @@ function ruleNotes(P){const B=BMIc(P),g=goalWarn(P),T=targets(P),n=[];
  return n.length?'<div class="bn">'+n.map(esc).join('<br>')+'</div>':''}
 const XR=[['R34','IF weight > 0 AND height > 0 THEN BMI = weight / height²'],['R35','IF BMI < 18.5 THEN category = underweight'],['R36','IF BMI >= 18.5 AND < 25 THEN category = normal'],['R37','IF BMI >= 25 THEN category = overweight'],['R38','IF BMI >= 30 THEN category = obese'],['R39','IF age < 18 THEN age category = teenager; calories capped at 115% TDEE, minimum 1400'],['R40','IF age >= 18 THEN age category = adult'],['R41','IF gender = man THEN BMR offset = +5'],['R42','IF gender = woman THEN BMR offset = −161'],['R43','IF gender = other / prefer not to say THEN BMR offset = −78'],['R44','IF BMI underweight AND goal = lose weight THEN block goal'],['R45','IF BMI obese AND goal = gain weight THEN block goal'],['R46','IF BMI overweight AND goal = gain weight THEN show warning'],['R47','IF BMI underweight AND goal = maintain THEN calories = 100–120% TDEE'],['R48','IF BMI >= 25 AND goal = maintain THEN calories = 85–100% TDEE'],['R49','IF strength training 3+ days/week THEN protein target × 1.10'],['R50','IF cardio AND very active THEN calorie range + 100 kcal'],['R51','IF sleep < 6 hours THEN show sleep tip'],['R52','IF strength training 1–2 days/week THEN protein target × 1.05'],['R53','IF breakfast < 15% or > 35% of daily calories THEN day score − 5'],['R54','IF lunch > 45% of daily calories THEN day score − 5'],['R55','IF dinner > 45% of daily calories THEN day score − 5'],['R56','IF snacks > 20% of daily calories THEN day score − 5'],['R57','IF a meal was used the previous day THEN score − 30'],['R58','IF a meal was already used 2 times this week THEN score − 40'],['R59','IF budget < RM 8 THEN tier = tight, savings weight × 2'],['R60','IF budget RM 8–15 THEN tier = moderate, normal savings weight'],['R61','IF budget > RM 15 THEN tier = flexible, savings weight × 0.5'],['R62','IF last 3 logged days all above calorie range THEN lower target by 100 kcal'],['R63','IF last 3 logged days all below calorie range THEN raise target by 100 kcal'],['R64','IF 7 consecutive days logged THEN show streak message'],['R65','IF any rule above fires THEN it is listed under “Rules used” for the run'],['R66','IF diabetes AND a meal has carbs > 60 g THEN meal score − 10'],['R67','IF diabetes AND carbs > 50% of the day’s calories THEN day score − 15'],['R68','IF high cholesterol AND a meal’s fat > 35% of its calories THEN meal score − 10'],['R69','IF high cholesterol AND a meal contains egg or beef THEN meal score − 8'],['R70','IF any health condition AND goal = lose weight (adult) THEN calories = 85–95% of TDEE, minimum 1400'],['R71','IF takes regular medication AND goal = lose weight or gain muscle THEN show a stronger doctor warning'],['R72','IF diabetes, high cholesterol, high blood pressure or R70 applies THEN show “Adjusted for” on the results screen'],['R73','IF high blood pressure THEN show note that sodium levels are estimates'],['R74','IF diabetes AND a meal has carbs <= 40 g THEN show “Low carb” badge'],['R75','IF high cholesterol AND a meal’s fat <= 35% of its calories THEN show “Lower fat” badge'],['R76','IF high blood pressure AND a meal’s sodium = low THEN show “Low sodium” badge'],['R77','IF high blood pressure AND a meal’s sodium = high THEN meal score − 12'],['R78','IF high blood pressure AND a day has more than 1 high-sodium meal THEN day score − 10 for each extra one'],['R79','IF diabetes AND a day’s carbs > 50% of calories THEN show day warning'],['R80','IF high cholesterol AND a day’s fat > 35% of calories THEN show day warning'],['R81','IF high blood pressure AND a day has more than 1 high-sodium meal THEN show day warning']];
 function rulesDetails(t){const f=new Set(t&&t.rules||[]);return`<details class="mt"><summary>Extended rules R34–R81 (${f.size} used in your last run)</summary><ul class="rule-list sm">${XR.map(([id,x])=>`<li>${f.has(id)?'<b>':''}${id}: ${esc(x)}${f.has(id)?' ✓</b>':''}</li>`).join('')}</ul></details>`}
-function combos(p){const sn=[{m:[],rm:0,k:0,p:0}];p.s.forEach((x,i)=>{sn.push({m:[x],rm:x.rm,k:x.k,p:x.p});for(let j=i+1;j<p.s.length;j++){const y=p.s[j];sn.push({m:[x,y],rm:x.rm+y.rm,k:x.k+y.k,p:x.p+y.p})}});
- const o=[];for(const b of p.b)for(const l of p.ld)for(const d of p.ld){if(l==d)continue;for(const s of sn)o.push({m:[b,l,d,...s.m],rm:+(b.rm+l.rm+d.rm+s.rm).toFixed(2),k:b.k+l.k+d.k+s.k,p:b.p+l.p+d.p+s.p})}return o}
+/* Fast day search: no giant arrays. Scans every b + 2 lunch/dinner + 0-2 snack combination with plain numbers
+   and keeps only the best candidates per (breakfast, lunch, dinner) triple. */
+function scan(p,T,b,cap,o){
+ b=b>0?b:15;const hn=T.hn||[],dia=hn.includes('diabetes'),chol=hn.includes('chol'),bp=hn.includes('bp'),mid=(T.kLo+T.kHi)/2,tw=TW[TIER(b)]||10;
+ const mt=m=>({m,r:Math.round(m.rm*100),k:m.k,p:m.p,c4:m.cb*4,hi:m.na=='high'?1:0,pen:(dia&&m.cb>60?10:0)+(chol?((m.k&&m.f*9/m.k>.35?10:0)+(m.ing.includes('egg')||m.ing.includes('beef')?8:0)):0)+(bp&&m.na=='high'?12:0)});
+ const Bm=p.b.map(mt),Lm=p.ld.map(mt),Sm=p.s.map(mt),sub=[{a:-1,b:-1,r:0,k:0,p:0,pen:0,c4:0,hi:0}];
+ Sm.forEach((x,i)=>{sub.push({a:i,b:-1,r:x.r,k:x.k,p:x.p,pen:x.pen,c4:x.c4,hi:x.hi});for(let j=i+1;j<Sm.length;j++){const y=Sm[j];sub.push({a:i,b:j,r:x.r+y.r,k:x.k+y.k,p:x.p+y.p,pen:x.pen+y.pen,c4:x.c4+y.c4,hi:x.hi+y.hi})}});
+ const NS=sub.length,sr=new Int32Array(NS),sk=new Float64Array(NS),sp=new Float64Array(NS),sc4=new Float64Array(NS),spen=new Float64Array(NS),shi=new Int32Array(NS);
+ sub.forEach((s,i)=>{sr[i]=s.r;sk[i]=s.k;sp[i]=s.p;sc4[i]=s.c4;spen[i]=s.pen;shi[i]=s.hi});
+ const sc=(kb,kl,kd,ks,pp,r,pen,tc,hs)=>{const k=kb+kl+kd+ks;let x=Math.min(pp/T.pro,1.15)*50+(1-Math.min(1,Math.abs(k-mid)/T.kHi))*30+(b-r/100)/b*tw;
+  const f=kb/mid;if(f<.15||f>.35)x-=5;if(kl/mid>.45)x-=5;if(kd/mid>.45)x-=5;if(ks/mid>.2)x-=5;x-=pen;if(dia&&k&&tc/k>.5)x-=15;if(bp&&hs>1)x-=10*(hs-1);return x};
+ const mk=(bi,li,di,si)=>{const s=sub[si],ms=[Bm[bi].m,Lm[li].m,Lm[di].m];if(s.a>=0)ms.push(Sm[s.a].m);if(s.b>=0)ms.push(Sm[s.b].m);
+  return{m:ms,rm:+((Bm[bi].r+Lm[li].r+Lm[di].r+s.r)/100).toFixed(2),k:Bm[bi].k+Lm[li].k+Lm[di].k+s.k,p:Bm[bi].p+Lm[li].p+Lm[di].p+s.p}};
+ const cands=[],kLo=T.kLo,kHi=T.kHi,pro=T.pro,wantGood=o.good,doScore=o.score;let cnt=0;
+ for(let bi=0;bi<Bm.length;bi++){const B=Bm[bi];
+  for(let li=0;li<Lm.length;li++)for(let di=li+1;di<Lm.length;di++){const Lx=Lm[li],D=Lm[di];
+   const br=B.r+Lx.r+D.r,bk=B.k+Lx.k+D.k,bp2=B.p+Lx.p+D.p,bpen=B.pen+Lx.pen+D.pen,bc4=B.c4+Lx.c4+D.c4,bhi=B.hi+Lx.hi+D.hi;
+   if(br>cap)continue;
+   let cg=-1,cgr=1e12,bs=-1e9,bi2=-1,bs2=-1e9,bi3=-1;
+   for(let si=0;si<NS;si++){const r=br+sr[si];if(r>cap)continue;const k=bk+sk[si],pp=bp2+sp[si];
+    if(wantGood&&!(k>=kLo&&k<=kHi&&pp>=pro))continue;
+    cnt++;if(r<cgr){cgr=r;cg=si}
+    if(doScore){const x=sc(B.k,Lx.k,D.k,sk[si],pp,r,bpen+spen[si],bc4+sc4[si],bhi+shi[si]);if(x>bs){bs2=bs;bi3=bi2;bs=x;bi2=si}else if(x>bs2){bs2=x;bi3=si}}}
+   if(cg>=0){cands.push(mk(bi,li,di,cg));if(bi2>=0&&bi2!==cg)cands.push(mk(bi,li,di,bi2));if(bi3>=0&&bi3!==cg)cands.push(mk(bi,li,di,bi3))}}}
+ return{cands,cnt,n:Bm.length*(Lm.length*(Lm.length-1)/2)*NS}}
+let _ac={k:'',v:null};
 function analyse(P){const{out,rej}=elig(P),T=targets(P),p={b:out.filter(m=>m.c=='b'),ld:out.filter(m=>m.c=='ld'),s:out.filter(m=>m.c=='s')};
- if(!p.b.length||p.ld.length<2)return{out,rej,T,none:1,cs:[],good:[]};
- const cs=combos(p),good=cs.filter(c=>c.k>=T.kLo&&c.k<=T.kHi&&c.p>=T.pro),c5=x=>Math.ceil(x*2)/2,minAny=cs.reduce((a,c)=>Math.min(a,c.rm),99);
- const gs=[...good].sort((a,b)=>a.rm-b.rm),seen=new Set();let rec=null;for(const c of gs){c.m.forEach(m=>seen.add(m.id));if(seen.size>=12){rec=c.rm;break}}
- return{out,rej,T,cs,good,minAny,minGoal:gs.length?gs[0].rm:null,sg:gs.length?[c5(gs[0].rm),c5(rec??gs[gs.length-1].rm)]:null}}
+ if(!p.b.length||p.ld.length<2)return{out,rej,T,none:1,cs:[],good:[],n:0};
+ const key=out.map(m=>m.id).join(',')+'|'+T.kLo+'|'+T.kHi+'|'+T.pro;let st=_ac.k===key?_ac.v:null;
+ if(!st){const r=scan(p,T,P.bud,Infinity,{good:true,score:false}),c5=x=>Math.ceil(x*2)/2,gs=r.cands.sort((a,b)=>a.rm-b.rm),seen=new Set();let rec=null;
+  for(const c of gs){c.m.forEach(m=>seen.add(m.id));if(seen.size>=12){rec=c.rm;break}}
+  const bs=[...p.b].sort((a,b)=>a.rm-b.rm),ls=[...p.ld].sort((a,b)=>a.rm-b.rm);
+  st={good:gs,n:r.n,minAny:+(bs[0].rm+ls[0].rm+ls[1].rm).toFixed(2),minGoal:gs.length?gs[0].rm:null,sg:gs.length?[c5(gs[0].rm),c5(rec??gs[gs.length-1].rm)]:null};_ac={k:key,v:st}}
+ return{out,rej,T,cs:[],...st,p}}
 const score=(c,T,b)=>{let x=Math.min(c.p/T.pro,1.15)*50+(1-Math.min(1,Math.abs(c.k-(T.kLo+T.kHi)/2)/T.kHi))*30+(b-c.rm)/b*TW[TIER(b)];const mid=(T.kLo+T.kHi)/2,sh=i=>c.m[i]?c.m[i].k/mid:0,sn=c.m.slice(3).reduce((a,m)=>a+m.k,0)/mid;
  if(sh(0)<.15||sh(0)>.35)x-=5;if(sh(1)>.45)x-=5;if(sh(2)>.45)x-=5;if(sn>.2)x-=5;
  const hn=T.hn||[];if(hn.includes('diabetes')){c.m.forEach(m=>{if(m.cb>60)x-=10});const tk=c.m.reduce((a,m)=>a+m.k,0),tc=c.m.reduce((a,m)=>a+m.cb*4,0);if(tk&&tc/tk>.5)x-=15}
  if(hn.includes('chol'))c.m.forEach(m=>{if(m.k&&m.f*9/m.k>.35)x-=10;if(m.ing.includes('egg')||m.ing.includes('beef'))x-=8});if(hn.includes('bp')){const hs=c.m.filter(m=>m.na=='high').length;x-=12*hs;if(hs>1)x-=10*(hs-1)}return x};
 function build(P){const a=analyse(P);const rj={};Object.values(a.rej).forEach(r=>rj[r]=(rj[r]||0)+1);
- const tr={rules:[...a.T.fr,TID[TIER(P.bud)]],all:ML.length,ok:a.out.length,rej:rj,T:a.T,n:a.cs.length,minAny:a.minAny,minGoal:a.minGoal,sg:a.sg,fit:0};
+ const tr={rules:[...a.T.fr,TID[TIER(P.bud)]],all:ML.length,ok:a.out.length,rej:rj,T:a.T,n:a.n,minAny:a.minAny,minGoal:a.minGoal,sg:a.sg,fit:0};
  if(a.none)return{mode:'none',tr,why:'pool'};
- let pool=a.good.filter(c=>c.rm<=P.bud),mode='full';if(!pool.length){pool=a.cs.filter(c=>c.rm<=P.bud);mode='partial'}
- tr.fit=pool.length;if(!pool.length)return{mode:'none',tr,why:'budget'};
+ const cap=Math.round(P.bud*100);let sr=scan(a.p,a.T,P.bud,cap,{good:true,score:true}),pool=sr.cands,mode='full';
+ if(!pool.length){sr=scan(a.p,a.T,P.bud,cap,{good:false,score:true});pool=sr.cands;mode='partial'}
+ tr.fit=sr.cnt;if(!pool.length)return{mode:'none',tr,why:'budget'};
  const used={},days=[];let prev=new Set();for(let d=0;d<7;d++){let best,bs=-1e9;for(const c of pool){let s=score(c,a.T,P.bud);c.m.forEach(m=>{s-=14*(used[m.id]||0);if(prev.has(m.id))s-=30;if((used[m.id]||0)>=2)s-=40});if(s>bs){bs=s;best=c}}
   best.m.forEach(m=>used[m.id]=(used[m.id]||0)+1);prev=new Set(best.m.map(m=>m.id));days.push(best.m.map(m=>m.id))}
  return{mode,days,tr,P:JSON.parse(JSON.stringify(P))}}
@@ -1122,7 +1197,7 @@ function whyL(m,ids){
  ];
 }
 function mealSheet(s){const m=MB[s.id],ids=s.d!=null?S.plan.days[s.d]:null;return`<div class="row">${foodThumb(m)}<div><h2>${esc(m.n)}</h2><div class="mut sm">${CN[m.c]} · ${esc(m.portion||'1 serving')} · estimated ${rm(m.rm)} · sodium (est.) ${m.na}</div>${badges(m,S.P)}</div></div><div class="two mt"><div class="card tc" style="margin:0"><b>${m.k}</b><div class="mut sm">kcal</div></div><div class="card tc" style="margin:0"><b>${m.p} g</b><div class="mut sm">protein</div></div><div class="card tc" style="margin:0"><b>${m.cb} g</b><div class="mut sm">carbs</div></div><div class="card tc" style="margin:0"><b>${m.f} g</b><div class="mut sm">fat</div></div></div>
-<p class="sm mt"><b>Ingredients:</b> ${m.ing.join(', ')}</p><p class="sm"><b>Allergens:</b> ${m.unk?'data incomplete. Check with the vendor':m.al.length?m.al.map(a=>LB[a]).join(', '):'none listed'}</p>${m.source?`<p class="sm mt"><a href="${m.source}" target="_blank" rel="noopener">Nutrition reference</a></p>`:''}<h3 class="mt">Why recommended?</h3>${ids?`<ul class="sm">${whyL(m,ids).map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p class="sm mut">This meal passes your allergy, diet and dislike filters. It isn’t in your plan unless shown on a day.</p>'}<p class="mut sm mt">Price and nutrition are illustrative estimates.</p>
+<p class="sm mt"><b>Ingredients:</b> ${m.ing.join(', ')}</p><p class="sm"><b>Allergens:</b> ${m.unk?'data incomplete. Check with the vendor':m.al.length?m.al.map(a=>LB[a]).join(', '):'none listed'}</p>${m.source?`<p class="sm mt"><a href="${m.source}" target="_blank" rel="noopener">Nutrition reference</a></p>`:''}${m.trust?`<p class="sm mt mut">Nutrition data: ${m.trust}</p>`:''}<h3 class="mt">Why recommended?</h3>${ids?`<ul class="sm">${whyL(m,ids).map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p class="sm mut">This meal passes your allergy, diet and dislike filters. It isn’t in your plan unless shown on a day.</p>'}<p class="mut sm mt">Price and nutrition are illustrative estimates.</p>
 ${ids?`<button class="btn s" data-a="swap" data-i="${s.i}" data-d="${s.d}">Swap meal</button><button class="btn s" data-a="inspect-food" data-i="${s.i}" data-d="${s.d}" data-v="${m.id}">Check if another food fits</button>`:''}<button class="btn" data-a="log" data-v="${m.id}" ${s.i!=null?`data-i="${s.i}"`:''}>Log as eaten</button>`}
 
 function mealStats(ids){
