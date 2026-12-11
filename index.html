@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C5CE7">
-<meta name="siswadiet-build" content="42">
+<meta name="siswadiet-build" content="44">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>SiswaDiet</title>
 <link rel="manifest" href="manifest.json?v=logo3"><link rel="icon" href="icon-192.png?v=logo3" sizes="192x192" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=logo3">
@@ -722,6 +722,28 @@ const MEALS=[['oat','Oats & banana','b',2.5,300,10,55,6,'gluten',0,'oats banana'
 ["cf-pb-toast-3", "Peanut butter wholemeal toast (3 slices)", "s", 3, 402, 16.5, 46.5, 18.1, "gluten peanut", 0, "bread peanut", "3 slices", "", "Estimate (calculated from typical portions)"],
 ["cf-milk-500", "Milk (500 ml)", "s", 3, 300, 16.0, 24.0, 16.5, "dairy", 1, "", "500 ml", "", "Estimate (calculated from typical portions)"],
 ["cf-dhal-extra-bowl", "Dhal (extra bowl)", "s", 3, 250, 13.8, 32.5, 7.5, "", 0, "", "1 large bowl (250 g)", "", "Estimate (calculated from typical portions)"]
+,
+/* Extra foods to cover every diet (calculated estimates). */
+["cf-nasi-lemak-vegan-xl", "Nasi lemak, tempeh & peanuts (extra large, no egg)", "b", 8, 1318, 56.1, 121.5, 68.5, "peanut soy unknown", 0, "rice tempeh tofu peanut", "1 extra large plate (about 600 g)", "", "Estimate (calculated from typical portions)"],
+["cf-oats-pb-banana-soy-xl", "Oats, peanut butter, banana & soy milk (extra large)", "b", 6, 811, 31.7, 109.0, 30.2, "gluten peanut soy", 0, "oats banana peanut", "1 extra large bowl and glass", "", "Estimate (calculated from typical portions)"],
+["cf-avocado-tempeh-toast", "Avocado, tempeh & wholemeal toast", "b", 7, 676, 30.0, 69.4, 32.8, "gluten soy", 0, "bread tempeh", "3 slices toast, half avocado, tempeh", "", "Estimate (calculated from typical portions)"],
+["cf-coconut-oats-peanut-bowl", "Coconut oats, peanuts & banana bowl", "b", 5.5, 755, 20.3, 80.7, 43.9, "gluten peanut", 0, "oats banana peanut", "1 large bowl", "", "Estimate (calculated from typical portions)"],
+["cf-egg-cheese-sandwich-large", "Egg & cheese wholemeal sandwich (large)", "b", 6, 690, 38.1, 57.0, 34.8, "dairy egg gluten", 1, "egg bread", "4 slices bread, 3 eggs, cheese", "", "Estimate (calculated from typical portions)"],
+["cf-tempeh-coconut-curry-rice", "Tempeh & vegetable coconut curry with rice", "ld", 7, 990, 36.3, 102.4, 48.8, "soy", 0, "rice tempeh", "1 large plate", "", "Estimate (calculated from typical portions)"],
+["cf-gado-gado-vegan-large", "Gado-gado (no egg, large) with peanut sauce", "ld", 7, 882, 43.5, 51.8, 58.5, "peanut soy unknown", 0, "tofu tempeh peanut", "1 large plate (about 550 g)", "", "Estimate (calculated from typical portions)"],
+["cf-lentil-coconut-dhal-rice", "Lentil coconut dhal with rice", "ld", 5.5, 752, 22.7, 114.5, 22.7, "", 0, "rice", "1 large plate", "", "Estimate (calculated from typical portions)"],
+["cf-peanut-tofu-tempeh-noodle-xl", "Noodles, fried tofu, tempeh & peanuts (extra large)", "ld", 8, 1081, 46.4, 97.2, 57.8, "peanut soy", 0, "noodles tofu tempeh peanut", "1 extra large plate", "", "Estimate (calculated from typical portions)"],
+["cf-chicken-satay-peanut-sauce", "Chicken satay (10 sticks) with peanut sauce", "ld", 9, 584, 58.6, 16.6, 33.7, "peanut soy", 3, "chicken peanut", "10 sticks, sauce, cucumber", "", "Estimate (calculated from typical portions)"],
+["cf-satay-ketupat-large", "Chicken satay (10 sticks), rice cake & peanut sauce", "ld", 10, 834, 63.3, 74.0, 32.6, "peanut soy", 3, "chicken rice peanut", "10 sticks, 220 g rice cake, sauce", "", "Estimate (calculated from typical portions)"],
+["cf-ikan-bakar-coconut-rice", "Grilled fish with coconut rice", "ld", 9, 719, 56.3, 79.5, 19.6, "seafood unknown", 2, "fish rice", "1 large plate", "", "Estimate (calculated from typical portions)"],
+["cf-beef-rendang-rice", "Beef rendang with rice", "ld", 9.5, 637, 38.4, 79.2, 17.6, "unknown", 3, "beef rice", "1 plate", "", "Estimate (calculated from typical portions)"],
+["cf-ikan-kembung-goreng-rice-large", "Fried mackerel with rice and sayur (large)", "ld", 8, 792, 53.3, 100.0, 18.3, "seafood", 2, "fish rice", "1 large plate", "", "Estimate (calculated from typical portions)"],
+["cf-roasted-peanuts-50", "Roasted peanuts (50 g)", "s", 2, 284, 13.0, 8.0, 24.5, "peanut", 0, "peanut", "50 g bag", "", "Estimate (calculated from typical portions)"],
+["cf-avocado-banana-soy-shake", "Avocado, banana & soy milk shake", "s", 5, 379, 11.3, 43.8, 20.3, "soy", 0, "banana", "1 large glass (450 ml)", "", "Estimate (calculated from typical portions)"],
+["cf-tempeh-peanut-snack", "Fried tempeh with peanuts", "s", 3.5, 386, 23.8, 11.2, 28.3, "peanut soy", 0, "tempeh peanut", "1 small plate", "", "Estimate (calculated from typical portions)"],
+["cf-banana-pb-sandwich-large", "Banana & peanut butter wholemeal sandwich", "s", 4, 546, 19.9, 75.0, 21.3, "gluten peanut", 0, "bread banana peanut", "4 slices (open sandwich)", "", "Estimate (calculated from typical portions)"],
+["cf-coconut-rice-extra", "Coconut rice (extra bowl)", "s", 2.5, 510, 9.0, 87.0, 13.5, "", 0, "rice", "1 large bowl (300 g)", "", "Estimate (calculated from typical portions)"],
+["cf-cashew-handful", "Cashew nuts (40 g)", "s", 3.5, 221, 7.2, 12.0, 17.6, "unknown", 0, "", "40 g bag", "", "Estimate (calculated from typical portions)"]
 ];
 const MB={};MEALS.forEach(a=>MB[a[0]]={id:a[0],n:a[1],c:a[2],rm:a[3],k:a[4],p:a[5],cb:a[6],f:a[7],al:a[8].split(' ').filter(x=>x&&x!='unknown'),unk:a[8].includes('unknown'),lv:a[9],ing:a[10].split(' '),portion:a[11],source:a[12],trust:a[13]});
 const ML=Object.values(MB);
@@ -730,6 +752,7 @@ Object.entries({"fm-boiled-egg": "pl-telur-rebus", "fm-white-rice": "pl-nasi-put
 const NA={oat:'low',eggt:'med',nlk:'high',eggs:'med',tuns:'med',tofs:'med',pbt:'med',gyo:'low',rcd:'high',chr:'med',gcr:'med',tem:'med',efr:'high',dal:'med',fsh:'low',bef:'high',cwr:'med',chk:'low',sup:'high',tfs:'med',etn:'med',tbe:'med',ikk:'med',nc:'high',bge:'low',soy:'low',ban:'low',pnt:'low',ygt:'low',kcp:'low',mlk:'low','pl-nasi-putih':'low','pl-ayam-goreng':'med','pl-telur-goreng':'med','pl-telur-rebus':'low','pl-chicken-breast':'low','pl-roti-canai':'high','pl-nasi-lemak':'high','pl-mee-goreng':'high','pl-nasi-goreng':'high'};
 Object.assign(NA,{'fm-nasi-lemak-basic':'high','fm-chicken-rice-nasi-ayam':'med','fm-nasi-campur':'high','fm-nasi-kandar':'high','fm-nasi-goreng-kampung':'high','fm-nasi-goreng-pattaya':'high','fm-nasi-kerabu-no-meat-or-fish':'med','fm-nasi-dagang':'med','fm-bubur-ayam-chicken-porridge':'med','fm-mee-goreng-mamak':'high','fm-maggi-goreng':'high','fm-bihun-goreng':'med','fm-char-kway-teow':'high','fm-curry-laksa':'high','fm-assam-laksa':'high','fm-sarawak-laksa':'high','fm-mee-rebus':'high','fm-penang-prawn-mee':'high','fm-chicken-hor-fun-soup':'med','fm-roti-telur':'med','fm-capati-with-dhal':'med','fm-tosai-with-dhal':'med','fm-roti-john':'med','fm-murtabak-chicken-or-beef':'med','fm-white-rice':'low','fm-fried-chicken-ayam-goreng':'med','fm-fried-fish-ikan-goreng':'med','fm-boiled-egg':'low','fm-fried-tempeh':'low','fm-fried-tofu':'low','fm-stir-fried-vegetables':'med','fm-yong-tau-foo':'med','fm-chicken-satay':'med','fm-karipap-curry-puff':'med','fm-pisang-goreng':'low','fm-popiah':'med','fm-kuih-lapis':'low','fm-keropok-lekor':'med','fm-papaya':'low','fm-watermelon':'low','fm-teh-o-kosong':'low','fm-teh-tarik':'low','fm-milo-ais':'low','fm-sirap-bandung':'low','fm-soy-milk':'low'});
 Object.assign(NA,{'cf-nasi-lemak-egg-tempeh':'high','cf-scrambled-egg-tempeh-toast':'med','cf-tofu-scramble-tempeh-toast':'med','cf-oats-pb-banana-soy':'low','cf-roti-telur-dhal':'med','cf-nasi-lemak-ayam-large':'high','cf-tuna-egg-sandwich-large':'med','cf-greek-yogurt-oats-bowl':'low','cf-thosai-sambar-breakfast':'med','cf-nasi-lemak-tempeh-large':'high','cf-bihun-goreng-tofu-tempeh-large':'high','cf-tempeh-tofu-rice-large':'med','cf-chicken-breast-egg-rice-large':'med','cf-grilled-fish-egg-rice-large':'med','cf-egg-tofu-fried-rice-large':'high','cf-chapati-dhal-chickpea':'med','cf-thosai-masala-sambar':'med','cf-prawn-egg-fried-rice-large':'high','cf-mee-goreng-tofu-egg-large':'high','cf-chicken-thigh-rice-large':'med','cf-nasi-kandar-sayur':'high','cf-chickpea-lentil-rice-bowl':'low','cf-tuna-egg-rice-large':'med','cf-soy-pb-banana-shake':'low','cf-greek-yogurt-peanuts':'low','cf-boiled-eggs-3':'low','cf-extra-rice-large':'low','cf-tempeh-tofu-plate':'low','cf-chicken-breast-200':'low','cf-soy-milk-500':'low','cf-tuna-sandwich-snack':'med','cf-pb-toast-3':'med','cf-milk-500':'low','cf-dhal-extra-bowl':'med'});
+Object.assign(NA,{'cf-nasi-lemak-vegan-xl':'high','cf-oats-pb-banana-soy-xl':'low','cf-avocado-tempeh-toast':'med','cf-coconut-oats-peanut-bowl':'low','cf-egg-cheese-sandwich-large':'med','cf-tempeh-coconut-curry-rice':'med','cf-gado-gado-vegan-large':'med','cf-lentil-coconut-dhal-rice':'med','cf-peanut-tofu-tempeh-noodle-xl':'high','cf-chicken-satay-peanut-sauce':'med','cf-satay-ketupat-large':'med','cf-ikan-bakar-coconut-rice':'med','cf-beef-rendang-rice':'high','cf-ikan-kembung-goreng-rice-large':'med','cf-roasted-peanuts-50':'low','cf-avocado-banana-soy-shake':'low','cf-tempeh-peanut-snack':'low','cf-banana-pb-sandwich-large':'med','cf-coconut-rice-extra':'low','cf-cashew-handful':'low'});
 ML.forEach(m=>{m.na=NA[m.id]||'med'});
 const FAM={"bge":"egg","pl-telur-rebus":"egg","cf-boiled-eggs-3":"egg","pl-nasi-putih":"rice","cf-extra-rice-large":"rice","soy":"soymilk","cf-soy-milk-500":"soymilk","mlk":"milk","cf-milk-500":"milk","pl-chicken-breast":"chbreast","cf-chicken-breast-200":"chbreast","ygt":"yogurt","cf-greek-yogurt-peanuts":"yogurt"};ML.forEach(m=>{m.fam=FAM[m.id]||''});
 
@@ -807,25 +830,26 @@ function rulesDetails(t){const f=new Set(t&&t.rules||[]);return`<details class="
    and keeps only the best candidates per (breakfast, lunch, dinner) triple. */
 function scan(p,T,b,cap,o){
  b=b>0?b:15;const hn=T.hn||[],med=hn.includes('meds'),dia=hn.includes('diabetes'),chol=hn.includes('chol'),bp=hn.includes('bp'),mid=(T.kLo+T.kHi)/2,tw=TW[TIER(b)]||10;
- const mt=m=>({m,r:Math.round(m.rm*100),k:m.k,p:m.p,c4:m.cb*4,hi:m.na=='high'?1:0,pen:(dia&&m.cb>60?10:0)+(chol?((m.k&&m.f*9/m.k>.35?10:0)+(m.ing.includes('egg')||m.ing.includes('beef')?8:0)):0)+(bp&&m.na=='high'?12:0)});
- const Bm=p.b.map(mt),Lm=p.ld.map(mt),Sm=p.s.map(mt),sub=[{a:-1,b:-1,r:0,k:0,p:0,pen:0,c4:0,hi:0}];
- Sm.forEach((x,i)=>{sub.push({a:i,b:-1,r:x.r,k:x.k,p:x.p,pen:x.pen,c4:x.c4,hi:x.hi});for(let j=i+1;j<Sm.length;j++){const y=Sm[j];if(x.m.fam&&x.m.fam===y.m.fam)continue;sub.push({a:i,b:j,r:x.r+y.r,k:x.k+y.k,p:x.p+y.p,pen:x.pen+y.pen,c4:x.c4+y.c4,hi:x.hi+y.hi})}});
- const NS=sub.length,sr=new Int32Array(NS),sk=new Float64Array(NS),sp=new Float64Array(NS),sc4=new Float64Array(NS),spen=new Float64Array(NS),shi=new Int32Array(NS);
- sub.forEach((s,i)=>{sr[i]=s.r;sk[i]=s.k;sp[i]=s.p;sc4[i]=s.c4;spen[i]=s.pen;shi[i]=s.hi});
- const sc=(kb,kl,kd,ks,pp,r,pen,tc,hs)=>{const k=kb+kl+kd+ks;let x=Math.min(pp/T.pro,1.15)*50+(1-Math.min(1,Math.abs(k-mid)/T.kHi))*30+(b-r/100)/b*tw;
-  const f=kb/mid;if(f<.15||f>.35)x-=5;if(kl/mid>.45)x-=5;if(kd/mid>.45)x-=5;if(ks/mid>.2)x-=5;if(med&&(kl/mid>.4||kd/mid>.4||f<.2))x-=5;x-=pen;if(dia&&k&&tc/k>.5)x-=15;if(bp&&hs>1)x-=10*(hs-1);return x};
+ const mt=m=>({m,r:Math.round(m.rm*100),k:m.k,p:m.p,c4:m.cb*4,f9:m.f*9,hi:m.na=='high'?1:0,pen:(dia&&m.cb>60?10:0)+(chol?((m.k&&m.f*9/m.k>.35?10:0)+(m.ing.includes('egg')||m.ing.includes('beef')?8:0)):0)+(bp&&m.na=='high'?12:0)});
+ const Bm=p.b.map(mt),Lm=p.ld.map(mt),Sm=p.s.map(mt),sub=[{a:-1,b:-1,r:0,k:0,p:0,pen:0,c4:0,f9:0,hi:0}];
+ Sm.forEach((x,i)=>{sub.push({a:i,b:-1,r:x.r,k:x.k,p:x.p,pen:x.pen,c4:x.c4,f9:x.f9,hi:x.hi});for(let j=i+1;j<Sm.length;j++){const y=Sm[j];if(x.m.fam&&x.m.fam===y.m.fam)continue;sub.push({a:i,b:j,r:x.r+y.r,k:x.k+y.k,p:x.p+y.p,pen:x.pen+y.pen,c4:x.c4+y.c4,f9:x.f9+y.f9,hi:x.hi+y.hi})}});
+ const NS=sub.length,sr=new Int32Array(NS),sk=new Float64Array(NS),sp=new Float64Array(NS),sc4=new Float64Array(NS),sf9=new Float64Array(NS),spen=new Float64Array(NS),shi=new Int32Array(NS);
+ sub.forEach((s,i)=>{sr[i]=s.r;sk[i]=s.k;sp[i]=s.p;sc4[i]=s.c4;sf9[i]=s.f9;spen[i]=s.pen;shi[i]=s.hi});
+ const sc=(kb,kl,kd,ks,pp,r,pen,tc,hs,tf)=>{const k=kb+kl+kd+ks;let x=Math.min(pp/T.pro,1.15)*50+(1-Math.min(1,Math.abs(k-mid)/T.kHi))*30+(b-r/100)/b*tw;
+  const f=kb/mid;if(f<.15||f>.35)x-=5;if(kl/mid>.45)x-=5;if(kd/mid>.45)x-=5;if(ks/mid>.2)x-=5;if(med&&(kl/mid>.4||kd/mid>.4||f<.2))x-=5;x-=pen;x-=(Math.abs(tc-mid*.5)/(mid*.5)+Math.abs(tf-mid*.3)/(mid*.3))*20;if(dia&&k&&tc/k>.5)x-=15;if(bp&&hs>1)x-=10*(hs-1);return x};
  const mk=(bi,li,di,si)=>{const s=sub[si],ms=[Bm[bi].m,Lm[li].m,Lm[di].m];if(s.a>=0)ms.push(Sm[s.a].m);if(s.b>=0)ms.push(Sm[s.b].m);
   return{m:ms,rm:+((Bm[bi].r+Lm[li].r+Lm[di].r+s.r)/100).toFixed(2),k:Bm[bi].k+Lm[li].k+Lm[di].k+s.k,p:Bm[bi].p+Lm[li].p+Lm[di].p+s.p}};
- const cands=[],kLo=o.lo!=null?o.lo:T.kLo,kHi=T.kHi,pro=T.pro,wantGood=o.good,doScore=o.score;let cnt=0;
+ const cands=[],kLo=o.lo!=null?o.lo:T.kLo,kHi=o.hi!=null?o.hi:T.kHi,pro=T.pro,wantGood=o.good,doScore=o.score;let cnt=0;
  for(let bi=0;bi<Bm.length;bi++){const B=Bm[bi];
   for(let li=0;li<Lm.length;li++)for(let di=li+1;di<Lm.length;di++){const Lx=Lm[li],D=Lm[di];
-   const br=B.r+Lx.r+D.r,bk=B.k+Lx.k+D.k,bp2=B.p+Lx.p+D.p,bpen=B.pen+Lx.pen+D.pen,bc4=B.c4+Lx.c4+D.c4,bhi=B.hi+Lx.hi+D.hi;
+   const bf9=B.f9+Lx.f9+D.f9,br=B.r+Lx.r+D.r,bk=B.k+Lx.k+D.k,bp2=B.p+Lx.p+D.p,bpen=B.pen+Lx.pen+D.pen,bc4=B.c4+Lx.c4+D.c4,bhi=B.hi+Lx.hi+D.hi;
    if(br>cap)continue;
    let cg=-1,cgr=1e12,bs=-1e9,bi2=-1,bs2=-1e9,bi3=-1;
    for(let si=0;si<NS;si++){const r=br+sr[si];if(r>cap)continue;const k=bk+sk[si],pp=bp2+sp[si];
     if(wantGood&&!(k>=kLo&&k<=kHi&&pp>=pro))continue;
+    if(o.macro){const c2=bc4+sc4[si],f2=bf9+sf9[si];if(c2<mid*.45||c2>mid*.575||f2<mid*.255||f2>mid*.36)continue}
     cnt++;if(r<cgr){cgr=r;cg=si}
-    if(doScore){const x=sc(B.k,Lx.k,D.k,sk[si],pp,r,bpen+spen[si],bc4+sc4[si],bhi+shi[si]);if(x>bs){bs2=bs;bi3=bi2;bs=x;bi2=si}else if(x>bs2){bs2=x;bi3=si}}}
+    if(doScore){const x=sc(B.k,Lx.k,D.k,sk[si],pp,r,bpen+spen[si],bc4+sc4[si],bhi+shi[si],bf9+sf9[si]);if(x>bs){bs2=bs;bi3=bi2;bs=x;bi2=si}else if(x>bs2){bs2=x;bi3=si}}}
    if(cg>=0){cands.push(mk(bi,li,di,cg));if(bi2>=0&&bi2!==cg)cands.push(mk(bi,li,di,bi2));if(bi3>=0&&bi3!==cg)cands.push(mk(bi,li,di,bi3))}}}
  return{cands,cnt,n:Bm.length*(Lm.length*(Lm.length-1)/2)*NS}}
 let _ac={k:'',v:null};
@@ -836,16 +860,17 @@ function analyse(P){const{out,rej}=elig(P),T=targets(P),p={b:out.filter(m=>m.c==
   for(const c of gs){c.m.forEach(m=>seen.add(m.id));if(seen.size>=12){rec=c.rm;break}}
   const bs=[...p.b].sort((a,b)=>a.rm-b.rm),ls=[...p.ld].sort((a,b)=>a.rm-b.rm);
   const top=(l,f,n)=>[...l].sort((x,y)=>f(y)-f(x)).slice(0,n).reduce((t,m)=>t+f(m),0),mk=m=>m.k,mp=m=>m.p;
-  st={maxK:Math.round(top(p.b,mk,1)+top(p.ld,mk,2)+top(p.s,mk,2)),maxP:Math.round(top(p.b,mp,1)+top(p.ld,mp,2)+top(p.s,mp,2)),good:gs,n:r.n,minAny:+(bs[0].rm+ls[0].rm+ls[1].rm).toFixed(2),minGoal:gs.length?gs[0].rm:null,minFull:(()=>{const md=(T.kLo+T.kHi)/2,lo=Math.min(Math.round(md*.97),T.kHi),f=scan(p,{...T,kLo:lo},P.bud,Infinity,{good:true,score:false}).cands;return f.length?Math.min(...f.map(c=>c.rm)):null})(),sg:gs.length?[c5(gs[0].rm),c5(rec??gs[gs.length-1].rm)]:null};_ac={k:key,v:st}}
+  st={maxK:Math.round(top(p.b,mk,1)+top(p.ld,mk,2)+top(p.s,mk,2)),maxP:Math.round(top(p.b,mp,1)+top(p.ld,mp,2)+top(p.s,mp,2)),good:gs,n:r.n,minAny:+(bs[0].rm+ls[0].rm+ls[1].rm).toFixed(2),minGoal:gs.length?gs[0].rm:null,minFull:(()=>{const md=(T.kLo+T.kHi)/2,lo=Math.min(Math.round(md*.99),T.kHi),o2={good:true,score:false,lo,hi:Math.min(T.kHi,Math.round(md*1.04))};let f=scan(p,T,P.bud,Infinity,{...o2,macro:1}).cands;if(!f.length)f=scan(p,T,P.bud,Infinity,o2).cands;return f.length?Math.min(...f.map(c=>c.rm)):null})(),sg:gs.length?[c5(gs[0].rm),c5(rec??gs[gs.length-1].rm)]:null};_ac={k:key,v:st}}
  return{out,rej,T,cs:[],...st,p}}
-const score=(c,T,b)=>{let x=Math.min(c.p/T.pro,1.15)*50+(1-Math.min(1,Math.abs(c.k-(T.kLo+T.kHi)/2)/T.kHi))*30+(b-c.rm)/b*TW[TIER(b)];const mid=(T.kLo+T.kHi)/2,sh=i=>c.m[i]?c.m[i].k/mid:0,sn=c.m.slice(3).reduce((a,m)=>a+m.k,0)/mid;
+const score=(c,T,b)=>{let x=Math.min(c.p/T.pro,1.15)*50+(1-Math.min(1,Math.abs(c.k-(T.kLo+T.kHi)/2)/T.kHi))*30+(b-c.rm)/b*TW[TIER(b)];const mid=(T.kLo+T.kHi)/2;x-=(Math.abs(c.m.reduce((a,m)=>a+m.cb*4,0)-mid*.5)/(mid*.5)+Math.abs(c.m.reduce((a,m)=>a+m.f*9,0)-mid*.3)/(mid*.3))*20;const sh=i=>c.m[i]?c.m[i].k/mid:0,sn=c.m.slice(3).reduce((a,m)=>a+m.k,0)/mid;
  if(sh(0)<.15||sh(0)>.35)x-=5;if(sh(1)>.45)x-=5;if(sh(2)>.45)x-=5;if(sn>.2)x-=5;
  const hn=T.hn||[];if(hn.includes('meds')&&(sh(1)>.4||sh(2)>.4||sh(0)<.2))x-=5;if(hn.includes('diabetes')){c.m.forEach(m=>{if(m.cb>60)x-=10});const tk=c.m.reduce((a,m)=>a+m.k,0),tc=c.m.reduce((a,m)=>a+m.cb*4,0);if(tk&&tc/tk>.5)x-=15}
  if(hn.includes('chol'))c.m.forEach(m=>{if(m.k&&m.f*9/m.k>.35)x-=10;if(m.ing.includes('egg')||m.ing.includes('beef'))x-=8});if(hn.includes('bp')){const hs=c.m.filter(m=>m.na=='high').length;x-=12*hs;if(hs>1)x-=10*(hs-1)}return x};
 function build(P){const a=analyse(P);const rj={};Object.values(a.rej).forEach(r=>rj[r]=(rj[r]||0)+1);
  const tr={rules:[...a.T.fr,TID[TIER(P.bud)]],all:ML.length,ok:a.out.length,rej:rj,T:a.T,n:a.n,minAny:a.minAny,minGoal:a.minGoal,minFull:a.minFull,sg:a.sg,maxK:a.maxK,maxP:a.maxP,fit:0};
  if(a.none)return{mode:'none',tr,why:'pool'};
- const cap=Math.round(P.bud*100);const md=(a.T.kLo+a.T.kHi)/2;let sr=a.minFull!=null&&P.bud>=a.minFull-1e-9?scan(a.p,a.T,P.bud,cap,{good:true,score:true,lo:Math.min(Math.round(md*.97),a.T.kHi)}):null,pool=sr?sr.cands:[],mode='full';
+ const cap=Math.round(P.bud*100);const md=(a.T.kLo+a.T.kHi)/2;const fo={good:true,score:true,lo:Math.min(Math.round(md*.99),a.T.kHi),hi:Math.min(a.T.kHi,Math.round(md*1.04))};let sr=a.minFull!=null&&P.bud>=a.minFull-1e-9?scan(a.p,a.T,P.bud,cap,{...fo,macro:1}):null,pool=sr?sr.cands:[],mode='full';
+ if(a.minFull!=null&&P.bud>=a.minFull-1e-9&&!pool.length){sr=scan(a.p,a.T,P.bud,cap,fo);pool=sr.cands}
  if(!pool.length){sr=scan(a.p,a.T,P.bud,cap,{good:true,score:true});pool=sr.cands}
  if(!pool.length){sr=scan(a.p,a.T,P.bud,cap,{good:false,score:true});pool=sr.cands;mode='partial'}
  tr.fit=sr.cnt;if(!pool.length)return{mode:'none',tr,why:'budget'};
