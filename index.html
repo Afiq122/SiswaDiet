@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C5CE7">
-<meta name="siswadiet-build" content="56">
+<meta name="siswadiet-build" content="57">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>SiswaDiet</title>
 <link rel="manifest" href="manifest.json?v=logo3"><link rel="icon" href="icon-192.png?v=logo3" sizes="192x192" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=logo3">
@@ -602,7 +602,11 @@ html:has(.auth-shell),body:has(.auth-shell){overflow:hidden;overscroll-behavior:
 
 /* ===== Fit fixes: tall bottom sheets, always-visible Save button, full-screen welcome ===== */
 .sheet{max-height:94vh;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 10px)}
-.sheet-foot{position:sticky;bottom:0;z-index:3;margin:14px -16px calc(-20px - env(safe-area-inset-bottom,0px));padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));background:var(--card);box-shadow:0 -10px 14px -10px rgba(20,22,43,.18)}
+.bk.log-backdrop::after{display:none}
+#sh .sheet.log-dialog{display:flex;flex-direction:column;overflow:hidden;padding:0;min-height:0}
+.log-scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 18px 12px;scroll-padding-block:14px}
+.log-dialog .sheet-foot{flex:none;border-top:1px solid var(--bd);background:var(--card);padding:10px 18px max(10px,env(safe-area-inset-bottom,0px))}
+.log-dialog .sheet-foot .btn{display:block;margin:0;width:100%}
 #log-other[hidden],#log-portions[hidden]{display:none!important}
 :root.wel-view{--wel-top:#efe6fa;--wel-bottom:#faf7fe;background:var(--wel-top)}
 :root.wel-view[data-theme=dark]{--wel-top:var(--lav);--wel-bottom:var(--bg)}
@@ -631,7 +635,7 @@ html.dashboard-view body{background:var(--bg)}
 .app.dashboard .page-head p{font-size:14px;line-height:1.4}
 .app.dashboard .page-head .sp{max-height:82px}
 .app.dashboard .card,.sheet .card{border-radius:19px;box-shadow:0 3px 12px #30115308}
-.app.dashboard .panel-purple,.dashboard.today-page .today-budget{background:linear-gradient(115deg,#43217e,#6636ac);border:none;color:#fff;box-shadow:0 6px 16px #3f1b761c}
+.app.dashboard .panel-purple,.dashboard.today-page .today-budget{background:radial-gradient(ellipse at 48% -25%,#9b75c0 0%,transparent 67%),linear-gradient(148deg,#7654a0,#422478 76%,#331a66);border:none;color:#fff;box-shadow:0 6px 16px #3f1b761c}
 .today-page .today-budget .budget-hero{padding:5px 4px}
 .today-page .today-budget .today-gauge{width:100%;max-width:108px;justify-self:end}
 .today-page .today-budget .budget-value{font-size:clamp(26px,8vw,34px)}
@@ -1773,7 +1777,7 @@ function customNutrition(){
 }
 function logSheet(s){
  const recent=new Set(S.logs.slice(-12).map(x=>x.id)),o=elig(S.P).out.sort((a,b)=>Number(recent.has(b.id))-Number(recent.has(a.id))||a.n.localeCompare(b.n)),id=o.some(meal=>meal.id===s.v)?s.v:'',sl=s.i!=null?Math.min(s.i,3):({b:0,ld:1,s:3}[MB[id]?.c]??0);return`<div class="row sp"><h2>${s.edit!=null?"Edit meal":"Log a meal"}</h2>${sisi('meal',56)}</div><div class="f"><label for="lsl">Meal time</label><select id="lsl">${['Breakfast','Lunch','Dinner','Snack'].map((t,i)=>`<option value="${i}" ${i==sl?'selected':''}>${t}</option>`).join('')}</select></div>
-<div class="f"><label for="lm">Meal</label><select id="lm"><option value="" ${id?"":"selected"}>Something else</option>${o.map(m=>`<option value="${m.id}" ${m.id==id?'selected':''}>${recent.has(m.id)?"Recent · ":""}${esc(m.n)}</option>`).join('')}</select></div><div id="log-portions" ${id?'':'hidden'}><div class="f"><label for="lqty">Servings</label><input id="lqty" type="number" inputmode="decimal" step="any" min="0.25" max="10" value="1"></div><p id="lportion" class="mut sm"></p></div><div id="log-other" class="f" ${id?'hidden':''}><label for="ln">Meal name</label><input id="ln" maxlength="120"><p class="mut sm">Enter totals for the portion eaten. Use the label or Scan Meal for an estimate.</p><div class="two">${customFields.map(([key,label])=>`<label>${label}<input id="custom-${key}" type="number" min="0" step="any" inputmode="decimal"></label>`).join("")}</div></div><div class="f"><label for="lc">Actual cost (RM)</label><input id="lc" type="number" inputmode="decimal" step="0.01" min="0" max="1000" value="${id?MB[id].rm:''}"><p id="lest" class="mut sm mt" aria-live="polite"></p></div>${placement(s.extra)}<p id="le" class="er" role="alert"></p><p class="mut sm mt">Meals you add yourself are not safety-checked. ${s.edit!=null?"Editing "+esc(S.logs[s.edit].d):"For today."}</p><div class="sheet-foot"><button class="btn" data-a="savelog">Save log</button></div>`}
+<div class="f"><label for="lm">Meal</label><select id="lm"><option value="" ${id?"":"selected"}>Something else</option>${o.map(m=>`<option value="${m.id}" ${m.id==id?'selected':''}>${recent.has(m.id)?"Recent · ":""}${esc(m.n)}</option>`).join('')}</select></div><div id="log-portions" ${id?'':'hidden'}><div class="f"><label for="lqty">Servings</label><input id="lqty" type="number" inputmode="decimal" step="any" min="0.25" max="10" value="1"></div><p id="lportion" class="mut sm"></p></div><div id="log-other" class="f" ${id?'hidden':''}><label for="ln">Meal name</label><input id="ln" maxlength="120"><p class="mut sm">Enter totals for the portion eaten. Use the label or Scan Meal for an estimate.</p><div class="two">${customFields.map(([key,label])=>`<label>${label}<input id="custom-${key}" type="number" min="0" step="any" inputmode="decimal"></label>`).join("")}</div></div><div class="f"><label for="lc">Actual cost (RM)</label><input id="lc" type="number" inputmode="decimal" step="0.01" min="0" max="1000" value="${id?MB[id].rm:''}"><p id="lest" class="mut sm mt" aria-live="polite"></p></div>${placement(s.extra)}<p id="le" class="er" role="alert"></p><p class="mut sm mt">Meals you add yourself are not safety-checked. ${s.edit!=null?"Editing "+esc(S.logs[s.edit].d):"For today."}</p>`}
 function updateLogEstimate(updateCost=false){
  const meal=MB[$('#lm').value],servings=Number($('#lqty').value);
  $('#log-portions').hidden=!meal;
@@ -1905,7 +1909,11 @@ function saveScan(scan){
 
 }
 
-const shv=()=>`<div class="bk" data-a="bk"><div class="sheet" role="dialog" aria-modal="true" aria-label="Details"><div class="row sp"><span></span><button class="lk x" data-a="close" aria-label="Close">${ic('x')}</button></div>${{meal:mealSheet,swap:swapSheet,log:logSheet,scan:scanSheet,how:howSheet,why:reasonInspector,budget:budgetSheet,achievement:achievementSheet,logs:loggedMealsSheet}[sheet.t](sheet)}</div></div>`;
+const shv=()=>{
+ const log=sheet.t==='log';
+ const contents=`<div class="row sp"><span></span><button class="lk x" data-a="close" aria-label="Close">${ic('x')}</button></div>${{meal:mealSheet,swap:swapSheet,log:logSheet,scan:scanSheet,how:howSheet,why:reasonInspector,budget:budgetSheet,achievement:achievementSheet,logs:loggedMealsSheet}[sheet.t](sheet)}`;
+ return `<div class="bk ${log?"log-backdrop":""}" data-a="bk"><div class="sheet ${log?"log-dialog":""}" role="dialog" aria-modal="true" aria-label="${log?"Meal log":"Details"}">${log?`<div class="log-scroll">${contents}</div><div class="sheet-foot"><button class="btn" data-a="savelog">Save log</button></div>`:contents}</div></div>`;
+};
 
 /* ===== RENDER + EVENTS ===== */
 let sheetScrollY=null;
