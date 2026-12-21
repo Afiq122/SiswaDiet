@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C5CE7">
-<meta name="siswadiet-build" content="58">
+<meta name="siswadiet-build" content="59">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>SiswaDiet</title>
 <link rel="manifest" href="manifest.json?v=logo3"><link rel="icon" href="icon-192.png?v=logo3" sizes="192x192" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=logo3">
@@ -109,9 +109,9 @@ nav button[aria-current=page]{color:var(--pri);background:var(--lav);border-radi
 @keyframes logo-arrive{from{opacity:.2;transform:translateY(8px) scale(.96)}}
 @keyframes sheet-arrive{from{transform:translateY(28px);opacity:.65}}
 }
-/* Keep normal scrolling while disabling browser touch zoom where supported. */
-html, body, .sheet {
- touch-action:auto;
+/* Prevent double-tap zoom, including inside scrolling sheets. */
+html, body, body * {
+ touch-action:manipulation;
 }
 
 @media (pointer: coarse), (max-width: 600px) {
@@ -619,7 +619,7 @@ html:has(.auth-shell),body:has(.auth-shell){overflow:hidden;overscroll-behavior:
 .meal-thumb{display:grid;place-items:center;overflow:hidden;border-radius:14px;background:#F0E5FF;color:#581C9C}
 .meal-thumb svg{width:55%;height:55%;display:block}
 :root[data-theme=dark] .meal-thumb{background:var(--lav);color:#D6C4FF}
-</style><style>.dashboard .week-heading .rebuild-week{display:inline-flex;gap:7px;align-items:center;margin-top:8px;font-size:14px;min-height:44px;color:var(--pri);background:var(--lav);border:1px solid var(--bd)}</style></head><body>
+</style></head><body>
 <div id="update-slot" class="update-slot" hidden>
  <section class="update-card" aria-labelledby="update-title">
   <span class="update-icon" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg></span>
@@ -1298,7 +1298,7 @@ function vPlan(){
  const logs=S.logs.filter(log=>log.d===date),spent=logs.reduce((sum,log)=>sum+Math.round(log.rm*100),0)/100;
  const pct=budget>0?Math.round(planned/budget*100):0,fits=planned<=budget;
  const arc='M 10 72 A 52 52 0 1 1 110 72';
- return `<header class="page-head week-heading"><div><h1>Meal Plan</h1><button type="button" class="btn bs s rebuild-week" data-a="rebuild-week">${ic('refresh',17)} Rebuild Plan</button></div>${sisi('plan',106)}</header>
+ return `<header class="page-head week-heading"><div><h1>Meal Plan</h1><p>Your personalised meals for the week</p></div>${sisi('plan',106)}</header>
  <div class="week-days" aria-label="Meal plan day">${DAYS.map((label,i)=>`<button class="dp ${i===day?'on':''} ${i===wd()?'is-today':''}" data-a="day" data-v="${i}" aria-pressed="${i===day}" aria-label="${label}${i===wd()?', today':''}">${label}<br>${weekDates()[i].slice(-2)}</button>`).join('')}</div>
  <details class="card week-summary"><summary><div class="week-budget-dial" aria-label="${pct}% of budget planned"><svg viewBox="0 0 120 80" aria-hidden="true" fill="none" stroke-width="10" stroke-linecap="round"><path d="${arc}" stroke="var(--bd)"/>${pct>0?`<path d="${arc}" stroke="${fits?'var(--mt)':'var(--err)'}" pathLength="100" stroke-dasharray="${Math.min(100,pct)} 101"/>`:''}</svg><strong>${pct}%</strong></div>
  <div class="week-budget-copy"><b class="${fits?'ok':'er'}">${ic(fits?'ok':'info',16)} ${fits?'Within budget':'Over budget'}</b><p class="sm mut">${rm(planned)} / ${rm(budget)}</p></div><span class="week-chevron">${ic('next',18)}</span></summary>
@@ -1995,10 +1995,10 @@ globalThis.visualViewport?.addEventListener('resize',()=>syncAuthViewport($('#ap
 globalThis.visualViewport?.addEventListener('scroll',()=>syncAuthViewport($('#app')));
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=t.dataset.v,k=t.dataset.k,I=t.dataset.i!=null?+t.dataset.i:null,D=t.dataset.d!=null?+t.dataset.d:null;
  if(a==='pickfile'){document.getElementById(v)?.click();return}
- if(a==='rebuild-week'){
-  if(V==='app'&&tab==='plan'&&confirm('Rebuild the week using your current preferences? This replaces manual swaps. You may see the same meals. Your meal history stays unchanged.'))void rebuildWeek(false);
-  return;
- }
+
+
+
+
  if(do55(a,v,I,D))return;
  if(a=='bk'){if(e.target==t){closeSheet()}return}
  if(a=='hop'){t.classList.remove('hop');void t.offsetWidth;t.classList.add('hop');return}
