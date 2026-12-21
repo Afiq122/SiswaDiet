@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C5CE7">
-<meta name="siswadiet-build" content="62">
+<meta name="siswadiet-build" content="63">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>SiswaDiet</title>
 <link rel="manifest" href="manifest.json?v=logo3"><link rel="icon" href="icon-192.png?v=logo3" sizes="192x192" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=logo3">
@@ -615,6 +615,30 @@ html:has(.auth-shell),body:has(.auth-shell){overflow:hidden;overscroll-behavior:
 .meal-thumb{display:grid;place-items:center;overflow:hidden;border-radius:14px;background:#F0E5FF;color:#581C9C}
 .meal-thumb svg{width:55%;height:55%;display:block}
 :root[data-theme=dark] .meal-thumb{background:var(--lav);color:#D6C4FF}
+
+.history-link.card{padding:0;overflow:hidden}
+.history-date{background:var(--lav);padding:9px 12px;border-radius:12px;margin-top:18px;font-size:16px}
+.history-row,.prefs63 li{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--bd);padding:13px 2px;overflow-wrap:anywhere}
+.history-row{justify-content:space-between}.history-row button{min-height:44px;flex:none}
+.prefs63{list-style:none;margin:4px 0 10px;padding:0}.prefs63 svg{color:var(--pri);flex:none}.prefs63 li:last-child{border:0}
+.prefs63 p,.history-row p{margin:3px 0 0;line-height:1.45}
+.health63{margin-top:16px;background:var(--lav);border-left:4px solid var(--pri);border-radius:16px;padding:14px;color:var(--ink);font-size:15px;line-height:1.45}
+.health63 h3{color:var(--pri);margin-bottom:4px}.health63 .row{flex-wrap:wrap;gap:6px}
+.check63{background:var(--card);padding:10px;border-radius:12px;margin-top:10px}
+.check63 strong{display:inline-flex;align-items:center;gap:4px;font-size:14px}
+.frame63{position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;background:var(--lav);color:var(--pri);text-align:center;height:clamp(164px,32dvh,310px);border-radius:20px;margin:10px 0 6px}
+.frame63>div{display:grid;justify-items:center;gap:8px}.frame63>img{position:absolute;width:100%;height:100%;object-fit:contain;background:#20162e}
+.frame63>i{position:absolute;width:26px;height:26px;border:3px solid currentColor;border-width:3px 0 0 3px;border-radius:8px 0 0;filter:drop-shadow(0 1px 2px #26143f40)}
+.frame63 img~i{color:white}.frame63 i:nth-of-type(1){top:15px;left:15px}.frame63 i:nth-of-type(2){top:15px;right:15px;transform:rotate(90deg)}.frame63 i:nth-of-type(3){bottom:15px;right:15px;transform:rotate(180deg)}.frame63 i:nth-of-type(4){bottom:15px;left:15px;transform:rotate(270deg)}
+.scanning63:after{content:"";position:absolute;left:6%;width:88%;height:24%;background:linear-gradient(transparent,#ad68ff99);border-bottom:3px solid #f6edff;box-shadow:0 5px 10px -5px #c790ff;animation:sweep63 1.55s ease-in-out infinite alternate;top:25%}
+@keyframes sweep63{from{top:-16%}to{top:67%}}
+@media(prefers-reduced-motion:reduce){.scanning63:after{animation:none}}
+.frame63 strong{position:absolute;bottom:12px;background:#301549ed;border-radius:24px;padding:7px 15px;color:white;z-index:1}
+.sheet .source63{display:flex;gap:11px;align-items:center;width:100%;text-align:left;min-height:49px;border:0;background:none;color:var(--ink);font:inherit;font-weight:700;padding:9px 3px;border-bottom:1px solid var(--bd);cursor:pointer}
+.source63 svg{color:var(--pri);flex:none}.source63 svg:last-child:not(:first-child){margin-left:auto}
+.name63[open] summary svg:last-child{transform:rotate(90deg)}.name63 summary::-webkit-details-marker{display:none}
+.sheet [data-scan=photo]{display:none}.scan-fields63{display:grid;grid-template-columns:1fr 1fr;gap:12px}.scan-fields63 .f{min-width:0}
+@media(max-width:350px){.scan-fields63{grid-template-columns:1fr;gap:0}}
 </style></head><body>
 <div id="update-slot" class="update-slot" hidden>
  <section class="update-card" aria-labelledby="update-title">
@@ -795,10 +819,14 @@ function healthTags(m,P){
 const badges=(m,P,full)=>{const t=healthTags(m,P);if(!t.length)return'';const sh=full?t:t.slice(0,2);
  return '<div class="hb">'+sh.map(x=>`<span class="ht-${x[0]}" title="${HT_NAME[x[0]]}"><i aria-hidden="true">${{g:'✓',a:'•',r:'!'}[x[0]]}</i> ${x[1]}<em class="sr">, ${HT_NAME[x[0]]}</em></span>`).join('')+'</div>'+(full?'<ul class="ht-why">'+t.map(x=>`<li class="ht-${x[0]}"><b>${x[1]}</b> · ${x[2]} ${HT_NAME[x[0]]}.</li>`).join('')+'</ul>':'')};
 const dayCheck=(ids,P)=>{const hn=HNa(P||{});if(!ids||!hn.length)return'';const ms=ids.map(i=>MB[i]).filter(Boolean),k=ms.reduce((a,m)=>a+m.k,0)||1,L=[];
- if(hn.includes('diabetes')){const v=Math.round(ms.reduce((a,m)=>a+m.cb*4,0)/k*100);L.push([v<=50,'Carbs '+v+'% of calories (limit 50%)'])}
- if(hn.includes('chol')){const v=Math.round(ms.reduce((a,m)=>a+m.f*9,0)/k*100);L.push([v<=35,'Fat '+v+'% of calories (limit 35%)'])}
- if(hn.includes('bp')){const v=ms.filter(m=>m.na=='high').length;L.push([v<=1,'High-sodium meals: '+v+' (max 1)'])}
- return L.length?'<div class="dc"><b>Health check</b>'+L.map(([ok,t])=>'<div>'+(ok?'✓ ':'⚠ ')+t+'</div>').join('')+'<div class="mut sm">Sodium levels are estimates.</div></div>':''};
+ if(hn.includes('diabetes')){const v=Math.round(ms.reduce((a,m)=>a+m.cb*4,0)/k*100);L.push([v<=50,'Carbs',v+'% of planned calories','50% or less'])}
+ if(hn.includes('chol')){const v=Math.round(ms.reduce((a,m)=>a+m.f*9,0)/k*100);L.push([v<=35,'Fat',v+'% of planned calories','35% or less'])}
+ if(hn.includes('bp')){const high=ms.filter(m=>m.na=='high');L.push([high.length<=1,'High-sodium meals',high.length+(high.length?' · '+high.map(m=>esc(m.n)).join(', '):''),'Up to 1 per day'])}
+ return `<section class="health63"><h3 class="row">${ic('health',21)} Health check</h3><p class="sm">Based on this day’s planned meals.</p>
+ ${L.map(([ok,title,value,target])=>`<div class="check63"><div class="row sp"><b>${title}</b><strong class="${ok?'ok':'er'}">${ic(ok?'ok':'info',16)} ${ok?'Within target':'Above target'}</strong></div>${value}<p class="sm mut">Plan target · ${target}</p></div>`).join('')}
+ ${L.some(x=>!x[0])?'<p class="mt">Use <b>Swap</b> in the meal list to compare alternatives.</p>':''}
+ ${hn.includes('meds')?'<p class="mt">SiswaDiet cannot check food and medication interactions. Ask your pharmacist if you’re unsure.</p>':''}
+ ${L.length?'<p class="mut sm mt">These are estimates for your plan, not medical advice.</p>':''}</section>`};
 const genderOff=P=>P.gen=='man'?5:P.gen=='woman'?-161:-78;
 const TIER=b=>b<8?'tight':b<=15?'moderate':'flexible',TW={tight:20,moderate:10,flexible:5},TID={tight:'R67',moderate:'R68',flexible:'R69'};
 function goalWarn(P){const B=BMIc(P),g=P.goal,o={};if(!B)return o;
@@ -931,10 +959,10 @@ function val(s,P){const e={};
 /* ===== STATE ===== */
 const freshP=()=>({goal:'',al:[],hn:[],dl:[]}),SAMPLE={name:'Aina',age:21,gen:'skip',w:58,h:160,goal:'muscle',act:'mod',ex:'strength',exf:'3-4',sleep:'7-8',al:['peanut'],hn:['none'],diet:'omni',dl:['anchovy'],bud:12};
 const freshS=()=>({v:2,P:freshP(),plan:null,logs:[],theme:null,sample:false}),lk=()=>KEY+':'+(U?U.uid:'x');
-let profileEdit=false, reviewEdit=false, signupName='', toastTimer;
+let originalProfile=null,profileEdit=false, reviewEdit=false, signupName='', toastTimer;
 let U=null,S=freshS(),V='load',AM='in',AE='',AB=0,step=0,tab='home',day=0,sheet=null,errs={},A=null,PL=null,foc=0,anaN=0,STP=[],Q='',CF='all',tmr;
-async function cloud(){try{await setDoc(doc(db,'users',U.uid,'app','state'),{json:JSON.stringify(S),updated:serverTimestamp()})}catch(e){toast('Could not sync. Saved on this device for now.','empty')}}
-const save=()=>{try{syncAch()}catch(e){}try{localStorage.setItem(lk(),JSON.stringify(S))}catch(e){}if(U){clearTimeout(tmr);tmr=setTimeout(cloud,800)}};
+async function cloud(){try{await setDoc(doc(db,'users',U.uid,'app','state'),{json:JSON.stringify(originalProfile?{...S,P:originalProfile}:S),updated:serverTimestamp()})}catch(e){toast('Could not sync. Saved on this device for now.','empty')}}
+const save=()=>{if(originalProfile)return;try{syncAch()}catch(e){}try{localStorage.setItem(lk(),JSON.stringify(S))}catch(e){}if(U){clearTimeout(tmr);tmr=setTimeout(cloud,800)}};
 const wd=()=>(new Date().getDay()+6)%7,today=()=>new Date().toLocaleDateString('en-CA'),tot=ids=>+ids.reduce((t,i)=>t+MB[i].rm,0).toFixed(2),GN=()=>LB[currentGoal(S.P.goal)]||'Choose a goal';day=wd();
 
 /* ===== MASCOT + ICONS ===== */
@@ -977,7 +1005,7 @@ const b1=()=>`<h2>Your routine</h2><div class="f"><span class="lb">Daily activit
 `;
 const b2=()=>`<h2>Health &amp; safety</h2><div class="f"><span class="lb">Food allergies (required)</span><div class="chs">${chM('al','none','None')}${ALG.map(([v,t])=>chM('al',v,t)).join('')}${chM('al','skip','Prefer not to say')}</div>${er('al')}</div>
 <div class="f"><span class="lb">Health notes (optional)</span><div class="chs">${chM('hn','none','None')}${HN.map(([v,t])=>chM('hn',v,t)).join('')}${chM('hn','skip','Prefer not to say')}</div></div>
-${S.P.hn.some(x=>!['none','skip'].includes(x))?'<div class="bn w">Simple rules can’t check health conditions or medicines. Please ask a doctor or dietitian before changing how you eat. Diabetes, high cholesterol and high blood pressure lightly adjust which meals are preferred.</div>':''}<p class="mut sm mt">If you list allergies or prefer not to say, meals with incomplete allergen data are hidden.</p>`;
+${S.P.hn.some(x=>!['none','skip'].includes(x))?'<div class="health63"><h3 class="row">'+ic('health',21)+' How your plan changes</h3><p>We use your health notes to rank meals. Check the daily plan for a summary.</p><p class="mt">We cannot check medication interactions or medical suitability. Ask a doctor or dietitian before changing your diet.</p></div>':''}<p class="mut sm mt">If you list allergies or prefer not to say, meals with incomplete allergen data are hidden.</p>`;
 const b3=()=>`<h2>Food preferences</h2><div class="f"><span class="lb">Dietary pattern</span></div>${[['omni','Omnivore','Eats everything'],['veg','Vegetarian','No meat or fish'],['vegan','Vegan','No animal products'],['pesc','Pescatarian','Fish, no meat']].map(([v,t,s])=>card('diet',v,t,s)).join('')}${er('diet')}<div class="f"><span class="lb">Foods you dislike (optional)</span><div class="chs">${DIS.map(([v,t])=>chM('dl',v,t)).join('')}</div></div>`;
 const tier=b=>!(b>0)?null:b<A.minAny?'none':!A.good.some(c=>c.rm<=b)?'part':new Set(A.good.filter(c=>c.rm<=b).flatMap(c=>c.m.map(m=>m.id))).size<12?'tight':'good';
 function bfeed(){const b=S.P.bud,T=A.T,g=GN();if(A.none)return'<div class="bn e"><b>Too few meals match your food choices.</b> Go back and remove some dislikes.</div>';
@@ -987,7 +1015,7 @@ function bfeed(){const b=S.P.bud,T=A.T,g=GN();if(A.none)return'<div class="bn e"
 const b4=()=>{A=analyse(S.P);const sg=A.sg;return`<h2>Daily food budget</h2><p class="mut">How much can you spend on food each day?</p><div class="f"><label for="bud">Budget per day (RM)</label><input id="bud" class="big" data-k="bud" type="number" inputmode="decimal" step="0.01" min="0.01" value="${S.P.bud??''}" placeholder="0.00">${er('bud')}</div>
 <div class="chs">${[...new Set([10,15,20,25,...(sg||[])])].sort((a,b)=>a-b).map(v=>`<button class="ch ${S.P.bud==v?'on':''}" data-a="setbud" data-v="${v}" aria-pressed="${S.P.bud==v}">${rm(v)}${sg&&v==sg[0]?' · goal minimum':sg&&v==sg[1]&&sg[1]!=sg[0]?' · recommended':''}</button>`).join('')}</div><div id="bfeed">${bfeed()}</div>`};
 
-function vWiz(){return`<div class="row sp"><button class="lk" data-a="back">${ic('back')} Back</button><span class="mut sm">Step ${step+1} of 5</span></div><div class="pb mt"><i style="width:${(step+1)*20}%"></i></div><div class="tip">${sisi(Object.keys(errs).length?'empty':step==0&&S.P.goal=='muscle'?'muscle':SV[step],64)}<p>${Object.keys(errs).length?'Almost there! Check the highlighted answers.':TIP[step]}</p></div>${[b0,b1,b2,b3,b4][step]()}<button class="btn mt" data-a="next">${profileEdit?'Save changes':reviewEdit?'Save and review':step<4?'Continue':'Review my answers'}</button>`}
+function vWiz(){return`<div class="row sp"><button class="lk" data-a="back">${ic('back')} ${originalProfile&&!step?'Cancel':'Back'}</button><span class="mut sm">Step ${step+1} of 5</span></div><div class="pb mt"><i style="width:${(step+1)*20}%"></i></div><div class="tip">${sisi(Object.keys(errs).length?'empty':step==0&&S.P.goal=='muscle'?'muscle':SV[step],64)}<p>${Object.keys(errs).length?'Almost there! Check the highlighted answers.':TIP[step]}</p></div>${[b0,b1,b2,b3,b4][step]()}<button class="btn mt" data-a="next">${originalProfile?(step<4?'Continue':'Save preferences'):profileEdit?'Save changes':reviewEdit?'Save and review':step<4?'Continue':'Review my answers'}</button>`}
 const missing=()=>[0,1,2,3,4].filter(s=>Object.keys(val(s,S.P)).length);
 function vRev(){const P=S.P,mi=missing(),L=a=>a.length?a.map(x=>LB[x]).join(', '):'None',row=(s,t,v)=>`<div class="ml"><div style="flex:1"><b>${t}</b><div class="mut sm">${v}</div></div><button class="lk" data-a="edit" data-v="${s}">Edit</button></div>`,mis='<span style="color:var(--err)">Missing</span>';
  return`<div class="row sp"><h1>Check your answers</h1>${sisi('plan',72)}</div><div class="card">${row(0,'About you',!mi.includes(0)?`${esc(P.name)}, age ${P.age}, ${P.w} kg, ${P.h} cm. Goal: ${GN()}`:mis)}${row(1,'Routine',P.act?LB[P.act]:mis)}${row(2,'Health &amp; safety',P.al.length?`Allergies: ${L(P.al)}`:mis)}${row(3,'Food',P.diet?`${LB[P.diet]}. Dislikes: ${L(P.dl)}`:mis)}${row(4,'Budget',P.bud>0?`${rm(P.bud)} per day`:mis)}</div>
@@ -1288,6 +1316,7 @@ function vProg(){
   <div class="progress-stat"><span class="progress-stat-icon">${ic('fork',21)}</span><div><strong>${logs.length}</strong><span class="mut sm">meals logged</span></div></div>
   <div class="progress-stat"><span class="progress-stat-icon">${ic('wallet',22)}</span><div><strong>${rm(spent)}</strong><span class="mut sm">spent this week</span></div></div>
  </div></section>
+ <div class="card history-link">${profileItem('Meal history','View or remove meals you’ve eaten','plan','view-logs')}</div>
  <section class="card spend-chart" aria-label="Spending by day">${days.map(({i,logged,spent})=>`<div class="spend-row ${i===wd()?'today':''} ${spent>budget?'over':''}" ${i===wd()?'aria-current="date"':''}>
  <span>${DAYS[i]}</span><div class="pb" aria-hidden="true"><i style="width:${spent/max*100}%;${spent>budget?'background:var(--err);':''}"></i></div>
  <span aria-label="${logged.length?rm(spent):'No meals logged'}">${rm(spent)}${spent>budget?`<small style="display:block">${rm(spent-budget)} over</small>`:''}</span></div>`).join('')}
@@ -1304,25 +1333,29 @@ function profileItem(label,description,icon,action,value=null){
 function profileHeading(title,description,icon){
  return `<div class="profile-section-heading"><span class="profile-section-icon">${ic(icon,19)}</span><div><h3>${title}</h3><p class="mut">${description}</p></div></div>`;
 }
+function preferencesList(P){
+ const labels=items=>(items||[]).map(x=>LB[x]||x).join(', ')||'None';
+ const list=[
+ ['prof','Personal details',[P.name,P.age+' years',P.w+' kg',P.h+' cm',LB[P.gen],GN()].filter(Boolean).join(' · ')],
+ ['activity','Activity routine',[LB[P.act],P.ex&&({strength:'Strength',cardio:'Cardio',sports:'Sports',walk:'Walking',other:'Other',none:'No exercise'})[P.ex],P.exf&&P.exf+' days/week',P.sleep&&P.sleep+' h sleep'].filter(Boolean).join(' · ')],
+ ['health','Allergies & health','Allergies: '+labels(P.al)+' · Health notes: '+labels(P.hn)],
+ ['bowl','Food preferences',LB[P.diet]+' · Dislikes: '+labels(P.dl)],
+ ['wallet','Daily budget',rm(P.bud)+' per day']];
+ return list.map(([icon,label,v])=>`<li>${ic(icon,20)}<div><b>${label}</b><p class="mut sm">${esc(v)}</p></div></li>`).join('');
+}
 function vProf(){
  const P=S.P, goal=esc(GN()), theme=S.theme==='dark';
  return `<header class="page-head profile-heading"><div><h1>Profile</h1><p>Manage your account and preferences</p></div>${sisi('wave',82)}</header>
  <section class="card panel-purple profile-summary"><div class="profile-header">
   <span class="profile-avatar" aria-hidden="true">${esc((P.name||'?')[0].toUpperCase())}</span>
   <div><h2>${esc(P.name)}</h2><p class="mut sm">${goal} · ${esc(LB[P.diet])}</p></div>
-  <button type="button" class="btn s profile-edit" data-a="profileedit" data-v="0">${ic('pencil',15)} Edit Profile</button>
  </div><div class="progress-stats">
   <div class="profile-stat">${ic('fork',21)}<div><b>${S.logs.length}</b><p class="mut sm">Meals logged</p></div></div>
   <div class="profile-stat">${ic('goal',22)}<div><b>${goal}</b><p class="mut sm">Your current goal</p></div></div>
  </div></section>
- <section class="card profile-section">${profileHeading('My Preferences','Your details and diet settings','heart')}<div class="prefs-grid">
-  ${actionTile('Personal Details','Goal · Basics','prof','profileedit',0)}
-  ${actionTile('Activity Routine','Exercise level','activity','profileedit',1)}
-  ${actionTile('Allergies &amp; Health','Food allergies','health','profileedit',2)}
-  ${actionTile('Food Preferences','Diet and dislikes','bowl','profileedit',3)}
-  ${actionTile('Daily Budget',rm(P.bud)+' a day','wallet','profileedit',4)}
-  ${actionTile('Change Budget','Try a new budget','refresh','budget-preview')}
- </div></section>
+ <section class="card profile-section">${profileHeading('My Preferences','Your details and diet settings','heart')} <button class="btn" data-a="edit-all">${ic('pencil',18)} Edit all preferences</button>
+<ul class="prefs63">${preferencesList(P)}</ul>
+ </section>
  <section class="card profile-section">${profileHeading('My Progress','Track your nutrition and plan performance','prog')}<div class="profile-group">
   ${profileItem('Nutrition Today','Your intake and targets','home','go','home')}
   ${profileItem('Weekly Progress','Meal logs and spending trends','activity','go','prog')}
@@ -1569,8 +1602,18 @@ function weeklyReviewCard(){
  ${over.length>=2?`<h4 class="mt">Ways to spend less</h4>${advice.length?`<ul class="rule-list sm">${advice.map(item=>`<li>${DAYS[item.day]} ${SL[item.i]}: ${esc(item.old)} → ${esc(item.meal.n)} · save ${rm(item.saving)} <button class="lk" data-a="swap" data-d="${item.day}" data-i="${item.i}" data-v="${item.meal.id}">Review swap</button></li>`).join('')}</ul>`:'<p class="mut sm">No cheaper swap fits your current filters and budget.</p>'}<button class="btn s" data-a="budget-preview">Try a new budget</button>`:'<p class="mut sm mt">No cheaper swaps suggested. Your logs show fewer than two days over budget.</p>'}`}</div></details>`;
 }
 function loggedMealsSheet(){
- const logs=S.logs.map((log,i)=>({log,i})).filter(({log})=>log.d===today());
- return `<h2>Today’s logged meals</h2>${logs.length?logs.map(({log,i})=>`<div class="row sp mt"><span class="meal-option-content">${foodThumb(MB[log.id]||{n:log.n})}<span><b>${esc(log.n)}</b><span class="mut sm">${SL[log.s]} · ${rm(log.rm)}</span></span></span><button class="lk er" data-a="remove-log" data-i="${i}" aria-label="Remove ${esc(log.n)}">Remove</button></div>`).join(''):'<p class="mut mt">No meals logged today.</p>'}`;
+ const groups=new Map();
+ S.logs.forEach((log,i)=>{
+  if(!groups.has(log.d))groups.set(log.d,[]);
+  groups.get(log.d).push({log,i});
+ });
+ const dates=[...groups.keys()].sort().reverse();
+ return `<h2>Meal history</h2>${!dates.length?'<p class="mut mt">No meals logged yet.</p>':dates.map(d=>{
+ const entries=groups.get(d),date=new Date(d+'T12:00:00');
+ const title=d===today()?'Today':isNaN(date)?esc(d):date.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+ return `<section><h3 class="history-date row sp">${title}<span>${rm(entries.reduce((n,x)=>n+x.log.rm,0))}</span></h3>
+ ${entries.reverse().map(({log,i})=>`<div class="history-row"><div><b>${esc(log.n)}</b><p class="mut sm">${SL[log.s]} · ${rm(log.rm)}</p></div><button class="lk er" data-a="remove-log" data-i="${i}" aria-label="Remove ${esc(log.n)} from ${title}">Remove</button></div>`).join('')}</section>`;
+ }).join('')}`;
 }
 function logSheet(s){
  const o=elig(S.P).out,id=o.some(meal=>meal.id===s.v)?s.v:'',sl=s.i!=null?Math.min(s.i,3):({b:0,ld:1,s:3}[MB[id]?.c]??0);return`<div class="row sp"><h2>Log a meal</h2>${sisi('meal',56)}</div><div class="f"><label for="lsl">Meal time</label><select id="lsl">${['Breakfast','Lunch','Dinner','Snack'].map((t,i)=>`<option value="${i}" ${i==sl?'selected':''}>${t}</option>`).join('')}</select></div>
@@ -1602,22 +1645,29 @@ const scanSummary=items=>{
  const {k,p,cb,f}=scanTotals(items);
  return `Est. ${nutritionNumber(k)} kcal · ${nutritionNumber(p)} g protein · ${nutritionNumber(cb)} g carbs · ${nutritionNumber(f)} g fat`;
 };
+IC.camera63='<path d="M3 6h4l2-3h6l2 3h4v15H3z"/><circle cx="12" cy="13" r="4"/>';
+IC.gallery63='<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1"/><path d="m3 17 5-5 4 4 4-5 5 6"/>';
 function scanSheet(scan){
- const estimate=scan.estimate, disabled=scan.busy?'disabled':'';
- return `<h2>Scan meal</h2>
- <p class="mut sm mt">Use a photo of the meal only, or type its name. Avoid faces, IDs and other personal information.</p>
- <div class="f"><label for="scan-file">Take a photo</label><input id="scan-file" data-scan="photo" type="file" accept="image/*" capture="environment" ${disabled}></div>
- <div class="f"><label for="scan-upload">Or choose a photo</label><input id="scan-upload" data-scan="photo" type="file" accept="image/*" ${disabled}></div>
- ${scan.preview?`<img class="scan-preview mt" src="${scan.preview}" alt="Meal photo preview"><button class="btn s" data-a="scanrun" ${disabled}>Identify meal from photo</button>`:''}
- <div class="f"><label for="scan-name">Meal name</label><input id="scan-name" data-scan="name" maxlength="120" placeholder="e.g. Nasi kerabu with ayam percik" value="${esc(scan.name)}" ${disabled}></div>
- <p class="mut sm">If Gemini guessed wrong, edit the name and tap Estimate from name. Include the portion if you know it, such as “half a plate of nasi kerabu”.</p>
- <button class="btn s" data-a="scanestimate" ${disabled}>Estimate from name</button>
- <p class="mut sm mt">The selected photo or meal name is sent to Google Gemini for an estimate. A photo cannot confirm ingredients or allergen safety.</p>
- <p class="er mt" role="status">${esc(scan.message||'')}</p>
+ const estimate=scan.estimate,disabled=scan.busy?'disabled':'',open=scan.editName||scan.name||estimate;
+ return `<div class="frame63 ${scan.busy?'scanning63':''}" aria-busy="${!!scan.busy}">
+ ${scan.preview?`<img src="${scan.preview}" alt="Selected meal">`:`<div>${sisi('meal',94)}<b>${scan.busy?'':'Add a meal photo'}</b></div>`}
+ <i></i><i></i><i></i><i></i>
+ ${scan.busy?`<strong role="status">${esc(scan.message)}</strong>`:''}</div>
+ <input hidden id="scan-file" data-scan="photo" type="file" accept="image/*" capture="environment" ${disabled}>
+ <input hidden id="scan-upload" data-scan="photo" type="file" accept="image/*" ${disabled}>
+ ${scan.preview?`<button class="btn" data-a="scanrun" ${disabled}>${ic('scanframe',19)} Identify meal from photo</button>`:''}
+ <button class="${scan.preview?'source63':'btn'}" data-a="take63" ${disabled}>${ic('camera63',20)} ${scan.preview?'Retake photo':'Take photo'}</button>
+ <button class="source63" data-a="gallery63" ${disabled}>${ic('gallery63',20)} Choose from gallery ${ic('next',16)}</button>
+ <details class="name63" ${open?'open':''}><summary class="source63">${ic('pencil',20)} ${estimate?'Check or correct meal name':'Enter meal name'} ${ic('next',16)}</summary>
+ <div class="f"><label for="scan-name">Meal name</label><input id="scan-name" data-scan="name" maxlength="120" placeholder="e.g. Half a plate of nasi kerabu" value="${esc(scan.name)}" ${disabled}></div>
+ <p class="mut sm">Wrong guess? Correct the name and portion, then estimate again.</p>
+ <button class="btn s" data-a="scanestimate" ${disabled}>Estimate from name</button></details>
+ <p class="mut sm mt">Google Gemini uses your submitted photo or meal name to estimate nutrition. Keep faces and IDs out of photos. Scans cannot confirm allergens.</p>
+ ${scan.message&&!scan.busy?`<p class="er mt" role="alert">${esc(scan.message)}</p>`:''}
  <section class="card mt" id="scan-estimate" ${estimate?'':'hidden'}>
  ${estimate?`<h3>${esc(estimate.name)}</h3><p class="mut sm">${esc(estimate.description)}</p><p class="mut sm mt"><b>Assumed portion</b> ${esc(estimate.portion)}</p><p class="sm mt"><b>AI estimate</b> ${nutritionNumber(estimate.kcal)} kcal · ${nutritionNumber(estimate.protein)} g protein · ${nutritionNumber(estimate.carbs)} g carbs · ${nutritionNumber(estimate.fat)} g fat</p>`:''}</section>
- <div class="f"><label for="scan-slot">Meal time</label><select id="scan-slot" data-scan="slot" ${disabled}>${['Breakfast','Lunch','Dinner','Snack'].map((label,i)=>`<option value="${i}" ${i===scan.slot?'selected':''}>${label}</option>`).join('')}</select></div>
- <div class="f"><label for="scan-cost">Actual cost (RM)</label><input id="scan-cost" data-scan="cost" type="number" min="0" step=".01" inputmode="decimal" value="${esc(scan.cost)}" ${disabled}></div>
+ <div class="scan-fields63"><div class="f"><label for="scan-slot">Meal time</label><select id="scan-slot" data-scan="slot" ${disabled}>${['Breakfast','Lunch','Dinner','Snack'].map((label,i)=>`<option value="${i}" ${i===scan.slot?'selected':''}>${label}</option>`).join('')}</select></div>
+ <div class="f"><label for="scan-cost">Actual cost (RM)</label><input id="scan-cost" data-scan="cost" type="number" min="0" step=".01" inputmode="decimal" value="${esc(scan.cost)}" ${disabled}></div></div>
  <button class="btn" data-a="scansave" ${scan.busy||!estimate?'disabled':''}>Confirm and save to Today</button>`;
 }
 async function prepareScanPhoto(file){
@@ -1639,7 +1689,7 @@ async function prepareScanPhoto(file){
 }
 async function selectScanPhoto(scan,file){
  if(!file||scan.busy)return;
- scan.busy=true;scan.message='Preparing photo…';scan.photo=null;scan.preview='';scan.estimate=null;R();
+ scan.name='';scan.editName=false;scan.busy=true;scan.message='Preparing photo…';scan.photo=null;scan.preview='';scan.estimate=null;R();
  try{
   scan.photo=await prepareScanPhoto(file);
   scan.preview=await new Promise((resolve,reject)=>{
@@ -1651,9 +1701,9 @@ async function selectScanPhoto(scan,file){
 }
 async function analyzeScan(scan, byName=false){
  if(!scanConfigured()||!U||scan.busy||(!byName&&!scan.photo))return;
- const name=byName?scan.name.trim():'';
+ const name=byName?scan.name.trim():'';scan.editName=byName;
  if(byName&&!name){scan.message='Enter the meal name first.';R();$('#scan-name')?.focus({preventScroll:true});return}
- scan.busy=true;scan.estimate=null;scan.message='Estimating your meal…';R();
+ scan.busy=true;scan.estimate=null;scan.message=byName?'Estimating from name…':'Scanning your meal…';R();
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),65000);
  try{
@@ -1690,7 +1740,7 @@ async function analyzeScan(scan, byName=false){
    :error instanceof TypeError?'Could not reach the scanner. Check your connection and try again.':error.message;
  }finally{
   clearTimeout(timeout);scan.busy=false;
-  if(sheet===scan){R();$('#scan-name')?.focus({preventScroll:true})}
+  if(sheet===scan){scan.editName=true;R();$('#sh .name63')?.scrollIntoView({block:'start'})}
  }
 }
 function saveScan(scan){
@@ -1705,7 +1755,7 @@ function saveScan(scan){
  save();go('app','home');toast('Meal saved with estimated nutrition.','meal');
 }
 
-const shv=()=>`<div class="bk" data-a="bk"><div class="sheet" role="dialog" aria-modal="true" aria-label="Details"><div class="row sp"><span></span><button class="lk x" data-a="close" aria-label="Close">${ic('x')}</button></div>${{meal:mealSheet,swap:swapSheet,log:logSheet,scan:scanSheet,how:howSheet,why:reasonInspector,budget:budgetSheet,achievement:achievementSheet,logs:loggedMealsSheet}[sheet.t](sheet)}</div></div>`;
+const shv=()=>`<div class="bk" data-a="bk"><div class="sheet" role="dialog" aria-modal="true" aria-label="Details">${sheet.t==='scan'?`<div class="row"><button class="lk x" data-a="close" aria-label="Back to Explore">${ic('back')}</button><h2>Scan meal</h2></div>`:`<div class="row sp"><span></span><button class="lk x" data-a="close" aria-label="Close">${ic('x')}</button></div>`}${{meal:mealSheet,swap:swapSheet,log:logSheet,scan:scanSheet,how:howSheet,why:reasonInspector,budget:budgetSheet,achievement:achievementSheet,logs:loggedMealsSheet}[sheet.t](sheet)}</div></div>`;
 
 /* ===== RENDER + EVENTS ===== */
 let sheetScrollY=null;
@@ -1756,12 +1806,13 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  else if(a=='next'){
   errs=val(step,S.P);
   if(Object.keys(errs).length){R();$('#vw .er')?.scrollIntoView({block:'center'});return}
-  if(profileEdit){profileEdit=false;save();go('app','prof')}
+  if(originalProfile&&step<4){step++;go('wiz')}else if(profileEdit){originalProfile=null;profileEdit=false;save();go('app','prof');toast('Preferences saved.')}
   else if(reviewEdit){reviewEdit=false;save();go('rev')}
   else if(step<4){step++;S.setupStep=step;save();go('wiz')}
   else{S.setupStep=step;save();go('rev')}
  }
- else if(a=='back'){if(profileEdit){profileEdit=false;go('app','prof')}else if(reviewEdit){reviewEdit=false;go('rev')}else if(step>0){step--;S.setupStep=step;save();go('wiz')}else go(S.plan?'app':'welcome')}
+ else if(a=='back'){if(originalProfile&&step>0){step--;errs={};go('wiz')}else if(profileEdit){if(originalProfile)S.P=originalProfile;originalProfile=null;profileEdit=false;errs={};go('app','prof')}else if(reviewEdit){reviewEdit=false;go('rev')}else if(step>0){step--;S.setupStep=step;save();go('wiz')}else go(S.plan?'app':'welcome')}
+ else if(a==='edit-all'){originalProfile=S.P;S.P=JSON.parse(JSON.stringify(originalProfile));profileEdit=true;reviewEdit=false;step=0;errs={};go('wiz')}
  else if(a=='profileedit'){profileEdit=true;reviewEdit=false;step=+v;errs={};go('wiz')}
  else if(a=='edit'){reviewEdit=V=='rev'||V=='res';step=+v;errs={};go('wiz')}
  else if(a=='gen'){if(!missing().length)gen()}
@@ -1794,6 +1845,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
   S.P.bud=result.profile.bud;S.plan=result.plan;PL=result.plan;day=wd();save();go('app','plan');toast('Budget and weekly plan updated.','plan');
  }
  else if(a==='scanopen'&&scanConfigured()){sheet={t:'scan',slot:1,cost:'',name:'',estimate:null,busy:false};R()}
+ else if((a==='take63'||a==='gallery63')&&sheet?.t==='scan'&&!sheet.busy){$(a==='take63'?'#scan-file':'#scan-upload').click()}
  else if(a==='scanrun'&&sheet?.t==='scan'){void analyzeScan(sheet)}
  else if(a==='scanestimate'&&sheet?.t==='scan'){void analyzeScan(sheet,true)}
  else if(a==='scansave'&&sheet?.t==='scan'){saveScan(sheet)}
@@ -1809,7 +1861,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
   save();sheet=null;R();toast('Meal swapped. New day total: '+rm(selected.total),'plan');
  }
  else if(a==='view-logs'){sheet={t:'logs'};R()}
- else if(a==='remove-log'&&sheet?.t==='logs'&&S.logs[I]?.d===today()&&confirm('Remove this meal from today’s log?')){S.logs.splice(I,1);save();R();toast('Meal removed.')}
+ else if(a==='remove-log'&&sheet?.t==='logs'&&S.logs[I]){
+  const entry=S.logs[I],top=$('#sh .sheet').scrollTop;
+  if(confirm('Remove '+entry.n+' ('+rm(entry.rm)+') from '+entry.d+'? Your meal plan will stay the same.')){
+   S.logs.splice(I,1);save();R();$('#sh .sheet').scrollTop=top;toast('Meal removed.');
+  }
+ }
  else if(a=='savelog'){
   const id=$('#lm').value,n=$('#ln').value.trim(),c=parseFloat($('#lc').value),s=+$('#lsl').value,extra=!!sheet.extra,servings=Number($('#lqty').value);
   if(id&&(!elig(S.P).out.some(meal=>meal.id===id)||!Number.isFinite(servings)||servings<.25||servings>10))return $('#le').textContent='Choose an available food and enter 0.25 to 10 servings.';
@@ -1883,7 +1940,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!='af')return;e.preve
  if(!CFG_OK)return er('Add your Firebase config to the file first.');if(!em||!pw)return er('Enter your email and password.');if(AM=='up'&&!nm)return er('Enter a name or nickname.');
  $('#abtn').disabled=true;$('#aer').textContent='';
  try{if(AM=='up'){signupName=nm;const c=await createUserWithEmailAndPassword(auth,em,pw);await updateProfile(c.user,{displayName:nm});if(U?.uid==c.user.uid&&!S.P.name){S.P.name=nm;save()}}else await signInWithEmailAndPassword(auth,em,pw)}catch(x){signupName='';if($('#af'))er(fe(x))}});
-if(CFG_OK)onAuthStateChanged(auth,async u=>{U=u;if(!u){S=freshS();PL=null;V='auth';document.documentElement.dataset.theme='';return R()}
+if(CFG_OK)onAuthStateChanged(auth,async u=>{originalProfile=null;profileEdit=false;U=u;if(!u){S=freshS();PL=null;V='auth';document.documentElement.dataset.theme='';return R()}
  V='load';R();let d=null;try{const g=await getDoc(doc(db,'users',u.uid,'app','state'));if(g.exists())d=JSON.parse(g.data().json)}catch(e){}
  if(!d)try{d=JSON.parse(localStorage.getItem(lk()))}catch(e){}
  S=d&&d.v==2?d:freshS();S.P.goal=currentGoal(S.P.goal);if(!S.P.name)S.P.name=u.displayName||signupName||'';signupName='';reviewEdit=false;errs={};step=Number.isInteger(S.setupStep)&&S.setupStep>=0&&S.setupStep<=4?S.setupStep:0;PL=S.plan;V=S.plan?'app':'wiz';tab='home';day=wd();document.documentElement.dataset.theme=S.theme||'';R()});
