@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C5CE7">
-<meta name="siswadiet-build" content="57">
+<meta name="siswadiet-build" content="58">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>SiswaDiet</title>
 <link rel="manifest" href="manifest.json?v=logo3"><link rel="icon" href="icon-192.png?v=logo3" sizes="192x192" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=logo3">
@@ -619,7 +619,7 @@ html:has(.auth-shell),body:has(.auth-shell){overflow:hidden;overscroll-behavior:
 .meal-thumb{display:grid;place-items:center;overflow:hidden;border-radius:14px;background:#F0E5FF;color:#581C9C}
 .meal-thumb svg{width:55%;height:55%;display:block}
 :root[data-theme=dark] .meal-thumb{background:var(--lav);color:#D6C4FF}
-</style></head><body>
+</style><style>.dashboard .week-heading .rebuild-week{display:inline-flex;gap:7px;align-items:center;margin-top:8px;font-size:14px;min-height:44px;color:var(--pri);background:var(--lav);border:1px solid var(--bd)}</style></head><body>
 <div id="update-slot" class="update-slot" hidden>
  <section class="update-card" aria-labelledby="update-title">
   <span class="update-icon" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg></span>
@@ -1106,7 +1106,41 @@ function bfeed(){const b=S.P.bud,T=A.T,g=GN();if(A.none)return'<div class="bn e"
 const b4=()=>{A=analyse(S.P);const sg=A.sg;return`<h2>Daily food budget</h2><p class="mut">How much can you spend on food each day?</p><div class="f"><label for="bud">Budget per day (RM)</label><input id="bud" class="big" data-k="bud" type="number" inputmode="decimal" step="0.01" min="0.01" value="${S.P.bud??''}" placeholder="0.00">${er('bud')}</div>
 <div class="chs">${[...new Set([10,15,20,25,...(sg||[])])].sort((a,b)=>a-b).map(v=>`<button class="ch ${S.P.bud==v?'on':''}" data-a="setbud" data-v="${v}" aria-pressed="${S.P.bud==v}">${rm(v)}${sg&&v==sg[0]?' · goal minimum':sg&&v==sg[1]&&sg[1]!=sg[0]?' · recommended':''}</button>`).join('')}</div><div id="bfeed">${bfeed()}</div>`};
 
-function vWiz(){return`<div class="row sp"><button class="lk" data-a="back">${ic('back')} ${profileEdit?"Cancel":"Back"}</button><span class="mut sm">${profileEdit?"Edit preferences":reviewEdit?"Review details":"Step "+[1,2,3,3,4][step]+" of 4"}</span></div><div class="pb mt"><i style="width:${[1,2,3,3,4][step]*25}%"></i></div><div class="tip">${sisi(Object.keys(errs).length?'empty':step==0&&S.P.goal=='muscle'?'muscle':SV[step],64)}<p>${Object.keys(errs).length?'Almost there! Check the highlighted answers.':TIP[step]}</p></div>${[b0,b1,b2,b3,b4][step]()}${step===2&&!profileEdit&&!reviewEdit?"<div class=mt>"+b3()+"</div>":""}<button class="btn mt" data-a="next">${profileEdit?'Save changes':reviewEdit?'Save and review':step<4?'Continue':'Review my answers'}</button>`}
+function plannerChanges(){
+ if(!profileEdit||!draftBase)return false;
+ const key=p=>JSON.stringify({...p,name:'',dl:[...(p.dl||[])].sort(),hn:[...(p.hn||[])].sort(),al:[...(p.al||[])].sort()});
+ return key(draftBase)!==key(S.P);
+}
+function profileAction(){return plannerChanges()?'Save & Rebuild Plan':'Save changes'}
+async function rebuildWeek(fromProfile){
+ const state=S,user=U,previousDay=day;
+ const current=()=>S===state&&U===user&&V==='ana';
+ const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,reduced?0:ms));
+ STP=['Check food preferences','Match meals to your budget','Review nutrition ranges','Build the weekly plan'];
+ anaN=0;go('ana');
+ await wait(120);
+ if(!current())return;
+ let plan;
+ try{plan=build(S.P)}catch(error){console.error('Rebuild failed',error)}
+ if(!plan?.days?.length){
+  if(fromProfile)go('wiz');else go('app','plan');
+  toast(plan?.why==='budget'?'No full day fits this budget. Your previous plan is unchanged.':plan?'No matching week. Review your food choices. Your previous plan is unchanged.':'Could not rebuild. Your previous plan is unchanged.');
+  return;
+ }
+ for(let i=1;i<=STP.length;i++){
+  if(!current())return;
+  anaN=i;R();await wait(300);
+ }
+ if(!current())return;
+ const same=JSON.stringify(plan.days)===JSON.stringify(S.plan?.days);
+ PL=S.plan=plan;
+ if(fromProfile){profileEdit=false;draftBase=null}
+ day=fromProfile?wd():previousDay;
+ save();go('app','plan');
+ toast((fromProfile?'Preferences saved. ':'')+(same?'Plan rebuilt. The same meals matched.':'Weekly plan rebuilt.')+(plan.mode==='partial'?' Some nutrition targets are unmet.':''));
+}
+function vWiz(){return`<div class="row sp"><button class="lk" data-a="back">${ic('back')} ${profileEdit?"Cancel":"Back"}</button><span class="mut sm">${profileEdit?"Edit preferences":reviewEdit?"Review details":"Step "+[1,2,3,3,4][step]+" of 4"}</span></div><div class="pb mt"><i style="width:${[1,2,3,3,4][step]*25}%"></i></div><div class="tip">${sisi(Object.keys(errs).length?'empty':step==0&&S.P.goal=='muscle'?'muscle':SV[step],64)}<p>${Object.keys(errs).length?'Almost there! Check the highlighted answers.':TIP[step]}</p></div>${[b0,b1,b2,b3,b4][step]()}${step===2&&!profileEdit&&!reviewEdit?"<div class=mt>"+b3()+"</div>":""}<button class="btn mt" data-a="next">${profileEdit?profileAction():reviewEdit?'Save and review':step<4?'Continue':'Review my answers'}</button>`}
 const missing=()=>[0,1,2,3,4].filter(s=>Object.keys(val(s,S.P)).length);
 function vRev(){const P=S.P,mi=missing(),L=a=>a.length?a.map(x=>LB[x]).join(', '):'None',row=(s,t,v)=>`<div class="ml"><div style="flex:1"><b>${t}</b><div class="mut sm">${v}</div></div><button class="lk" data-a="edit" data-v="${s}">Edit</button></div>`,mis='<span style="color:var(--err)">Missing</span>';
  return`<div class="row sp"><h1>Check your answers</h1>${sisi('plan',72)}</div><div class="card">${row(0,'About you',!mi.includes(0)?`${esc(P.name)}, age ${P.age}, ${P.w} kg, ${P.h} cm. Goal: ${GN()}`:mis)}${row(1,'Routine',P.act?LB[P.act]:mis)}${row(2,'Health &amp; safety',P.al.length?`Allergies: ${L(P.al)} · Health notes: ${L(P.hn)}`:mis)}${row(3,'Food',P.diet?`${LB[P.diet]}. Dislikes: ${L(P.dl)}`:mis)}${row(4,'Budget',P.bud>0?`${rm(P.bud)} per day`:mis)}</div>
@@ -1264,7 +1298,7 @@ function vPlan(){
  const logs=S.logs.filter(log=>log.d===date),spent=logs.reduce((sum,log)=>sum+Math.round(log.rm*100),0)/100;
  const pct=budget>0?Math.round(planned/budget*100):0,fits=planned<=budget;
  const arc='M 10 72 A 52 52 0 1 1 110 72';
- return `<header class="page-head week-heading"><div><h1>Meal Plan</h1><p>Your personalised meals for the week</p></div>${sisi('plan',106)}</header>
+ return `<header class="page-head week-heading"><div><h1>Meal Plan</h1><button type="button" class="btn bs s rebuild-week" data-a="rebuild-week">${ic('refresh',17)} Rebuild Plan</button></div>${sisi('plan',106)}</header>
  <div class="week-days" aria-label="Meal plan day">${DAYS.map((label,i)=>`<button class="dp ${i===day?'on':''} ${i===wd()?'is-today':''}" data-a="day" data-v="${i}" aria-pressed="${i===day}" aria-label="${label}${i===wd()?', today':''}">${label}<br>${weekDates()[i].slice(-2)}</button>`).join('')}</div>
  <details class="card week-summary"><summary><div class="week-budget-dial" aria-label="${pct}% of budget planned"><svg viewBox="0 0 120 80" aria-hidden="true" fill="none" stroke-width="10" stroke-linecap="round"><path d="${arc}" stroke="var(--bd)"/>${pct>0?`<path d="${arc}" stroke="${fits?'var(--mt)':'var(--err)'}" pathLength="100" stroke-dasharray="${Math.min(100,pct)} 101"/>`:''}</svg><strong>${pct}%</strong></div>
  <div class="week-budget-copy"><b class="${fits?'ok':'er'}">${ic(fits?'ok':'info',16)} ${fits?'Within budget':'Over budget'}</b><p class="sm mut">${rm(planned)} / ${rm(budget)}</p></div><span class="week-chevron">${ic('next',18)}</span></summary>
@@ -1961,6 +1995,10 @@ globalThis.visualViewport?.addEventListener('resize',()=>syncAuthViewport($('#ap
 globalThis.visualViewport?.addEventListener('scroll',()=>syncAuthViewport($('#app')));
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=t.dataset.v,k=t.dataset.k,I=t.dataset.i!=null?+t.dataset.i:null,D=t.dataset.d!=null?+t.dataset.d:null;
  if(a==='pickfile'){document.getElementById(v)?.click();return}
+ if(a==='rebuild-week'){
+  if(V==='app'&&tab==='plan'&&confirm('Rebuild the week using your current preferences? This replaces manual swaps. You may see the same meals. Your meal history stays unchanged.'))void rebuildWeek(false);
+  return;
+ }
  if(do55(a,v,I,D))return;
  if(a=='bk'){if(e.target==t){closeSheet()}return}
  if(a=='hop'){t.classList.remove('hop');void t.offsetWidth;t.classList.add('hop');return}
@@ -1974,13 +2012,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
   errs=val(step,S.P);if(step===2&&!profileEdit&&!reviewEdit)Object.assign(errs,val(3,S.P));
   if(Object.keys(errs).length){R();$('#vw .er')?.scrollIntoView({block:'center'});return}
   if(profileEdit){
- const changed=JSON.stringify({...draftBase,name:''})!==JSON.stringify({...S.P,name:''});
- if(changed){
- if(!confirm('Save these changes and rebuild your week? Your meal history will stay the same.'))return;
- const plan=build(S.P);
- if(!plan.days){toast('No matching week. Review your choices or cancel to keep your plan.');return}
- PL=S.plan=plan;
- }else if(S.plan?.P)S.plan.P.name=S.P.name;
+ if(plannerChanges()){
+  if(confirm('Save your preferences and rebuild the week? This replaces planned meals and swaps. Your meal history stays unchanged.'))void rebuildWeek(true);
+  return;
+ }
+ if(S.plan?.P)S.plan.P.name=S.P.name;
  profileEdit=false;draftBase=null;save();go('app','prof');toast('Profile saved.')
  }
   else if(reviewEdit){reviewEdit=false;save();go('rev')}
@@ -2096,6 +2132,7 @@ document.addEventListener('input',e=>{if(e.target.id==='max-price'){maxPrice=e.t
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(t.id=='as'){$('#ap').type=t.checked?'text':'password';return}if(t.id==='lm'||t.id==='lqty'){if(t.id==='lm')delete $('#lc').dataset.edited;updateLogEstimate(true);return}if(t.id==='lc'){t.dataset.edited='true';return}if(!k)return;
  if(k=='q'){Q=t.value;$('#elist').innerHTML=elist();$('[data-a="clear-food-search"]').hidden=!Q;return}
  S.P[k]=['age','w','h','bud'].includes(k)?(t.value===''?undefined:+t.value):t.value;if(k=='bud')$('#bfeed').innerHTML=bfeed();
+ if(profileEdit&&V==='wiz')document.querySelector('[data-a=next]').textContent=profileAction();
  if(k==='age')for(const button of document.querySelectorAll('button[data-k="goal"]')){
   button.disabled=goalNeedsAdult(button.dataset.v)&&S.P.age>0&&S.P.age<18;
  }
