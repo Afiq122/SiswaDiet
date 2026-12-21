@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6C5CE7">
-<meta name="siswadiet-build" content="63">
+<meta name="siswadiet-build" content="64">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>SiswaDiet</title>
 <link rel="manifest" href="manifest.json?v=logo3"><link rel="icon" href="icon-192.png?v=logo3" sizes="192x192" type="image/png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=logo3">
@@ -616,7 +616,10 @@ html:has(.auth-shell),body:has(.auth-shell){overflow:hidden;overscroll-behavior:
 .meal-thumb svg{width:55%;height:55%;display:block}
 :root[data-theme=dark] .meal-thumb{background:var(--lav);color:#D6C4FF}
 
-.history-link.card{padding:0;overflow:hidden}
+.today-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.today-tools button{display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 4px;min-height:48px;border-radius:16px;border:1px solid var(--bd);background:var(--card);color:var(--pri);font-size:clamp(14px,3.8vw,16px);font-weight:700}
+.today-tools svg{flex:none}.today-tools button:active{background:var(--lav)}
+.today-tools button:disabled{opacity:.65}.today-tools p{grid-column:1/-1;text-align:center}
 .history-date{background:var(--lav);padding:9px 12px;border-radius:12px;margin-top:18px;font-size:16px}
 .history-row,.prefs63 li{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--bd);padding:13px 2px;overflow-wrap:anywhere}
 .history-row{justify-content:space-between}.history-row button{min-height:44px;flex:none}
@@ -1010,7 +1013,7 @@ const b3=()=>`<h2>Food preferences</h2><div class="f"><span class="lb">Dietary p
 const tier=b=>!(b>0)?null:b<A.minAny?'none':!A.good.some(c=>c.rm<=b)?'part':new Set(A.good.filter(c=>c.rm<=b).flatMap(c=>c.m.map(m=>m.id))).size<12?'tight':'good';
 function bfeed(){const b=S.P.bud,T=A.T,g=GN();if(A.none)return'<div class="bn e"><b>Too few meals match your food choices.</b> Go back and remove some dislikes.</div>';
  const need=`<p class="mut sm mt">For “${g}” we aim for about ${T.pro} g protein and ${T.kLo}+ kcal a day. These are rough targets, not medical advice.</p>`,t=tier(b),sg=A.sg;
- const m={none:['e',`No complete day fits ${rm(b)}. The cheapest complete day for your food choices costs ${rm(A.minAny)}.`],part:['w',`This budget covers a complete day, but it doesn’t cover meals that meet both estimated calorie and protein targets. ${goalBudgetReason(b,A.minGoal,A)}`],tight:['k',`This works, but choices are limited. About ${rm(sg?sg[1]:b)} a day gives more variety.`],good:['k',`Comfortable for “${g}”. You’ll get plenty of variety.`]}[t];
+ const m={none:['e',`No complete day fits ${rm(b)}. The cheapest complete day for your food choices costs ${rm(A.minAny)}.`],part:['w',`Your budget covers a full day of meals. ${goalBudgetReason(b,A.minGoal,A)}`],tight:['k',`This works, but choices are limited. About ${rm(sg?sg[1]:b)} a day gives more variety.`],good:['k',`Comfortable for “${g}”. You’ll get plenty of variety.`]}[t];
  return(t?`<div class="bn ${m[0]}">${m[1]}</div>`:'<p class="mut sm mt">Enter a budget to check it against your goal.</p>')+need}
 const b4=()=>{A=analyse(S.P);const sg=A.sg;return`<h2>Daily food budget</h2><p class="mut">How much can you spend on food each day?</p><div class="f"><label for="bud">Budget per day (RM)</label><input id="bud" class="big" data-k="bud" type="number" inputmode="decimal" step="0.01" min="0.01" value="${S.P.bud??''}" placeholder="0.00">${er('bud')}</div>
 <div class="chs">${[...new Set([10,15,20,25,...(sg||[])])].sort((a,b)=>a-b).map(v=>`<button class="ch ${S.P.bud==v?'on':''}" data-a="setbud" data-v="${v}" aria-pressed="${S.P.bud==v}">${rm(v)}${sg&&v==sg[0]?' · goal minimum':sg&&v==sg[1]&&sg[1]!=sg[0]?' · recommended':''}</button>`).join('')}</div><div id="bfeed">${bfeed()}</div>`};
@@ -1027,7 +1030,7 @@ function run(){const pl=build(S.P),t=pl.tr,rj=Object.values(t.rej).reduce((a,b)=
 function gen(){V='ana';anaN=0;STP=[];R();setTimeout(run,40)}
 function goalBudgetReason(budget,minimum,info){
  if(minimum==null)return 'With your food settings, the highest day possible is about '+(info&&info.maxK?info.maxK.toLocaleString()+' kcal and '+info.maxP+' g protein':'below your targets')+', which is below what your targets need. A bigger budget alone won’t fix this. Try changing your diet, allergies or dislikes, or choose a different goal.';
- if(minimum>budget)return 'The cheapest day in SiswaDiet that meets both targets and matches your food settings costs '+rm(minimum)+'. That’s '+rm(minimum-budget)+' more than your daily budget.';
+ if(minimum>budget)return 'With your preferences, meeting both calorie and protein targets costs at least '+rm(minimum)+' a day ('+rm(minimum-budget)+' over budget).';
  return 'A different set of meals can meet both targets at this budget. Rebuild the plan to find a better match.';
 }
 function budgetShort(plan,P){const t=plan&&plan.tr;return !!(plan&&plan.days&&t&&t.minFull!=null&&P.bud<t.minFull-1e-9)}
@@ -1135,7 +1138,7 @@ function todayBudgetCard(budget,planned,logs){
    </summary>
    <div class="budget-breakdown">
     <dl><dt>Daily limit</dt><dd>${rm(limit/100)}</dd><dt>Planned meals</dt><dd>${rm(planned)}</dd>${['Breakfast','Lunch','Dinner','Snacks'].map((label,i)=>`<dt>${label}</dt><dd>${rm(logs.filter(log=>log.s===i).reduce((sum,log)=>sum+log.rm,0))}</dd>`).join('')}<dt class="total-line">Total spent</dt><dd class="total-line">${rm(spent/100)}</dd></dl>
-    <p class="mut sm mt">Only the meals you log count toward money spent.</p>${logs.length?'<button class="lk" data-a="view-logs">View logged meals</button>':''}
+    <p class="mut sm mt">Only the meals you log count toward money spent.</p>
    </div>
   </details>
  </section>`;
@@ -1146,6 +1149,11 @@ function vHome(){
  const nutritionDate=new Date();nutritionDate.setDate(nutritionDate.getDate()-nutritionDay);
  const nutritionLogs=nutritionDay?S.logs.filter(log=>log.d===nutritionDate.toLocaleDateString('en-CA')):logs;
  return`<header class="page-head today-heading"><div><h1>Hi, ${esc(P.name)}</h1><p>Today’s meal plan</p></div>${sisi('meal',122)}</header>${todayBudgetCard(P.bud,pt,logs)}
+ <div class="today-tools">
+ <button type="button" data-a="scanopen" ${scanConfigured()?'':'disabled aria-describedby="scan-access"'}>${ic('scanframe',20)} Scan Meal</button>
+ <button type="button" data-a="view-logs">${ic('plan',19)} Meal History</button>
+ ${scanConfigured()?'':'<p id="scan-access" class="mut sm">Scan Meal is available to adults with a saved profile.</p>'}
+ </div>
  ${nutritionCards(nutritionLogs,P)}
  ${S.sample?'<div class="bn w">You’re viewing a sample profile. Edit it in Profile to use your own details.</div>':''}
 ${changed?'<div class="bn w">Your details changed. <button class="lk" data-a="gen">Regenerate plan</button></div>':''}
@@ -1316,7 +1324,6 @@ function vProg(){
   <div class="progress-stat"><span class="progress-stat-icon">${ic('fork',21)}</span><div><strong>${logs.length}</strong><span class="mut sm">meals logged</span></div></div>
   <div class="progress-stat"><span class="progress-stat-icon">${ic('wallet',22)}</span><div><strong>${rm(spent)}</strong><span class="mut sm">spent this week</span></div></div>
  </div></section>
- <div class="card history-link">${profileItem('Meal history','View or remove meals you’ve eaten','plan','view-logs')}</div>
  <section class="card spend-chart" aria-label="Spending by day">${days.map(({i,logged,spent})=>`<div class="spend-row ${i===wd()?'today':''} ${spent>budget?'over':''}" ${i===wd()?'aria-current="date"':''}>
  <span>${DAYS[i]}</span><div class="pb" aria-hidden="true"><i style="width:${spent/max*100}%;${spent>budget?'background:var(--err);':''}"></i></div>
  <span aria-label="${logged.length?rm(spent):'No meals logged'}">${rm(spent)}${spent>budget?`<small style="display:block">${rm(spent-budget)} over</small>`:''}</span></div>`).join('')}
@@ -1755,7 +1762,7 @@ function saveScan(scan){
  save();go('app','home');toast('Meal saved with estimated nutrition.','meal');
 }
 
-const shv=()=>`<div class="bk" data-a="bk"><div class="sheet" role="dialog" aria-modal="true" aria-label="Details">${sheet.t==='scan'?`<div class="row"><button class="lk x" data-a="close" aria-label="Back to Explore">${ic('back')}</button><h2>Scan meal</h2></div>`:`<div class="row sp"><span></span><button class="lk x" data-a="close" aria-label="Close">${ic('x')}</button></div>`}${{meal:mealSheet,swap:swapSheet,log:logSheet,scan:scanSheet,how:howSheet,why:reasonInspector,budget:budgetSheet,achievement:achievementSheet,logs:loggedMealsSheet}[sheet.t](sheet)}</div></div>`;
+const shv=()=>`<div class="bk" data-a="bk"><div class="sheet" role="dialog" aria-modal="true" aria-label="Details">${sheet.t==='scan'?`<div class="row"><button class="lk x" data-a="close" aria-label="Close Scan Meal">${ic('back')}</button><h2>Scan meal</h2></div>`:`<div class="row sp"><span></span><button class="lk x" data-a="close" aria-label="Close">${ic('x')}</button></div>`}${{meal:mealSheet,swap:swapSheet,log:logSheet,scan:scanSheet,how:howSheet,why:reasonInspector,budget:budgetSheet,achievement:achievementSheet,logs:loggedMealsSheet}[sheet.t](sheet)}</div></div>`;
 
 /* ===== RENDER + EVENTS ===== */
 let sheetScrollY=null;
