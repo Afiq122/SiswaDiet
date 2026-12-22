@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#F1E8FA">
 <meta name="siswadiet-build" content="67">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -344,8 +344,8 @@ html{background:#f1e8fa}body{min-height:100dvh;background:linear-gradient(#f1e8f
 .today-tools.one{grid-template-columns:1fr}
 /* Weekly challenges: tap a task to read what it asks */
 .wch-list{gap:4px}.progress-page .wch{margin:0}.wch summary{display:grid;gap:7px;min-height:52px;align-content:center;border-radius:10px;font-weight:400}.wch .row b{font-weight:700}.wch-s{display:inline-flex;align-items:center;gap:8px}.wch-s svg{color:var(--mut);transition:transform .18s}.wch details[open] .wch-s svg{transform:rotate(90deg)}.wch summary .pb{display:block;margin:0}.wch details p{padding:2px 0 10px}
-/* No zoom on double tap. Pinch zoom stays for people who need larger text */
-*{touch-action:manipulation}
+/* The screen stays fixed: no zoom by pinch or double tap, no sideways drag */
+*{touch-action:pan-x pan-y}html{overflow-x:clip;overscroll-behavior:none}body{overscroll-behavior:none}
 /* iPhone zooms into any field under 16 px, so fields never go below it on touch screens */
 @media(pointer:coarse){input:not(.big),select{font-size:max(16px,1em)!important}}
 /* Nothing on a phone goes under 11 px */
@@ -1548,6 +1548,10 @@ document.addEventListener('submit',e=>{if(e.target.id==='chat-f'){e.preventDefau
 document.addEventListener('input',e=>{const i=e.target.id;if(i==='chat-t')CH.draft=e.target.value;else if(i==='xsb'||i==='xsw'){const b=$('#xsb').value,w=$('#xsw').value;$('#xsm').innerHTML=b&&w?`<b>${hm(sleepMin(b,w))}</b>`:''}});
 /* Keep the chat exactly in the visible area, above the keyboard */
 {const vv=window.visualViewport,fit=()=>{if(vv.scale>1.02)return;const s=document.documentElement.style;s.setProperty('--vh',vv.height+'px');s.setProperty('--vt',vv.offsetTop+'px');document.documentElement.classList.toggle('typing-now',tab==='chat'&&innerHeight-vv.height>120)};if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}}
+
+/* iPhone Safari ignores the no-zoom setting in the page header, so two-finger gestures are stopped here too */
+for(const g of['gesturestart','gesturechange'])document.addEventListener(g,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false});
 
 let sheetScrollY=null;
 function syncSheetScroll(open){
