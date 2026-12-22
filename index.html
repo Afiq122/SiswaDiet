@@ -502,6 +502,7 @@ html[data-edge=hydro]{background:#cfecfa}:root[data-theme=dark][data-edge=hydro]
   <button type="button" id="update-close" class="update-close" aria-label="Dismiss update notice"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
  </section>
 </div><div id="app" class="app"><div class="boot" id="boot"><b>SiswaDiet</b><span id="boot-t">Loading…</span></div></div><div id="sh"></div><div id="toast" role="status" aria-live="polite"></div>
+<script src="active.js"></script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import{getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,updateProfile}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -1440,7 +1441,8 @@ function R(){const root=document.documentElement,app=$('#app');
  app.innerHTML=`<div class="v${foc?' nv':''}" id="vw" tabindex="-1">${page()}</div>`;dock();if(chips&&$('.scroll'))$('.scroll').scrollLeft=chips;
  $('#sh').innerHTML=sheet?shv():'';app.inert=!!sheet;if(sheet&&!sheet.seen)$('#toast').innerHTML='';syncSheetScroll(!!sheet);
  if(sheet){if(sheet.t==='log')updateLogEstimate();if(sheet.seen)$('#sh .sheet').scrollTop=top;else $('#sh .x')?.focus({preventScroll:true});sheet.seen=true}else if(foc){$('#vw').focus({preventScroll:true});scrollTo(0,0);foc=0}
- shownNow()}
+ shownNow();recPaint();
+ if(sheet?.t==="act")$("#past-route")?.update?.(thick(store("acts").find(a=>a.id===sheet.id)?.r),0,true)}
 
 /* The keyboard covers the bottom of the screen: lift an open sheet above it */
 {const vv=window.visualViewport,lift=()=>{const b=$('#sh .bk'),k=b&&vv.scale<1.02?Math.max(0,Math.round(b.clientHeight-vv.height-vv.offsetTop)):0,on=k>120,d=document.documentElement;d.style.setProperty('--kb',(on?k:0)+'px');d.classList.toggle('kb',on);if(on&&document.activeElement?.closest?.('.sheet'))document.activeElement.scrollIntoView({block:'nearest'})};
@@ -1448,7 +1450,7 @@ if(vv){vv.addEventListener('resize',lift);vv.addEventListener('scroll',lift)}}
 
 /* Swipe a sheet down to close it (only from the top of its content) */
 {let y0=null,dy=0,el=null;
-document.addEventListener('touchstart',e=>{el=e.target.closest('.sheet');dy=0;y0=el&&el.scrollTop<=0&&!e.target.closest('input,select')?e.touches[0].clientY:null},{passive:true});
+document.addEventListener('touchstart',e=>{el=e.target.closest('.sheet');dy=0;y0=el&&el.scrollTop<=0&&!e.target.closest('active-route,input,select')?e.touches[0].clientY:null},{passive:true});
 document.addEventListener('touchmove',e=>{if(y0===null||!el)return;dy=e.touches[0].clientY-y0;if(el.scrollTop>0||dy<0){if(dy<0&&el.style.transform)el.style.transform='';dy=0;return}if(dy>8){el.style.transition='none';el.style.transform=`translateY(${dy-8}px)`;if(e.cancelable)e.preventDefault()}},{passive:false});
 document.addEventListener('touchend',()=>{if(el&&dy>0){el.style.transition='';if(dy>100)closeSheet();else el.style.transform=''}y0=null;el=null;dy=0});}
 
@@ -1483,24 +1485,128 @@ const weightsSheet=()=>shead('Weight history')+`<div>${weights().reverse().map(x
 const TY={run:['Run','run',12,1],walk:['Walk','walk',4.5,1],ride:['Cycle','ride',25,1],gym:['Gym','strength'],badminton:['Badminton','activity'],futsal:['Futsal','ball'],swim:['Swim','swim'],other:['Other','heart']};
 let REC=null,recTimer=null,recType='run';
 const recKey=()=>'siswadiet.rec:'+(U?U.uid:'x'),recMs=()=>REC?REC.ms+(REC.on?Date.now()-REC.at:0):0;
-const acts=()=>[...store('acts')].sort((a,b)=>b.t-a.t),gps=()=>'geolocation'in navigator;
+const acts=()=>[...store('acts')].sort((a,b)=>b.t-a.t),gps=()=>!!nativeTracker||'geolocation'in navigator;
 const hav=(a,b)=>{const r=Math.PI/180,x=(b[1]-a[1])*r*Math.cos((a[0]+b[0])/2*r),y=(b[0]-a[0])*r;return Math.hypot(x,y)*6371000};
-function recKeep(){if(REC)try{localStorage.setItem(recKey(),JSON.stringify({...REC,ms:recMs(),on:false,watch:null}))}catch(e){}}
-async function awake(){try{if(REC&&!REC.wl&&navigator.wakeLock){REC.wl=await navigator.wakeLock.request('screen');REC.wl.addEventListener('release',()=>{if(REC)REC.wl=null})}}catch(e){}}
-function recOn(){if(!REC||REC.watch!=null)return;REC.fix=true;REC.msg='Finding your location…';REC.segs.push([]);
- REC.watch=navigator.geolocation.watchPosition(recPoint,e=>{if(!REC)return;REC.msg=e.code===1?'Location is off. Allow it for this site in your browser settings, or add the activity yourself.':'No GPS signal yet. Go outside or near a window.';if(e.code===1){recPause();REC.denied=true;R()}else recPaint()},{enableHighAccuracy:true,maximumAge:0,timeout:20000});
- clearInterval(recTimer);recTimer=setInterval(()=>{recPaint();if(REC&&Math.floor(recMs()/1000)%5===0)recKeep()},1000);awake()}
-function recPause(){if(!REC)return;REC.ms=recMs();REC.on=false;REC.fix=false;if(REC.watch!=null)navigator.geolocation.clearWatch(REC.watch);REC.watch=null;clearInterval(recTimer);try{REC.wl?.release()}catch(e){}recKeep()}
-function recPoint(p){if(!REC||REC.watch==null)return;const c=p.coords;if(c.accuracy>40){fired('R80');REC.msg='Weak GPS signal';return recPaint()}
- if(REC.fix){REC.fix=false;REC.on=true;REC.at=Date.now()}REC.msg='';
- const s=REC.segs[REC.segs.length-1],q=[+c.latitude.toFixed(5),+c.longitude.toFixed(5),recMs(),REC.d],l=s[s.length-1];
- if(l){const d=hav(l,q),dt=(q[2]-l[2])/1000;if(d<Math.max(4,c.accuracy*.25))return;if(dt>0&&d/dt>TY[REC.type][2]*1.6){fired('R81');REC.bad=(REC.bad||0)+1;if(REC.bad>4){REC.bad=0;REC.segs.push([q])}return}REC.bad=0;REC.d+=d;q[3]=REC.d}
- s.push(q);recPaint()}
-const recPace=()=>REC.type==='ride'?(recMs()?(REC.d/recMs()*3600).toFixed(1):'–'):pace(recMs()/1000,REC.d);
-function recPaint(){const b=$('#rec-t');if(!REC||!b)return;b.textContent=clock(recMs()/1000);$('#rec-d').textContent=km(REC.d);$('#rec-p').textContent=recPace();$('#rec-m').textContent=REC.msg||'';$('#rec-r').innerHTML=routeSvg(REC.segs)}
-/* The phone stops GPS when the page is hidden, so that stretch is left out instead of guessed */
-document.addEventListener('visibilitychange',()=>{if(!REC)return;if(document.hidden){if(REC.watch!=null){recPause();fired('R82');REC.auto=Date.now()}}else if(REC.auto){const m=Math.round((Date.now()-REC.auto)/1000);REC.auto=0;recOn();if(m>4)toast('Recording stopped for '+(m<60?m+' s':hm(m/60))+' while the app was hidden');R()}});
+const nativeTracker=window.ActiveNative;
+let session=null;
+function recKeep(){
+ if(!REC)return;
+ try{localStorage.setItem(recKey(),JSON.stringify({...REC,wl:null,ms:recMs(),on:false,watch:null,auto:0}))}
+ catch{REC.msg='Storage full. Save your activity before leaving.'}
+}
+async function awake(){
+ const r=REC;
+ if(!r||nativeTracker||!navigator.wakeLock||r.wl)return;
+ try{
+  const wl=await navigator.wakeLock.request('screen');
+  if(r!==REC||!session||r.wl)return wl.release();
+  r.wl=wl;wl.addEventListener('release',()=>{if(r.wl===wl)r.wl=null})
+ }catch{}
+}
+async function recOn(){
+ if(!REC||session)return;
+ const token=session={};
+ REC.watch=true;REC.fix=true;REC.auto=0;REC.denied=false;
+ REC.msg='Finding your location…';REC.segs.push([]);REC.accuracy=null;REC.bad=0;
+ recTimer=setInterval(()=>{recPaint();recKeepIfDue()},1000);
+ const fail=error=>{
+  if(session!==token)return;
+  const denied=error.code===1||error.code==='NOT_AUTHORIZED';
+  if(denied||nativeTracker){
+   recPause();REC.denied=denied;
+   REC.msg=denied?'Allow precise location in Settings, then resume.':String(error.message||'GPS unavailable. Check permissions and resume.');
+   R();
+  }else{REC.msg='No GPS signal. Move outdoors.';recPaint()}
+ };
+ try{
+  if(nativeTracker){
+   await nativeTracker.authorize();
+   if(token!==session)return;
+   token.id=await nativeTracker.gps.addWatcher({
+     backgroundTitle:'SiswaDiet · '+TY[REC.type][0],
+     backgroundMessage:'Recording your route. Open Active to pause or finish.',
+     requestPermissions:true,stale:false,distanceFilter:3
+   },(point,error)=>{
+     if(token!==session)return;
+     if(error)return fail(error);
+     recPoint({coords:point,timestamp:point.time});
+   });
+   if(token!==session)removeNative(token.id);
+  }else{
+   token.web=navigator.geolocation.watchPosition(p=>{if(token===session)recPoint(p)},fail,
+    {enableHighAccuracy:true,maximumAge:0,timeout:20000});
+   awake();
+  }
+ }catch(error){fail(error)}
+}
+function recKeepIfDue(){
+ if(session&&(!session.saved||Date.now()-session.saved>=5000)){recKeep();session.saved=Date.now()}
+}
+async function removeNative(id){
+ try{await nativeTracker.gps.removeWatcher({id})}
+ catch{toast('Check the GPS indicator. Close Active if location is still running.')}
+}
+function recPause(){
+ if(!REC)return;
+ const token=session;session=null;REC.auto=0;
+ REC.ms=recMs();REC.on=false;REC.fix=false;REC.watch=null;
+ if(token?.id!=null)void removeNative(token.id);
+ if(token?.web!=null)navigator.geolocation.clearWatch(token.web);
+ clearInterval(recTimer);
+ REC.wl?.release().catch(()=>{});REC.wl=null;recKeep();
+}
+function recPoint(p){
+ if(!REC||!session)return;
+ const c=p.coords,stamp=p.timestamp||Date.now();
+ if(!c||![c.latitude,c.longitude,c.accuracy,stamp].every(Number.isFinite)||Math.abs(c.latitude)>90||Math.abs(c.longitude)>180||c.accuracy<0||c.accuracy>40){
+  fired('R80');REC.msg='Weak GPS signal';return recPaint()
+ }
+ if(session.last&&stamp<=session.last)return;
+ const gap=session.last&&stamp-session.last>60000;
+ session.last=stamp;
+ if(REC.fix){REC.fix=false;REC.on=true;REC.at=stamp}
+ REC.msg='';REC.accuracy=Math.round(c.accuracy);
+ const s=REC.segs.at(-1),q=[+c.latitude.toFixed(5),+c.longitude.toFixed(5),REC.ms+Math.max(0,stamp-REC.at),REC.d],l=s.at(-1);
+ if(gap&&l){REC.segs.push([q]);REC.bad=0}
+ else{
+  if(l){
+   const d=hav(l,q),dt=(q[2]-l[2])/1000;
+   if(d<Math.max(4,c.accuracy*.25))return;
+   if(dt<=0||d/dt>TY[REC.type][2]*1.6){
+    fired('R81');REC.bad=(REC.bad||0)+1;
+    if(REC.bad>4){REC.bad=0;REC.segs.push([q])}
+    return
+   }
+   REC.bad=0;REC.d+=d;q[3]=REC.d
+  }
+  s.push(q)
+ }
+ recKeepIfDue();recPaint()
+}
+const recPace=()=>REC.type==='ride'?(recMs()?(REC.d/recMs()*3600).toFixed(1):'-'):pace(recMs()/1000,REC.d);
+function recPaint(){
+ const b=$('#app #rec-t');
+ if(!REC||!b||document.hidden)return;
+ b.textContent=clock(recMs()/1000);
+ $('#app #rec-d').textContent=km(REC.d);
+ $('#app #rec-p').textContent=recPace();
+ $('#app #rec-m').textContent=REC.msg||(REC.on?'Recording · GPS ±'+REC.accuracy+' m':'Paused');
+ const map=$('#app #rec-r');
+ if(map.update)map.update(REC.segs,REC.accuracy);
+ else map.innerHTML=routeSvg(REC.segs)
+}
+document.addEventListener('visibilitychange',()=>{
+ if(!REC)return;
+ if(nativeTracker){if(document.hidden)recKeep();else recPaint();return}
+ if(document.hidden&&session){recPause();fired('R82');REC.auto=Date.now()}
+ else if(!document.hidden&&REC.auto){
+  const elapsed=Math.round((Date.now()-REC.auto)/1000);
+  recOn();R();if(elapsed>4)toast('GPS paused while hidden. The missing segment was skipped.')
+ }
+});
 window.addEventListener('pagehide',recKeep);
+
+
 function routeSvg(segs){const all=segs.flat();if(all.length<2)return'<p class="mut sm">Your route will show here.</p>';
  const k=Math.cos(all[0][0]*Math.PI/180),X=all.map(p=>p[1]*k),Y=all.map(p=>-p[0]),x0=Math.min(...X),y0=Math.min(...Y),w=Math.max(...X)-x0,h=Math.max(...Y)-y0,z=Math.min(280/(w||1e-9),140/(h||1e-9)),ox=(320-w*z)/2,oy=(180-h*z)/2,f=p=>((p[1]*k-x0)*z+ox).toFixed(1)+' '+((-p[0]-y0)*z+oy).toFixed(1),e=f(all[all.length-1]).split(' '),s=f(all[0]).split(' ');
  return`<svg viewBox="0 0 320 180" role="img" aria-label="Route line"><path class="rt" d="${segs.filter(g=>g.length>1).map(g=>'M'+g.map(f).join('L')).join('')}"/><circle class="rs" cx="${s[0]}" cy="${s[1]}" r="6"/><circle class="re" cx="${e[0]}" cy="${e[1]}" r="6"/></svg>`}
@@ -1512,11 +1618,11 @@ const weekActs=()=>{const w=weekDates();return acts().filter(x=>w.includes(x.d))
 const actLine=a=>[a.m?km(a.m)+' km':'',hm(a.s/60),a.m&&a.type!=='ride'?pace(a.s,a.m)+' /km':''].filter(Boolean).join(' · ');
 function vActive(){
  if(!REC)try{const r=JSON.parse(localStorage.getItem(recKey()));if(r&&r.segs){REC=r;REC.watch=null;REC.wl=null;REC.auto=0;REC.msg='Paused. Tap Resume to carry on.'}}catch(e){}
- if(REC)return`${backBtn()}<section class="pc rec"><p class="pc-l">${TY[REC.type][0]}${REC.watch==null?' · Paused':''}</p><p class="pc-n" id="rec-t">${clock(recMs()/1000)}</p><div class="two"><div><b id="rec-d">${km(REC.d)}</b><span>km</span></div><div><b id="rec-p">${recPace()}</b><span>${REC.type==='ride'?'km/h':'min per km'}</span></div></div></section><p id="rec-m" class="tc sm mut" role="status">${esc(REC.msg||'')}</p><section class="card rmap" id="rec-r">${routeSvg(REC.segs)}</section><div class="two">${REC.watch!=null?`<button class="btn s" data-a="x-pause">${ic('pause',20)} Pause</button>`:`<button class="btn s" data-a="x-resume">${ic('play',20)} Resume</button>`}<button class="btn" data-a="x-finish">Finish</button></div><p class="foot">Keep this screen on. The phone stops GPS when you lock it or open another app.</p>`;
+ if(REC)return`${backBtn()}<section class="pc rec"><p class="pc-l">${TY[REC.type][0]}${REC.watch==null?' · Paused':''}</p><p class="pc-n" id="rec-t">${clock(recMs()/1000)}</p><div class="two"><div><b id="rec-d">${km(REC.d)}</b><span>km</span></div><div><b id="rec-p">${recPace()}</b><span>${REC.type==='ride'?'km/h':'min per km'}</span></div></div></section><p id="rec-m" class="tc sm mut" role="status">${esc(REC.msg||'')}</p><active-route id="rec-r" aria-label="Live activity map"><div class="rmap" style="width:100%">${routeSvg(REC.segs)}</div></active-route><div class="two">${REC.watch!=null?`<button class="btn s" data-a="x-pause">${ic('pause',20)} Pause</button>`:`<button class="btn s" data-a="x-resume">${ic('play',20)} Resume</button>`}<button class="btn" data-a="x-finish">Finish</button></div><p class="foot">${nativeTracker?'Keep Active running. Pause or finish to stop location tracking.':'Keep this screen visible. GPS pauses if you lock your phone or switch apps.'}</p>`;
  const w=weekActs(),m=w.reduce((a,x)=>a+(x.m||0),0),s=w.reduce((a,x)=>a+x.s,0),all=acts(),runs=all.filter(x=>x.type==='run'),mx=(l,k,min)=>{const v=l.map(x=>x[k]||0).filter(Boolean);return v.length?(min?Math.min:Math.max)(...v):0};
  const pb=[['Longest run',mx(runs,'m'),v=>km(v)+' km'],['Fastest 1 km',mx(runs,'b1',1),clock],['Fastest 5 km',mx(runs,'b5',1),clock],['Longest ride',mx(all.filter(x=>x.type==='ride'),'m'),v=>km(v)+' km']].filter(x=>x[1]);
  return`${backBtn()}${headOf('plain-heading','Active','','muscle',100)}${hero('This week',m?km(m)+' km':hm(s/60),`${w.length} ${w.length===1?'activity':'activities'}${m?' · '+hm(s/60):''}`)}
- <section class="card grp"><div class="chs seg" role="group" aria-label="Activity type">${['run','walk','ride'].map(k=>`<button class="ch ${recType===k?'on':''}" data-a="x-type" data-v="${k}" aria-pressed="${recType===k}">${ic(TY[k][1],19)}${TY[k][0]}</button>`).join('')}</div><button class="btn" data-a="x-start" ${gps()?'':'disabled'}>${ic('play',20)} Start</button><button class="lk" data-a="x-manual">${ic('plus',20)} Add gym or sports</button></section>
+ <section class="card grp"><div class="chs seg" role="group" aria-label="Activity type">${['run','walk','ride'].map(k=>`<button class="ch ${recType===k?'on':''}" data-a="x-type" data-v="${k}" aria-pressed="${recType===k}">${ic(TY[k][1],19)}${TY[k][0]}</button>`).join('')}</div><button class="btn" data-a="x-start" ${gps()?'':'disabled'}>${ic('play',20)} Start</button><p class="sm mut">Start uses your location${nativeTracker?", even when locked":""}. Map tiles come from OpenStreetMap. Saved routes sync to your account.</p><button class="lk" data-a="x-manual">${ic('plus',20)} Add gym or sports</button></section>
  ${tips('active')}
  ${pb.length?`<section class="grp">${smallHead('Personal bests')}<div class="card pbs">${pb.map(x=>`<div><b>${x[2](x[1])}</b><span>${x[0]}</span></div>`).join('')}</div></section>`:''}
  <section class="grp">${smallHead('History')}<div class="card list">${all.length?all.slice(0,ACN).map(a=>`<div class="li"><button class="li-b" data-a="x-act" data-v="${a.id}">${tile(TY[a.type][1])}<span style="flex:1"><b>${TY[a.type][0]}</b><small>${dayName(a.d)}</small><small>${actLine(a)}</small></span>${ic('next',18)}</button></div>`).join(''):'<p class="mut tc pad">No activities yet. Tap Start for your first one.</p>'}</div>${all.length>ACN?'<button class="btn s" data-a="x-more">Show more</button>':''}</section><p class="foot">Active is separate from your meals. It never changes your plan.</p>`}
@@ -1524,7 +1630,7 @@ let ACN=8;
 const finishSheet=()=>shead('Save activity?')+`<div class="four three"><div><b>${km(REC.d)}</b>km</div><div><b>${clock(recMs()/1000)}</b>time</div><div><b>${pace(recMs()/1000,REC.d)}</b>per km</div></div><div class="sheet-foot"><button class="btn" data-a="x-saverec">Save</button><button class="lk er" data-a="x-discard">${ic('trash',19)} Delete recording</button></div>`;
 const manualSheet=s=>shead('Add activity')+`<div class="chs">${Object.entries(TY).map(([k,x])=>`<button class="ch ${s.k===k?'on':''}" data-a="x-mtype" data-v="${k}" aria-pressed="${s.k===k}">${x[0]}</button>`).join('')}</div><div class="two"><div class="f"><label for="xam">Minutes</label><input id="xam" type="number" inputmode="numeric" min="1" max="1440" value="${esc(s.min||'')}"></div><div class="f"><label for="xak">Distance (km)</label><input id="xak" type="number" inputmode="decimal" step="0.01" min="0" max="500" placeholder="Optional" value="${esc(s.dist||'')}"></div></div><div class="f"><label for="xad">Date</label><input id="xad" type="date" max="${today()}" value="${s.date||today()}"></div><p class="er" id="xe" role="alert"></p><div class="sheet-foot"><button class="btn" data-a="x-savemanual">Save</button></div>`;
 function actSheet(s){const a=store('acts').find(x=>x.id===s.id);if(!a)return shead('Activity');const r=thick(a.r);
- return shead(TY[a.type][0])+`<p class="mut">${dayName(a.d)}</p>${r.length?`<div class="rmap in">${routeSvg(r)}</div>`:''}<div class="four three">${a.m?`<div><b>${km(a.m)}</b>km</div>`:''}<div><b>${clock(a.s)}</b>time</div>${a.m?`<div><b>${a.type==='ride'?(a.m/a.s*3.6).toFixed(1):pace(a.s,a.m)}</b>${a.type==='ride'?'km/h':'per km'}</div>`:''}</div>${a.b1?`<p class="sm mut">Fastest 1 km ${clock(a.b1)}${a.b5?' · Fastest 5 km '+clock(a.b5):''}</p>`:''}<div class="sheet-foot"><button class="btn" data-a="x-share" data-v="${a.id}">${ic('share',20)} Share picture</button><button class="lk er" data-a="x-del" data-k="acts" data-v="${a.id}">${ic('trash',19)} Delete activity</button></div>`}
+ return shead(TY[a.type][0])+`<p class="mut">${dayName(a.d)}</p>${r.length?`<active-route id="past-route" aria-label="Saved route"><div class="rmap in" style="width:100%">${routeSvg(r)}</div></active-route>`:''}<div class="four three">${a.m?`<div><b>${km(a.m)}</b>km</div>`:''}<div><b>${clock(a.s)}</b>time</div>${a.m?`<div><b>${a.type==='ride'?(a.m/a.s*3.6).toFixed(1):pace(a.s,a.m)}</b>${a.type==='ride'?'km/h':'per km'}</div>`:''}</div>${a.b1?`<p class="sm mut">Fastest 1 km ${clock(a.b1)}${a.b5?' · Fastest 5 km '+clock(a.b5):''}</p>`:''}<div class="sheet-foot"><button class="btn" data-a="x-share" data-v="${a.id}">${ic('share',20)} Share picture</button><button class="lk er" data-a="x-del" data-k="acts" data-v="${a.id}">${ic('trash',19)} Delete activity</button></div>`}
 function addAct(a){store('acts').push({id:newId(),...a});acts().slice(40).forEach(x=>{delete x.r});save()}
 async function shareAct(id){const a=store('acts').find(x=>x.id===id);if(!a)return;const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,1080,1350);gr.addColorStop(0,'#7748ac');gr.addColorStop(1,'#422478');g.fillStyle=gr;g.fillRect(0,0,1080,1350);
  const F=(w,s)=>g.font=`${w} ${s}px "Plus Jakarta Sans",sans-serif`;g.fillStyle='#fff';F(800,84);g.fillText(TY[a.type][0],80,170);F(500,42);g.fillStyle='#F1E6FF';g.fillText(dayName(a.d)==='Today'?fmtD(a.d):dayName(a.d),80,236);
@@ -1674,7 +1780,7 @@ DOCK.innerHTML=`<div class="dk-fade"></div><div class="dk-dim" data-a="x-menu-cl
 document.body.append(DOCK);
 let menuOn=false,dockTab='';
 function setMenu(on,focus,later){if(on===menuOn)return;menuOn=on;DOCK.classList.toggle('open',on);const m=$('#dk-menu'),b=$('#dock .fab'),a=m.querySelector('[data-v=active]');m.inert=!on;b.setAttribute('aria-expanded',on);b.setAttribute('aria-label',on?'Close menu':'More features');
- $('#app').inert=on||!!sheet;$('#update-slot').inert=on||!!sheet;a.classList.toggle('live',!!REC);a.lastElementChild.textContent=REC?'Recording':'Active';
+ $('#app').inert=on||!!sheet;$('#update-slot').inert=on||!!sheet;a.classList.toggle('live',!!REC);a.lastElementChild.textContent=REC?(REC.watch==null?'Paused':'Recording'):'Active';
  edge();if(!later)syncHist();if(on&&focus)m.querySelector('button').focus({preventScroll:true});if(!on&&focus)b.focus({preventScroll:true})}
 /* The browser paints its own colour past the end of the page (home bar, moving toolbars, overscroll).
    This keeps it the colour of whatever touches the bottom edge: a pop-up, the chat box, the dimmed page or the page. */
@@ -1743,7 +1849,7 @@ addEventListener('popstate',e=>{if(busy)return histDone();const s=e.state?.s===S
 /* Swipe from the left edge */
 if(ownSwipe){const x1=32;let g=null,raf=0;
  const paint=()=>{raf=0;if(!g?.on)return;const m=place(g.p);$('#app').style.transform=m[0];UNDER.firstElementChild.style.transform=m[1]};
- const free=t=>!t.closest('input[type=range]')&&!(t.closest('.scroll')?.scrollLeft>0)&&!(t.matches('input,textarea')&&t===document.activeElement)&&!String(getSelection());
+ const free=t=>!t.closest('active-route,input[type=range]')&&!(t.closest('.scroll')?.scrollLeft>0)&&!(t.matches('input,textarea')&&t===document.activeElement)&&!String(getSelection());
  const done=ok=>{if(!g)return;const q=g;g=null;cancelAnimationFrame(raf);raf=0;if(!q.on)return;
   if(ok&&q.p<1&&q.v>-.2&&(1-q.p>=PUSH.cut||q.v>.45))goBack({from:Math.max(.001,q.p),h:q.h});else sliding=slide(q.p,1).then(end=>{end();settle()})};
  document.addEventListener('touchstart',e=>{const t=e.touches[0];if(g)return done(false);
@@ -2199,7 +2305,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!='af')return;e.preve
  if(!CFG_OK)return er('Add your Firebase config to the file first.');if(!em||!pw)return er('Enter your email and password.');if(AM=='up'&&!nm)return er('Enter a name or nickname.');
  $('#abtn').disabled=true;$('#abtn').textContent=AM=='up'?'Creating account…':'Logging in…';$('#aer').textContent='';
  try{if(AM=='up'){signupName=nm;const c=await createUserWithEmailAndPassword(auth,em,pw);await updateProfile(c.user,{displayName:nm});if(U?.uid==c.user.uid&&!S.P.name){S.P.name=nm;save()}}else await signInWithEmailAndPassword(auth,em,pw)}catch(x){signupName='';if($('#af'))er(fe(x))}});
-if(CFG_OK)onAuthStateChanged(auth,async u=>{clearTimeout(tmr);tmr=0;originalProfile=null;profileEdit=false;oneEdit=false;sheet=null;U=u;if(u)AM='in';if(!u){S=freshS();PL=null;V='auth';document.documentElement.dataset.theme='';return R()}
+if(CFG_OK)onAuthStateChanged(auth,async u=>{clearTimeout(tmr);tmr=0;originalProfile=null;profileEdit=false;oneEdit=false;sheet=null;if(REC&&U?.uid!==u?.uid){recPause();REC=null}U=u;if(u)AM='in';if(!u){S=freshS();PL=null;V='auth';document.documentElement.dataset.theme='';return R()}
  V='load';R();let d=null;try{const g=await getDoc(doc(db,'users',u.uid,'app','state'));if(g.exists())d=JSON.parse(g.data().json)}catch(e){}
  if(!d)try{d=JSON.parse(localStorage.getItem(lk()))}catch(e){}
  S=d&&d.v==2?d:freshS();S.P.goal=currentGoal(S.P.goal);if(!S.P.name)S.P.name=u.displayName||signupName||'';signupName='';reviewEdit=false;errs={};step=Number.isInteger(S.setupStep)&&S.setupStep>=0&&S.setupStep<=4?S.setupStep:0;PL=S.plan;V=S.plan?'app':'wiz';tab='home';day=wd();document.documentElement.dataset.theme=S.theme||'';R()});

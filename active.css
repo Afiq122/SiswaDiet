@@ -1,0 +1,8 @@
+:host{display:block;position:relative;isolation:isolate;border-radius:20px;overflow:hidden;background:#eee8f6;color:#322346;min-height:150px}
+[hidden]{display:none!important}
+#canvas{height:clamp(210px,34dvh,360px);width:100%;background:#e8e6ee;z-index:0}
+#fallback{display:grid;place-items:center;min-height:155px}
+button{position:absolute;bottom:25px;left:12px;border-radius:30px;border:1px solid #ddd3e9;color:#512485;background:white;font:700 13px system-ui;padding:10px 15px;box-shadow:0 2px 8px #21123b21;min-height:42px}
+#retry{bottom:auto;top:12px}
+.leaflet-control-attribution{font-size:11px}
+.leaflet-container a{color:#442469}

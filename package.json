@@ -1,0 +1,36 @@
+{
+  "name": "siswadiet",
+  "version": "1.0.0",
+  "description": "SiswaDiet is a rule-based meal planning app that helps university students in Malaysia find affordable meals based on their daily budget, dietary preferences, food allergies, and nutrition goals.",
+  "scripts": {
+    "android": "node native.mjs android",
+    "ios": "node native.mjs ios",
+    "test": "node active.test.cjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/afiq122/SiswaDiet.git"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/afiq122/SiswaDiet/issues"
+  },
+  "homepage": "https://github.com/afiq122/SiswaDiet#readme",
+  "dependencies": {
+    "@capacitor-community/background-geolocation": "^2.0.1",
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/geolocation": "^9.0.1",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/local-notifications": "^9.0.1",
+    "leaflet": "^1.9.4"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1"
+  },
+  "private": true
+}
