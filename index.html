@@ -73,7 +73,6 @@ details>summary{cursor:pointer;list-style:none;min-height:44px;display:flex;alig
 /* Sheets */
 .bk{position:fixed;inset:0;background:#14092399;z-index:9;display:flex;align-items:flex-end;justify-content:center}.sheet{position:relative;background:var(--card);width:min(100%,520px);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;border-radius:28px 28px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));display:grid;gap:14px}.sheet>*{min-width:0}
 .sh-h{display:flex;align-items:center;justify-content:space-between;gap:10px}.sh-h h2{font-size:21px;overflow-wrap:anywhere}.sh-h .x{width:44px;height:44px;border-radius:50%;background:var(--lav);padding:0;flex:none}
-:root.sheet-open,:root.sheet-open body{overflow:hidden}:root.sheet-open body{position:fixed;inset-inline:0;top:var(--sheet-body-top)}
 .four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}.four div{background:var(--lav);border-radius:16px;padding:10px 2px;font-size:13px;color:var(--mut)}.four b{display:block;font-size:18px;color:var(--ink);font-weight:800}
 .sheet .oc{background:var(--bg)}.opt{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:2px solid transparent;border-radius:18px;background:var(--bg);padding:10px 12px;min-height:64px}.opt.on{border-color:var(--pri);background:var(--lav)}.opt>span:nth-child(2){flex:1;min-width:0}.opt b{display:block;line-height:1.3;font-weight:700}.opt small{font-size:14px;color:var(--mut)}.opts{display:grid;gap:8px}
 .sheet-foot{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));margin:0 -16px calc(-20px - env(safe-area-inset-bottom));padding:12px 16px calc(16px + env(safe-area-inset-bottom));background:var(--card);display:grid;gap:8px;border-top:1px solid var(--bd)}
@@ -321,9 +320,15 @@ a{color:var(--pri)}.sec{display:flex;align-items:center;justify-content:space-be
 .health63 h3{color:var(--pri);margin-bottom:4px}.health63 .row{flex-wrap:wrap;gap:6px}
 .check63{background:var(--card);padding:10px;border-radius:12px;margin-top:10px}
 .check63 strong{display:inline-flex;align-items:center;gap:4px;font-size:14px}
+/* ===== Screen edges =====
+   --full: the height of the screen. In the installed app iPhone reports 100dvh one status bar too short (WebKit bug 301108).
+   html keeps a real height there, which makes iPhone draw all the way down, and a solid colour that matches the bottom surface. */
+:root{--full:100dvh;--page:#faf7fe}:root[data-theme=dark]{--page:var(--bg)}
+@media(display-mode:standalone),(display-mode:fullscreen){:root{--full:100lvh}html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}}
+html{background:var(--page);transition:background-color .2s}html[data-edge=sheet],html[data-edge=chat]{background:var(--card)}html[data-edge=menu]{background:#c1b7d1}:root[data-theme=dark][data-edge=menu]{background:#0c0712}
 /* ===== Fit the GitHub-version parts into this build ===== */
 :root{--panel:#581C9C;--panel-end:#43247C;--pri-hover:#702BC0}:root[data-theme=dark]{--panel:#4E227B;--panel-end:#39205C;--pri-hover:#E3CCFF}
-html{background:#f1e8fa}body{min-height:100dvh;background:linear-gradient(#f1e8fa calc(env(safe-area-inset-top,0px) + 24px),#faf7fe 310px)}:root[data-theme=dark],:root[data-theme=dark] body{background:var(--bg)}
+body{min-height:var(--full);background:linear-gradient(#f1e8fa calc(env(safe-area-inset-top,0px) + 24px),#faf7fe 310px)}:root[data-theme=dark] body{background:var(--bg)}
 .sp{position:relative;display:inline-block;flex:none;isolation:isolate;cursor:pointer}.sp img{height:100%;width:auto;display:block;transform-origin:50% 100%;user-select:none;-webkit-user-drag:none}.sp::after{content:"";position:absolute;left:14%;right:14%;bottom:-3%;height:7%;border-radius:50%;background:#6c5ce733;z-index:-1}
 .page-head h1{letter-spacing:-.045em}.page-head{margin:0}.v>.page-head+.pc{margin-top:-6px}.plain-heading{min-height:96px;padding-inline:4px 0}.plain-heading>.sp{align-self:end}
 .pc::before{display:none}.pc-m{min-height:0;padding-right:0}
@@ -365,19 +370,19 @@ html{background:#f1e8fa}body{min-height:100dvh;background:linear-gradient(#f1e8f
 
 
 /* ===== Login to loading: fill the screen exactly, notch and home bar included ===== */
-.full{min-height:calc(100dvh - 52px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.full{min-height:calc(var(--full) - 52px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 @media(max-width:350px){.chk,.auth .lk{font-size:13.5px;white-space:nowrap}.auth .row .lk{padding:0}.chk{gap:7px}.auth .card{padding-inline:14px}.auth h1{font-size:23px}}
 @media(max-height:700px){.auth .logo{width:72px;margin-bottom:8px}.auth{gap:10px}.auth form{gap:10px}.full>.sisi.big{height:170px}}
 .bq{flex-wrap:nowrap;gap:6px}.bq .ch{flex:1 1 auto;justify-content:center;padding:0 6px;font-size:clamp(13px,3.8vw,15px)}.bq:has(.ch:nth-child(5)){flex-wrap:wrap}.bq:has(.ch:nth-child(5)) .ch{flex:1 1 28%}
 /* ===== Pop-ups: no gap at any edge ===== */
 /* The title and close button stay in reach while a long pop-up scrolls */
 .sh-h{position:sticky;top:-17px;z-index:3;background:var(--card);margin:-12px -16px -4px;padding:12px 16px 4px}
-/* Dim and card colour both run past the screen edge, so a moving browser bar never uncovers the page */
-.bk{box-shadow:0 0 0 120px #14092399;padding-bottom:var(--kb,0px)}.sheet{max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - var(--kb,0px))}
-@media(max-width:699px){.bk::after{content:"";position:absolute;left:50%;transform:translateX(-50%);width:min(100%,520px);top:100%;height:120px;background:var(--card);pointer-events:none}.bk::after{top:auto;bottom:-120px;height:calc(120px + var(--kb,0px))}}
+.bk{padding-bottom:var(--kb,0px)}.sheet{max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - var(--kb,0px))}
+/* With the keyboard up, the pop-up's colour continues behind it */
+@media(max-width:699px){.bk::after{content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);height:var(--kb,0px);background:var(--card)}}
 /* With the keyboard up the home bar is hidden, so its spare space goes */
 .sheet input,.sheet select{scroll-margin:72px 0 18px}:root.kb .sheet{padding-bottom:20px}:root.kb .sheet-foot{bottom:-20px;margin-bottom:-20px;padding-bottom:12px}
-.boot{min-height:calc(100dvh - 52px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.boot{min-height:calc(var(--full) - 52px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 /* Small text on the softer cards stays above 4.5:1 */
 .profile-page .pc p{color:#fff}.week-page .pc .days button:not(.on){background:#ffffff1a;color:#fff}
 /* ===== Add-ons: weight, Active, Sleep, Ask Ubi ===== */
@@ -393,7 +398,7 @@ html{background:#f1e8fa}body{min-height:100dvh;background:linear-gradient(#f1e8f
 .app.sleep-page .pc{background:radial-gradient(circle at 80% 26%,#50308a 0 34px,transparent 35px),radial-gradient(circle at 86% 34%,#ffffff33 0 40px,transparent 41px),radial-gradient(circle at 62% 22%,#ffffff66 0 1.8px,transparent 2.4px),radial-gradient(circle at 70% 74%,#ffffff55 0 1.8px,transparent 2.4px),radial-gradient(circle at 95% 78%,#ffffff66 0 2px,transparent 2.6px),radial-gradient(circle at 55% 58%,#ffffff44 0 1.5px,transparent 2.1px),var(--base)}
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;line-height:46px;text-align:left}input::-webkit-date-and-time-value{text-align:left}
 /* Chat fills the visible screen: Ubi on top, messages, then the box to type */
-.chat{position:fixed;z-index:4;top:var(--vt,0px);left:50%;transform:translateX(-50%);width:min(100%,520px);height:var(--vh,100dvh);display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--bg)}
+.chat{position:fixed;z-index:4;top:var(--vt,0px);bottom:var(--ckb,0px);left:50%;transform:translateX(-50%);width:min(100%,520px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--bg)}
 .chat-top{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) 104px;align-items:center;gap:4px;padding:calc(8px + env(safe-area-inset-top)) 16px 0 6px;min-height:112px;color:#fff;background:radial-gradient(circle at 86% 78%,#ffffff24 0 62px,transparent 63px),radial-gradient(circle at 86% 78%,#ffffff14 0 92px,transparent 93px),linear-gradient(140deg,#7748ac,#422478);border-radius:0 0 28px 28px}.chat-top .lk{color:#fff;padding:0;width:44px}.chat-top h1{font-size:24px}.chat-top p{font-size:14px;color:#fff}.chat-top :focus-visible{outline-color:#fff}
 .ubi{align-self:end;justify-self:center;height:98px;display:grid;place-items:end center}.ubi img{height:98px;width:auto;max-width:104px;object-fit:contain;display:block;transform-origin:50% 100%}
 .chat-log{overflow-y:auto;overscroll-behavior:contain;padding:16px;display:flex;flex-direction:column;gap:10px}
@@ -413,8 +418,8 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;displa
 .app.tabs{padding-bottom:calc(122px + env(safe-area-inset-bottom))}
 #dock{--gap:14px;--navh:66px;--pad:6px;--up:17px}
 #dock[hidden]{display:none}
-.dk-fade{position:fixed;z-index:3;inset:auto 0 0;height:calc(88px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 78%);pointer-events:none}
-.dk-dim{position:fixed;inset:0;z-index:5;background:#3d22684d;box-shadow:0 0 0 120px #3d22684d;opacity:0;visibility:hidden;touch-action:none;transition:opacity .2s ease,visibility 0s .2s}:root[data-theme=dark] .dk-dim{background:#0000008c;box-shadow:0 0 0 120px #0000008c}
+.dk-fade{position:fixed;z-index:3;inset:auto 0 0;height:calc(88px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--page) 78%);pointer-events:none}
+.dk-dim{position:fixed;inset:0;z-index:5;background:#3d22684d;opacity:0;visibility:hidden;touch-action:none;transition:opacity .2s ease,visibility 0s .2s}:root[data-theme=dark] .dk-dim{background:#0000008c}
 .dk-wrap{position:fixed;z-index:6;left:50%;bottom:calc(var(--gap) + env(safe-area-inset-bottom));width:min(100% - 2*var(--gap),492px);transform:translateX(-50%);transition:opacity .15s}
 .dk{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:var(--navh);padding:0 var(--pad);border-radius:999px;background:var(--card);box-shadow:0 10px 26px #6b32ae2e,0 2px 6px #6b32ae1a}
 :root[data-theme=dark] .dk,:root[data-theme=dark] .dk-menu{box-shadow:0 10px 28px #00000066,inset 0 0 0 1px var(--bd)}
@@ -435,6 +440,18 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;displa
 /* Profile sits beside the page title */
 .who{display:flex;align-items:center;gap:12px;min-width:0;flex:1}.who h1{min-width:0}.page-head .ava{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--p1);color:#fff;display:grid;place-items:center;position:relative}.today-heading .ava{width:clamp(44px,12vw,52px);height:clamp(44px,12vw,52px)}
 @media(max-width:374px){.who{gap:9px}}
+
+/* ===== Pages slide over each other ===== */
+.pback{flex:none;width:44px;height:44px;margin-left:-8px;padding:0;border:0;border-radius:50%;background:none;color:var(--pri);display:grid;place-items:center}.profile-heading .who{gap:4px}
+/* As wide as the screen, so the whole page moves as one sheet on any device */
+.app.stacked{max-width:none;min-height:var(--full);position:relative;padding-inline:max(16px,calc(50% - 244px));padding-bottom:calc(32px + env(safe-area-inset-bottom));background:linear-gradient(#f1e8fa calc(env(safe-area-inset-top,0px) + 24px),#faf7fe 310px)}.app.stacked.sub-page{padding-bottom:calc(122px + env(safe-area-inset-bottom))}:root[data-theme=dark] .app.stacked{background:var(--bg)}
+@media(min-width:700px){.app.stacked{padding-inline:calc(50% - 284px)}}
+.app.over{z-index:2;box-shadow:-10px 0 30px #26143f33;will-change:transform}
+#under{position:fixed;inset:0;z-index:1;overflow:hidden;contain:strict}#under.top{z-index:2}#under.top .u-move{box-shadow:-10px 0 30px #26143f33}#under[hidden]{display:none}.u-move{position:absolute;inset:0;will-change:transform}.u-page{position:absolute;left:0;right:0;min-height:calc(100% + 200px);background:linear-gradient(#f1e8fa calc(env(safe-area-inset-top,0px) + 24px),#faf7fe 310px)}:root[data-theme=dark] .u-page{background:var(--bg)}
+/* The bar slips away with the push and returns with the pop */
+.dk-wrap{transition:opacity .26s ease,transform .33s cubic-bezier(.32,.72,0,1),visibility 0s}.dk-fade{transition:opacity .26s}
+#dock.gone .dk-wrap{opacity:0;visibility:hidden;transform:translate(-50%,40px);transition:opacity .2s ease,transform .33s cubic-bezier(.32,.72,0,1),visibility 0s .33s}#dock.gone .dk-fade{opacity:0}#dock.gone{pointer-events:none}
+:root.sliding body{overflow-x:clip}
 </style></head><body>
 <div id="update-slot" class="update-slot" hidden>
  <section class="update-card" aria-labelledby="update-title">
@@ -1119,7 +1136,7 @@ function saveScan(scan){
 /* ===== MASCOT: she stands on her own above the card. She moves only when a page opens or when tapped. ===== */
 function stand(v,s){const k=MAP[v]||v,h=k=='hero'?Math.round(s*1.15):s;return`<div class="sp" style="height:${h}px" data-a="hop" role="img" aria-label="${ALT[k]||'Ubi'}"><img src="${SPR[k]}" alt="" draggable="false"></div>`}
 const ava=()=>`<button class="ava" data-a="go" data-v="prof" aria-label="Open Profile">${ic('prof',24)}</button>`;
-const headOf=(cls,t,sub,pose,s)=>`<header class="page-head ${cls}"><div class="${/today|week|explore/.test(cls)?'who':''}">${/today|week|explore/.test(cls)?ava():''}<h1>${t}</h1>${sub?`<p>${sub}</p>`:''}</div>${stand(pose,s)}</header>`;
+const headOf=(cls,t,sub,pose,s)=>`<header class="page-head ${cls}"><div class="${/today/.test(cls)?'who':''}">${/today/.test(cls)?ava():''}<h1>${t}</h1>${sub?`<p>${sub}</p>`:''}</div>${stand(pose,s)}</header>`;
 function sisi(v='wave',c=''){const k=v=='load'?'front':MAP[v]||v;return`<div class="sisi ${c}" data-a="hop" role="img" aria-label="${ALT[k]||'Ubi'}"><img src="${SPR[k]}" alt="" draggable="false"></div>`}
 Object.assign(IC,{up:'<path d="M12 20V5m-6 6 6-6 6 6"/>',down:'<path d="M12 4v15m-6-6 6 6 6-6"/>',same:'<path d="M5 9h14M5 15h14"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>',leaf:'<path d="M5 20c0-9 5-15 15-16 0 10-5 15-12 15M5 20c2-5 5-8 9-10"/>',fish:'<path d="M3 12c4-6 11-6 15-1l3-3v8l-3-3c-4 5-11 5-15-1zM8 11h.01"/>',seat:'<path d="M7 4v9h9v7M7 20v-7M7 9h6"/>',walk:'<circle cx="13" cy="4" r="1.6"/><path d="m8 21 3-6 3 2v4M7 12l2-4 4-1 2 3 3 1M11 15l1-7"/>',hist:'<path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 4v4.5h4.5M12 8v4l3 2"/>'});
 const r2=n=>rm(n).replace('.00','');
@@ -1161,7 +1178,7 @@ function bfeed(){const b=S.P.bud,t=tier(b),sg=best();if(A.none)return note('Too 
 const b4=()=>{A=analyse(S.P);const sg=best();return`<div class="f"><label for="bud">RM per day</label><input id="bud" class="big" data-k="bud" type="number" inputmode="decimal" step="0.01" min="0.01" value="${S.P.bud??''}" placeholder="0">${er('bud')}</div>
 <div class="chs bq">${[...new Set([10,15,20,25,...(sg?[sg]:[])])].sort((a,b)=>a-b).map(v=>`<button class="ch ${S.P.bud==v?'on':''}" data-a="setbud" data-v="${v}" aria-pressed="${S.P.bud==v}">${r2(v)}${sg&&v==sg?' · Best':''}</button>`).join('')}</div><div id="bfeed">${bfeed()}</div>`};
 function vWiz(){const bad=Object.keys(errs).length,lab=originalProfile||profileEdit?(oneEdit||step==4?'Save':'Next'):reviewEdit?'Save':step<4?'Next':'Review';
- return`<button class="lk" data-a="back" style="justify-self:start;margin-bottom:-14px">${ic('back',20)} ${profileEdit&&(oneEdit||!step)?'Cancel':'Back'}</button>${headOf('plain-heading',STEP[step],'',bad?'empty':step==0&&S.P.goal=='muscle'?'muscle':SV[step],96)}${oneEdit?'':`<section class="pc"><p class="pc-l">Step ${step+1} of 5</p>${pbar(step+1,5)}</section>`}${bad?note('Check the answers in red.','','e'):''}${[b0,b1,b2,b3,b4][step]()}<button class="btn" data-a="next">${lab}</button>`}
+ return`<button class="lk" data-back data-a="back" style="justify-self:start;margin-bottom:-14px">${ic('back',20)} ${profileEdit&&(oneEdit||!step)?'Cancel':'Back'}</button>${headOf('plain-heading',STEP[step],'',bad?'empty':step==0&&S.P.goal=='muscle'?'muscle':SV[step],96)}${oneEdit?'':`<section class="pc"><p class="pc-l">Step ${step+1} of 5</p>${pbar(step+1,5)}</section>`}${bad?note('Check the answers in red.','','e'):''}${[b0,b1,b2,b3,b4][step]()}<button class="btn" data-a="next">${lab}</button>`}
 function vRev(){const P=S.P,mi=missing(),L=a=>a.length?a.map(x=>LB[x]).join(', '):'None';
  return`${headOf('plain-heading','All set?','','plan',96)}${hero('',esc(P.name)||'You',GN(),'','t')}<section class="card list">${prefRows(P,'edit',mi)}</section>
  <button class="btn" data-a="gen" ${mi.length?'disabled':''}>Make my meal plan</button>${mi.length?'<p class="er tc">Fill in the missing parts first.</p>':''}<p class="foot">Student project, not medical advice. Your answers are saved to your account.</p>`}
@@ -1219,7 +1236,7 @@ function prefRows(P,act,mi=[]){const L=a=>(a||[]).filter(x=>x!='none').map(x=>LB
  return[['prof','About me',[P.age&&P.age+' years',P.w&&P.w+' kg',P.h&&P.h+' cm',P.gen&&LB[P.gen],GN()].filter(Boolean).join(' · ')],['activity','My day',[LB[P.act],P.ex&&({strength:'Strength',cardio:'Cardio',sports:'Sports',walk:'Walking',other:'Other exercise',none:'No exercise'})[P.ex],P.exf&&P.exf!='0'&&P.exf+' days a week',P.sleep&&P.sleep.replace('<6','under 6')+' h sleep'].filter(Boolean).join(' · ')],['health','Allergies and health',L([...(P.al||[]),...(P.hn||[])])],['fork','Food',LB[P.diet]+(P.dl.length?' · No '+P.dl.map(x=>LB[x].toLowerCase()).join(', '):'')],['wallet','Budget',P.bud>0?rm(P.bud)+' a day':'']].map(([i,t,v],n)=>`<div class="li"><button class="li-b" data-a="${act}" data-v="${n}">${tile(i)}<span style="flex:1"><b>${t}</b><small class="val ${mi.includes(n)?'er':''}">${mi.includes(n)?'Missing':esc(v)}</small></span><span class="chev">${ic('next',18)}</span></button></div>`).join('')}
 const setRow=(i,t,a,x='')=>`<div class="li"><button class="li-b" data-a="${a}">${tile(i)}<span style="flex:1"><b>${t}</b></span>${x||`<span class="chev">${ic('next',18)}</span>`}</button></div>`;
 function vProf(){const P=S.P,dk=S.theme==='dark';
- return`${backBtn()}${headOf('profile-heading','Profile','','wave',82)}${hero(GN(),esc(P.name),`${S.logs.length} meals logged`)}<section class="grp">${smallHead('My details',`<button class="lk" data-a="edit-all">${ic('pencil',17)} Edit all</button>`)}<div class="card list">${prefRows(P,'profileedit')}</div></section>
+ return`${headOf('profile-heading','Profile','','wave',82).replace('<div class="">',`<div class="who"><button class="pback" data-back data-a="go" data-v="home" aria-label="Back to Today">${ic('back',26)}</button>`)}${hero(GN(),esc(P.name),`${S.logs.length} meals logged`)}<section class="grp">${smallHead('My details',`<button class="lk" data-a="edit-all">${ic('pencil',17)} Edit all</button>`)}<div class="card list">${prefRows(P,'profileedit')}</div></section>
  <section class="card list" aria-label="Settings"><div class="li"><button class="li-b" role="switch" aria-checked="${dk}" data-a="theme">${tile('moon')}<span style="flex:1"><b>Dark mode</b></span><span class="sw" aria-hidden="true"></span></button></div>${setRow('bulb','How meals are chosen','how')}${setRow('info','Privacy and data','data')}</section>
  <button class="lk er" data-a="exit">${ic('logout',20)} Log out</button><p class="foot">Signed in as ${esc(U?.email)}</p>`}
 function dataSheet(){return shead('Privacy and data')+`<ul class="tips"><li>Your profile, plan, logs, weight, sleep and activities are saved in Firebase and on this device. Activities include your route.</li><li>Only your profile is used to choose your meals.</li><li>Scan Meal sends your photo or meal name to Google Gemini.</li><li>Typed questions to Ubi go to Google Gemini with your budget, plan, food rules and health notes.</li></ul><button class="btn s" data-a="export">${ic('download',20)} Export my data</button><button class="btn s" data-a="upd">${ic('refresh',20)} Check for updates</button><button class="lk er" data-a="reset">${ic('trash',20)} <span>Delete my data</span></button><p class="foot">Deleting removes your profile, plan and all logs. Your sign-in account stays.<br>Installed version: ${esc(new Date(document.lastModified).toLocaleString('en-MY'))}</p>`}
@@ -1310,7 +1327,7 @@ function vProg(){
  const {logs,budget,days,spent}=weekProgress();if(syncAch()){achNew=[];save()}const badges=achievements();
  const max=Math.max(1,budget,...days.map(day=>day.spent));
  const unlockedCount=badges.reduce((n,b)=>n+b.l,0),totalTiers=badges.reduce((n,b)=>n+b.th.length,0);
- return `<header class="page-head progress-heading"><div class="who">${ava()}<h1>Progress</h1></div>${stand('celebrate',103)}</header>
+ return `<header class="page-head progress-heading"><div><h1>Progress</h1></div>${stand('celebrate',103)}</header>
  <section class="card panel-purple progress-summary"><div class="row">${ic('plan',27)}<div><h2>This Week</h2><p class="mut sm">Mon – Sun</p></div></div>
  <div class="progress-stats">
   <div class="progress-stat"><span class="progress-stat-icon">${ic('fork',21)}</span><div><strong>${logs.length}</strong><span class="mut sm">meals logged</span></div></div>
@@ -1369,12 +1386,17 @@ function scanSheet(s){const e=s.estimate,d=s.busy?'disabled':'';
  <button class="btn" data-a="scansave" ${e?'':'hidden disabled'}>Log Meal</button><p class="foot">Google Gemini reads your photo or text. Keep faces and IDs out. It can’t confirm allergens.</p>`}
 
 const shv=()=>`<div class="bk" data-a="bk"><div class="sheet ${sheet.seen?'':'open'}" role="dialog" aria-modal="true" aria-labelledby="sh-t"><i class="grab" aria-hidden="true"></i>${{meal:mealSheet,swap:swapSheet,log:logSheet,scan:scanSheet,how:howSheet,why:reasonInspector,budget:budgetSheet,achievement:achievementSheet,logs:loggedMealsSheet,gap:gapSheet,data:dataSheet,add:addSheet,weight:weightSheet,weights:weightsSheet,finish:finishSheet,manual:manualSheet,act:actSheet,sleep:sleepSheet}[sheet.t](sheet)}</div></div>`;
-function R(){const f={load:vLoad,auth:vAuth,welcome:vWel,wiz:vWiz,rev:vRev,ana:vAna,res:vRes,app:()=>({home:vHome,plan:vPlan,explore:vExp,prog:vProg,prof:vProf,active:vActive,sleep:vSleep,chat:vChat}[tab])()}[V],root=document.documentElement,app=$('#app');
+/* What is on screen, how deep it is, and its class. Depth 0 has no back button. */
+const page=()=>({load:vLoad,auth:vAuth,welcome:vWel,wiz:vWiz,rev:vRev,ana:vAna,res:vRes,app:()=>({home:vHome,plan:vPlan,explore:vExp,prog:vProg,prof:vProf,active:vActive,sleep:vSleep,chat:vChat}[tab])()}[V])();
+const lvl=()=>V==='app'?(MAIN[tab]?0:1):V==='wiz'?(profileEdit?(originalProfile&&!oneEdit?2+step:2):reviewEdit?1:1+step):0;
+const pageCls=()=>'app'+(V==='app'?' tabs dashboard '+{home:'today-page',plan:'week-page',explore:'explore-page',prog:'progress-page',prof:'profile-page',active:'sub-page active-page',sleep:'sub-page sleep-page',chat:'chat-page'}[tab]:'')+(lvl()?' stacked':'');
+function R(){const root=document.documentElement,app=$('#app');
  const chips=$('.scroll')?.scrollLeft||0,top=sheet?.seen?$('#sh .sheet')?.scrollTop||0:0;
- $('meta[name="theme-color"]').content=root.dataset.theme==='dark'?(sheet?'#160B25':'#1A0F28'):sheet?'#6C6279':'#F1E8FA';app.className='app'+(V==='app'?' tabs dashboard '+{home:'today-page',plan:'week-page',explore:'explore-page',prog:'progress-page',prof:'profile-page',active:'sub-page active-page',sleep:'sub-page sleep-page',chat:'chat-page'}[tab]:'');root.classList.toggle('dashboard-view',V==='app');$('#update-slot').inert=!!sheet;
- app.innerHTML=`<div class="v${foc?' nv':''}" id="vw" tabindex="-1">${f()}</div>`;dock();if(chips&&$('.scroll'))$('.scroll').scrollLeft=chips;
+ $('meta[name="theme-color"]').content=root.dataset.theme==='dark'?(sheet?'#160B25':'#1A0F28'):sheet?'#6C6279':'#F1E8FA';app.className=pageCls();root.classList.toggle('dashboard-view',V==='app');$('#update-slot').inert=!!sheet;
+ app.innerHTML=`<div class="v${foc?' nv':''}" id="vw" tabindex="-1">${page()}</div>`;dock();if(chips&&$('.scroll'))$('.scroll').scrollLeft=chips;
  $('#sh').innerHTML=sheet?shv():'';app.inert=!!sheet;if(sheet&&!sheet.seen)$('#toast').innerHTML='';syncSheetScroll(!!sheet);
- if(sheet){if(sheet.t==='log')updateLogEstimate();if(sheet.seen)$('#sh .sheet').scrollTop=top;else $('#sh .x')?.focus({preventScroll:true});sheet.seen=true}else if(foc){$('#vw').focus({preventScroll:true});scrollTo(0,0);foc=0}}
+ if(sheet){if(sheet.t==='log')updateLogEstimate();if(sheet.seen)$('#sh .sheet').scrollTop=top;else $('#sh .x')?.focus({preventScroll:true});sheet.seen=true}else if(foc){$('#vw').focus({preventScroll:true});scrollTo(0,0);foc=0}
+ shownNow()}
 
 /* The keyboard covers the bottom of the screen: lift an open sheet above it */
 {const vv=window.visualViewport,lift=()=>{const b=$('#sh .bk'),k=b&&vv.scale<1.02?Math.max(0,Math.round(b.clientHeight-vv.height-vv.offsetTop)):0,on=k>120,d=document.documentElement;d.style.setProperty('--kb',(on?k:0)+'px');d.classList.toggle('kb',on);if(on&&document.activeElement?.closest?.('.sheet'))document.activeElement.scrollIntoView({block:'nearest'})};
@@ -1398,9 +1420,9 @@ const hm=m=>{m=Math.round(m);const h=Math.floor(m/60);return h?h+' h'+(m%60?' '+
 const clock=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return(h?h+':'+String(m).padStart(2,'0'):m)+':'+x};
 const km=m=>(m/1000).toFixed(2),pace=(s,m)=>m>=50?clock(s/(m/1000)):'–';
 const t12=t=>{const[h,m]=t.split(':').map(Number);return(h%12||12)+':'+String(m).padStart(2,'0')+(h<12?' am':' pm')};
-/* Profile, Active, Sleep and Ask Ubi go back to the main page they were opened from */
+/* Active, Sleep and Ask Ubi go back to the main page they were opened from */
 const MAIN={home:'Today',plan:'Plan',explore:'Explore',prog:'Progress'};let FROM='home';
-const backBtn=()=>`<button class="lk back" data-a="go" data-v="${FROM}">${ic('back',20)} ${MAIN[FROM]}</button>`;
+const backBtn=()=>`<button class="lk back" data-back data-a="go" data-v="${FROM}">${ic('back',20)} ${MAIN[FROM]}</button>`;
 const delBtn=(k,id,n)=>`<button class="lk er" data-a="x-del" data-k="${k}" data-v="${id}" aria-label="Remove ${esc(n)}">Remove</button>`;
 
 /* ===== WEIGHT (Progress page) ===== */
@@ -1528,7 +1550,7 @@ const bubble=x=>x.me?`<div class="msg me"><p>${fmt(x.t)}</p></div>`:`<div class=
 const qChips=()=>{const k=Object.keys(QA).filter(x=>x!=='health'||HNa(S.P).length);return k.map(x=>`<button class="ch" data-a="x-q" data-v="${x}" ${CH.busy?'disabled':''}>${QA[x][0]}</button>`).join('')};
 const typing='<div class="msg typing" role="status" aria-label="Ubi is thinking"><i></i><i></i><i></i></div>';
 const chatList=()=>`${CH.m.length?CH.m.map(bubble).join(''):`<div class="msg hello"><p>Hi ${esc(S.P.name||'')}! Tap a question, or type your own.</p></div><div class="chs qs">${qChips()}</div>`}${CH.busy?typing:''}`;
-const vChat=()=>`<div class="chat"><header class="chat-top"><button class="lk" data-a="go" data-v="${FROM}" aria-label="Back to ${MAIN[FROM]}">${ic('back',24)}</button><div><h1>Ask Ubi</h1><p id="ubi-s" role="status">Ready to help</p></div><div class="ubi idle" id="ubi" aria-hidden="true"><img src="${SPR.hero}" alt="" draggable="false"></div></header><div class="chat-log" id="chat-log" aria-live="polite">${chatList()}</div><div class="chat-in"><div class="chs scroll" id="chat-q" ${CH.m.length?'':'hidden'}>${qChips()}</div><form id="chat-f"><input id="chat-t" maxlength="300" autocomplete="off" enterkeyhint="send" aria-label="Type a question" placeholder="Type your own question" value="${esc(CH.draft)}"><button class="snd" aria-label="Send">${ic('send',22)}</button></form><p class="foot">AI can be wrong. It uses Google Gemini and sees your budget, food and health notes.</p></div></div>`;
+const vChat=()=>`<div class="chat"><header class="chat-top"><button class="lk" data-back data-a="go" data-v="${FROM}" aria-label="Back to ${MAIN[FROM]}">${ic('back',24)}</button><div><h1>Ask Ubi</h1><p id="ubi-s" role="status">Ready to help</p></div><div class="ubi idle" id="ubi" aria-hidden="true"><img src="${SPR.hero}" alt="" draggable="false"></div></header><div class="chat-log" id="chat-log" aria-live="polite">${chatList()}</div><div class="chat-in"><div class="chs scroll" id="chat-q" ${CH.m.length?'':'hidden'}>${qChips()}</div><form id="chat-f"><input id="chat-t" maxlength="300" autocomplete="off" enterkeyhint="send" aria-label="Type a question" placeholder="Type your own question" value="${esc(CH.draft)}"><button class="snd" aria-label="Send">${ic('send',22)}</button></form><p class="foot">AI can be wrong. It uses Google Gemini and sees your budget, food and health notes.</p></div></div>`;
 function ubi(state,pose,text){const u=$('#ubi');if(!u)return;clearTimeout(ubiTimer);const im=u.firstElementChild,src=SPR[MAP[pose]||pose]||SPR.hero;u.className='ubi '+state;if(im.getAttribute('src')!==src)im.src=src;$('#ubi-s').textContent=text||'Ready to help';if(state==='talk')ubiTimer=setTimeout(()=>ubi('idle',pose==='thinking'?'wave':pose),1700)}
 function paintChat(){const l=$('#chat-log');if(!l)return;l.innerHTML=chatList();const q=$('#chat-q');q.hidden=!CH.m.length;q.querySelectorAll('button').forEach(b=>b.disabled=CH.busy);$('.snd').disabled=CH.busy;const last=l.lastElementChild;if(last&&CH.m.length)l.scrollTop=last.offsetHeight>l.clientHeight-80?last.offsetTop-l.offsetTop-10:l.scrollHeight}
 function say(a){CH.m.push(a);if(CH.m.length>40)CH.m=CH.m.slice(-40);CH.busy=false;paintChat();ubi(a.calm?'still':'talk',a.pose||(a.m?.length?'meal':'wave'),a.calm?'Here for you':'Here you go')}
@@ -1542,13 +1564,16 @@ async function typeQ(q){q=q.trim();if(!q||CH.busy)return;CH.draft='';CH.m.push({
 const DOCK=document.createElement('div');DOCK.id='dock';DOCK.hidden=true;
 DOCK.innerHTML=`<div class="dk-fade"></div><div class="dk-dim" data-a="x-menu-close"></div><div class="dk-wrap"><div class="dk-menu" id="dk-menu" role="group" aria-label="Quick actions" inert>${[['chat','chat','Ask Ubi'],['active','run','Active'],['sleep','moon','Sleep']].map(([k,i,t])=>`<button data-a="go" data-v="${k}">${ic(i,25)}<span>${t}</span></button>`).join('')}</div><nav class="dk" aria-label="Main">${[['home','home'],['plan','plan'],0,['explore','compass'],['prog','prog']].map(x=>x?`<button class="tab" data-a="go" data-v="${x[0]}">${ic(x[1],24)}<span>${MAIN[x[0]]}</span></button>`:`<div><button class="fab" data-a="x-menu" aria-label="More features" aria-expanded="false" aria-controls="dk-menu">${ic('plus',26)}</button></div>`).join('')}<i class="dk-dot" aria-hidden="true"></i></nav></div>`;
 document.body.append(DOCK);
-let menuOn=false,dockTab='',barColor='';
-function setMenu(on,focus){if(on===menuOn)return;menuOn=on;DOCK.classList.toggle('open',on);const m=$('#dk-menu'),b=$('#dock .fab'),t=$('meta[name="theme-color"]'),a=m.querySelector('[data-v=active]');m.inert=!on;b.setAttribute('aria-expanded',on);b.setAttribute('aria-label',on?'Close menu':'More features');
+let menuOn=false,dockTab='';
+function setMenu(on,focus,later){if(on===menuOn)return;menuOn=on;DOCK.classList.toggle('open',on);const m=$('#dk-menu'),b=$('#dock .fab'),a=m.querySelector('[data-v=active]');m.inert=!on;b.setAttribute('aria-expanded',on);b.setAttribute('aria-label',on?'Close menu':'More features');
  $('#app').inert=on||!!sheet;$('#update-slot').inert=on||!!sheet;a.classList.toggle('live',!!REC);a.lastElementChild.textContent=REC?'Recording':'Active';
- if(on){barColor=t.content;t.content=document.documentElement.dataset.theme==='dark'?'#0C0712':'#BBADCE'}else if(barColor){t.content=barColor;barColor=''}
- if(on&&focus)m.querySelector('button').focus({preventScroll:true});if(!on&&focus)b.focus({preventScroll:true})}
+ edge();if(!later)syncHist();if(on&&focus)m.querySelector('button').focus({preventScroll:true});if(!on&&focus)b.focus({preventScroll:true})}
+/* The browser paints its own colour past the end of the page (home bar, moving toolbars, overscroll).
+   This keeps it the colour of whatever touches the bottom edge: a pop-up, the chat box, the dimmed page or the page. */
+function edge(closing){const r=document.documentElement,k=sheet&&!closing?'sheet':V==='app'&&tab==='chat'?'chat':menuOn?'menu':'',d=r.dataset.theme==='dark';r.dataset.edge=k;
+ $('meta[name="theme-color"]').content=k==='sheet'?(d?'#160B25':'#6C6279'):k==='menu'?(d?'#0C0712':'#BBADCE'):d?'#1A0F28':'#F1E8FA'}
 /* Runs on every screen change */
-function dock(){const show=V==='app'&&tab!=='chat',k=V+tab;if(menuOn&&(!show||sheet||k!==dockTab)){barColor='';setMenu(false)}dockTab=k;DOCK.hidden=!show;DOCK.inert=!!sheet;if(!show)return;
+function dock(){const show=V==='app'&&tab!=='chat'&&tab!=='prof',k=V+tab;if(menuOn&&(!show||sheet||k!==dockTab))setMenu(false,0,1);dockTab=k;DOCK.hidden=V!=='app'&&V!=='wiz';DOCK.classList.toggle('gone',!show);DOCK.inert=!!sheet||!show;if(!show)return;
  const i=['home','plan','','explore','prog'].indexOf(tab),n=$('#dock .dk');n.classList.toggle('away',i<0);if(i>=0)n.style.setProperty('--i',i);
  for(const b of n.querySelectorAll('.tab')){const on=b.dataset.v===tab;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menuOn)setMenu(false,true)});
@@ -1556,13 +1581,76 @@ DOCK.addEventListener('wheel',e=>{if(menuOn)e.preventDefault()},{passive:false})
 /* Some phones push the page up when the keyboard opens. The bar steps aside until it closes. */
 {let top=innerHeight,wide=innerWidth;const chk=()=>{if(innerWidth!==wide){wide=innerWidth;top=innerHeight}top=Math.max(top,innerHeight);DOCK.classList.toggle('typing',!!document.activeElement?.matches?.('input')&&Math.min(innerHeight,visualViewport?.height||innerHeight)<top-150)};addEventListener('resize',chk);visualViewport?.addEventListener('resize',chk);document.addEventListener('focusin',chk);document.addEventListener('focusout',()=>setTimeout(chk,60))}
 
+/* ===== PAGES: one system for every page with a back button =====
+   Opening slides the new page in from the right. Going back, by button, swipe, Android or browser back,
+   slides it off again and then presses that page's own back button, so all of them do exactly the same thing.
+   The page underneath is the real one that was left, so its scroll position, open sections and typed text stay. */
+const PUSH={ease:'cubic-bezier(0.32,0.72,0,1)',ms:330,shift:20,cut:.35},UNDER=document.createElement('div');UNDER.id='under';UNDER.hidden=true;UNDER.inert=true;UNDER.setAttribute('aria-hidden','true');$('#app').after(UNDER);
+let stack=[],shown={l:0,v:'load',id:'',re:false},sliding=null,quiet=false;
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,pid=(d={V,tab,step})=>d.V+(d.V==='app'?d.tab:d.V==='wiz'?d.step:'');
+const stateKey=P=>JSON.stringify([{...S,P,setupStep:0},today(),nutritionDay,document.documentElement.dataset.theme]);
+/* After every render */
+function shownNow(){shown={l:lvl(),v:V,id:pid(),re:reviewEdit};stack=stack.filter(h=>h.l<shown.l);edge();syncHist()}
+const settle=()=>{UNDER.hidden=true;UNDER.classList.remove('top');UNDER.replaceChildren();$('#app').classList.remove('over');document.documentElement.classList.remove('sliding');sliding=null};
+/* p: 1 = the upper page covers the screen, 0 = it is fully off to the right */
+const place=p=>[`translate3d(${(1-p)*100}%,0,0)`,`translate3d(${-PUSH.shift*p}%,0,0)`];
+function slide(from,to,swap){const x=[$('#app'),UNDER.firstElementChild];if(swap)x.reverse();const A=place(from),B=place(to),o={duration:calm()?0:Math.max(140,PUSH.ms*Math.abs(to-from)),easing:PUSH.ease,fill:'both'},n=x.map((e,i)=>{const r=e.animate({transform:[A[i],B[i]]},o);e.style.transform='';return r});
+ return Promise.all(n.map(r=>r.finished.catch(()=>0))).then(()=>()=>n.forEach(r=>r.cancel()))}
+function lay(h,top){const w=document.createElement('div'),s=document.createElement('div'),a=document.createElement('div');w.className='u-move';s.className='u-page';a.className=h.cls;s.style.top=h.top-h.y+'px';a.append(h.node);s.append(a);w.append(s);UNDER.replaceChildren(w);UNDER.hidden=false;UNDER.classList.toggle('top',!!top);$('#app').classList.toggle('over',!top);document.documentElement.classList.add('sliding')}
+function leave(){const n=$('#vw'),e=document.activeElement,h={id:shown.id,l:shown.l,node:n,cls:$('#app').className,y:scrollY,top:$('#app').getBoundingClientRect().top+scrollY,key:stateKey(S.P),focus:n.contains(e)&&e!==n?e:null};n.remove();return h}
+/* go() lands here with the new screen already chosen */
+function turn(){const l=lvl(),a=shown,ok={app:1,wiz:1,rev:1,res:1,welcome:1};if(quiet||sliding||!ok[a.v]||!ok[V])return R();
+ const next=l>a.l||(V==='rev'&&a.v==='wiz'&&!a.re),back=!next&&a.v==='wiz'&&(V!=='wiz'||l<a.l);if(!next&&!back)return R();
+ const h=leave(),to=back&&stack.find(x=>x.id===pid());if(next&&l>a.l)stack.push(h);R();$('#vw').classList.remove('nv');if(to)scrollTo(0,to.y);lay(h,back);
+ sliding=slide(back?1:0,back?0:1,back).then(end=>{end();settle()})}
+/* Where the back button on screen leads */
+function dest(){if(V==='wiz')return originalProfile&&step>0&&!oneEdit?{V,step:step-1}:profileEdit?{V:'app',tab:'prof',P:originalProfile||S.P}:reviewEdit?{V:'rev'}:step>0?{V,step:step-1}:{V:S.plan?'app':'welcome',tab};return{V:'app',tab:tab==='prof'?'home':FROM}}
+function peek(){const d=dest(),id=pid(d),P=d.P||S.P,h=stack.find(x=>x.id===id);if(h&&h.key===stateKey(P))return h;
+ const o=[V,tab,step,errs,S.P,originalProfile,profileEdit,oneEdit,reviewEdit];V=d.V;tab=d.tab??tab;step=d.step??step;errs={};S.P=P;if(d.V!=='wiz'){originalProfile=null;profileEdit=oneEdit=reviewEdit=false}
+ const n=document.createElement('div');n.className='v';n.id='vw';n.tabIndex=-1;let cls;try{n.innerHTML=page();cls=pageCls()}finally{[V,tab,step,errs,S.P,originalProfile,profileEdit,oneEdit,reviewEdit]=o}
+ return{id,node:n,cls,y:h?h.y:0,top:h?h.top:$('#app').getBoundingClientRect().top+scrollY,focus:null}}
+function goBack(o={}){if(sliding){if(o.pop)sliding.then(()=>goBack(o));return}if(!$('#app [data-back]'))return;
+ const h=o.h||peek(),d=dest();if(!o.from)lay(h);if(d.V==='app'&&MAIN[d.tab]){DOCK.hidden=false;DOCK.classList.remove('gone')}
+ sliding=(o.still?Promise.resolve(()=>{}):slide(o.from||1,0)).then(end=>{lock=0;quiet=true;$('#app').classList.remove('over');try{$('#app [data-back]')?.click()}finally{quiet=false}
+  if(pid()===h.id)$('#vw').replaceWith(h.node);scrollTo(0,h.y);end();settle();(h.focus?.isConnected?h.focus:$('#vw')).focus({preventScroll:true})})}
+/* Back buttons go through goBack. While a page is sliding, extra taps are ignored. */
+document.addEventListener('click',e=>{if(quiet)return;const b=e.target.closest?.('#app [data-back]');if(sliding||b){e.preventDefault();e.stopImmediatePropagation();if(!sliding)goBack()}},true);
+
+/* Browser history: one step for each level (page, pop-up, + menu), so the phone's back button closes the top one */
+let hist=0,busy=0;const SID=Math.random().toString(36).slice(2);history.scrollRestoration='manual'; /* the app keeps scroll positions itself */
+if(history.state?.s)history.replaceState(null,'');
+const histDone=()=>{clearTimeout(busy);busy=0;syncHist()};
+function syncHist(){if(busy)return;const w=lvl()+(sheet?1:0)+(menuOn?1:0);if(w<hist){busy=setTimeout(histDone,700);history.go(w-hist);hist=w}else while(hist<w)history.pushState({s:SID,n:++hist,tab},'')}
+const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);let edgeAt=-9e9;
+addEventListener('popstate',e=>{if(busy)return histDone();const s=e.state?.s===SID?e.state:{n:0};
+ if(s.n>hist){if(s.n===1&&V==='app'&&!lvl()&&!sheet&&['prof','chat','active','sleep'].includes(s.tab)){hist=1;if(!MAIN[s.tab])FROM=s.tab==='prof'?'home':tab;go('app',s.tab)}else{busy=setTimeout(histDone,700);history.go(hist-s.n)}return}
+ hist=s.n;if(menuOn)setMenu(false);else if(sheet)closeSheet();
+ /* the browser may already have played its own swipe animation */
+ else goBack({pop:1,still:e.hasUAVisualTransition||(iOS&&performance.now()-edgeAt<1500)})});
+
+/* Swipe from the left edge. In iPhone Safari the first 24 px belong to Safari's own back swipe, so ours starts beside it. */
+{const x0=iOS&&!navigator.standalone?24:0,x1=x0+32;let g=null,raf=0;
+ const paint=()=>{raf=0;if(!g?.on)return;const m=place(g.p);$('#app').style.transform=m[0];UNDER.firstElementChild.style.transform=m[1]};
+ const free=t=>!t.closest('input[type=range]')&&!(t.closest('.scroll')?.scrollLeft>0)&&!(t.matches('input,textarea')&&t===document.activeElement)&&!String(getSelection());
+ const done=ok=>{if(!g)return;const q=g;g=null;cancelAnimationFrame(raf);raf=0;if(!q.on)return;
+  if(ok&&q.p<1&&q.v>-.2&&(1-q.p>=PUSH.cut||q.v>.45))goBack({from:Math.max(.001,q.p),h:q.h});else sliding=slide(q.p,1).then(end=>{end();settle()})};
+ document.addEventListener('touchstart',e=>{const t=e.touches[0];if(t.clientX<30)edgeAt=performance.now();if(g)return done(false);
+  if(!sheet&&!menuOn&&!sliding&&e.touches.length===1&&t.clientX>=x0&&t.clientX<=x1&&$('#app [data-back]')&&free(e.target))g={x:t.clientX,y:t.clientY,on:false,p:1,v:0,lx:t.clientX,lt:e.timeStamp}},{passive:true});
+ document.addEventListener('touchmove',e=>{if(!g)return;const t=e.touches[0],dx=t.clientX-g.x,dy=Math.abs(t.clientY-g.y);
+  if(!g.on){if(dx<-6||(dy>8&&dy>=dx)){g=null;return}if(dx<8||dx<dy*1.2)return;g.on=true;g.x=t.clientX;g.h=peek();lay(g.h)}
+  if(e.cancelable)e.preventDefault();const dt=e.timeStamp-g.lt;if(dt>0){g.v=g.v*.3+(t.clientX-g.lx)/dt*.7;g.lx=t.clientX;g.lt=e.timeStamp}g.p=1-Math.min(1,Math.max(0,(t.clientX-g.x)/innerWidth));raf=raf||requestAnimationFrame(paint)},{passive:false});
+ document.addEventListener('touchend',()=>done(true));document.addEventListener('touchcancel',()=>done(false))}
+
+/* A pop-up holds the page still without changing its size. Shrinking the page is what left a strip under pop-ups on iPhone. */
+{const hold=e=>{if(!sheet)return;const s=e.target.closest?.('.sheet');if((!s||(s.scrollHeight<=s.clientHeight+1&&!e.target.closest('.scroll,input[type=range]')))&&e.cancelable)e.preventDefault()};document.addEventListener('touchmove',hold,{passive:false});document.addEventListener('wheel',hold,{passive:false})}
+
 /* ===== EVENTS ===== */
 const xe=t=>{const e=$('#xe');if(e)e.textContent=t},open2=(t,s)=>{opener={a:t.dataset.a,v:t.dataset.v,i:t.dataset.i,d:t.dataset.d};sheet=s;R()};
 const okDate=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&d<=today()&&d>='2000-01-01';
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=t.dataset.v;
  if(a==='exit'||a==='reset'){if(a==='exit'){if(REC){recPause();REC=null}FROM='home';CH={m:[],busy:false,all:true,draft:''}}return}
  if(a==='go'&&V==='app'&&MAIN[tab]&&!MAIN[v])FROM=tab;
- if(menuOn&&a!=='x-menu')setMenu(false);
+ if(menuOn&&a!=='x-menu')setMenu(false,0,a==='go');
  if(!a.startsWith('x-'))return;
  if(a==='x-menu')return setMenu(!menuOn,e.detail===0);
  if(a==='x-weight')open2(t,{t:'weight'});else if(a==='x-weights')open2(t,{t:'weights'});
@@ -1588,8 +1676,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
 });
 document.addEventListener('submit',e=>{if(e.target.id==='chat-f'){e.preventDefault();void typeQ($('#chat-t').value)}});
 document.addEventListener('input',e=>{const i=e.target.id;if(i==='chat-t')CH.draft=e.target.value;else if(i==='xsb'||i==='xsw'){const b=$('#xsb').value,w=$('#xsw').value;$('#xsm').innerHTML=b&&w?`<b>${hm(sleepMin(b,w))}</b>`:''}});
-/* Keep the chat exactly in the visible area, above the keyboard */
-{const vv=window.visualViewport,fit=()=>{if(vv.scale>1.02)return;const s=document.documentElement.style;s.setProperty('--vh',vv.height+'px');s.setProperty('--vt',vv.offsetTop+'px');document.documentElement.classList.toggle('typing-now',tab==='chat'&&innerHeight-vv.height>120)};if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}}
+/* The chat fills the screen and only shortens for the keyboard */
+{const vv=window.visualViewport,fit=()=>{if(vv.scale>1.02)return;const r=document.documentElement,k=Math.round(innerHeight-vv.height-vv.offsetTop),on=innerHeight-vv.height>120;r.style.setProperty('--ckb',(on?Math.max(0,k):0)+'px');r.style.setProperty('--vt',(on?vv.offsetTop:0)+'px');r.classList.toggle('typing-now',tab==='chat'&&on)};if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}}
 
 /* iPhone Safari ignores the no-zoom setting in the page header, so two-finger gestures are stopped here too */
 for(const g of['gesturestart','gesturechange'])document.addEventListener(g,e=>e.preventDefault(),{passive:false});
@@ -1597,20 +1685,12 @@ document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable)e.
 
 let sheetScrollY=null;
 function syncSheetScroll(open){
- const root=document.documentElement;
- if(open&&sheetScrollY===null){
-  sheetScrollY=window.scrollY;
-  root.style.setProperty('--sheet-body-top',-sheetScrollY+'px');
-  root.classList.add('sheet-open');
- }else if(!open&&sheetScrollY!==null){
-  const previousY=sheetScrollY;sheetScrollY=null;
-  root.classList.remove('sheet-open');
-  root.style.removeProperty('--sheet-body-top');
-  window.scrollTo(0,previousY);
- }
+ if(open&&sheetScrollY===null)sheetScrollY=window.scrollY;
+ else if(!open&&sheetScrollY!==null){const y=sheetScrollY;sheetScrollY=null;if(window.scrollY!==y)window.scrollTo(0,y)}
+ document.documentElement.classList.toggle('sheet-open',open);
 }
 const toast=(m,v,undo)=>{clearTimeout(toastTimer);undoFn=undo||null;let ms=undo?5000:2600;if(achNew.length){m=m.replace(/[.!]$/,'')+'. Badge unlocked: '+achNew.slice(0,2).join(', ')+(achNew.length>2?' +'+(achNew.length-2)+' more':'')+'.';v='celebrate';achNew=[];ms=Math.max(ms,3800)}$('#toast').innerHTML=`<div class="toast${m==='You have the latest version.'?' toast-single':''}">${v?sisi(v,'sml'):''}<span>${esc(m)}</span>${undo?'<button data-a="undo">Undo</button>':''}</div>`;toastTimer=setTimeout(()=>$('#toast').innerHTML='',ms)};
-const go=(v,t)=>{V=v;if(t)tab=t;sheet=null;foc=1;R()};
+const go=(v,t)=>{V=v;if(t)tab=t;sheet=null;foc=1;turn()};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=t.dataset.v,k=t.dataset.k,I=t.dataset.i!=null?+t.dataset.i:null,D=t.dataset.d!=null?+t.dataset.d:null;
  if(performance.now()<lock&&!['undo','go','close'].includes(a))return; /* ignore the second half of a double tap after logging */
  if(!sheet)opener={a,v,i:t.dataset.i,d:t.dataset.d};
@@ -1759,7 +1839,7 @@ function closeSheet(){
  const cur=sheet,o=opener;if(!cur)return;
  const done=()=>{if(sheet!==cur)return;sheet=null;R();if(o)[...document.querySelectorAll('[data-a="'+o.a+'"]')].find(x=>x.dataset.v===o.v&&x.dataset.i===o.i&&x.dataset.d===o.d)?.focus({preventScroll:true})};
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return done();
- const el=$('#sh .sheet');el.style.transform='';el.classList.add('closing');$('#sh .bk').classList.add('closing');setTimeout(done,180);
+ const el=$('#sh .sheet');el.style.transform='';el.classList.add('closing');edge(1);$('#sh .bk').classList.add('closing');setTimeout(done,180);
 }
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&sheet)closeSheet()});
 document.addEventListener('siswadiet-update-failed',()=>toast('Update unavailable. Use Check for updates to retry.'));
