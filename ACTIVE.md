@@ -24,3 +24,11 @@ Run `npm test` with Chrome installed. The test uses an isolated page with simula
 
 On each real phone test permission denial, a five-minute or longer locked-screen walk around several corners, and a pause during which the phone moves. Verify intermediate route points after unlocking, no line across the pause, accuracy and elapsed time, and that the location indicator ends at Finish. Test with battery saver on and off. Browser simulations cannot establish actual device background behaviour.
 
+
+## Live Android notification
+
+Run `npm run android` after dependency changes or a raw Capacitor sync. The final step creates android/active-location from the locked plugin sources, wires the local Gradle project and adds the two Java classes. The generator checks integration points so a plugin upgrade cannot silently skip the changes.
+
+The ongoing Android notification waits for an accurate fix, then shows a system timer, distance in km and average pace per km (after 50 m). GPS fixes update the metrics at most once every two seconds, with a five-second pace refresh during stops. Pause and Finish remove the notification. Resume restores distance and active time. Users can control lock-screen visibility through Android notification settings. Coordinates and route are omitted. This feature requires the installed Android build. For a manual test, first allow notifications, start a walk outside, check the timer after locking the device and compare stats after walking 100 m. Test Pause, Resume and Finish.
+
+For the independent Java tests run `javac -encoding UTF-8 -d build/stats ActivityStats.java ActivityStatsTest.java` then `java -ea -cp build/stats com.equimaps.capacitor_background_geolocation.ActivityStatsTest`.

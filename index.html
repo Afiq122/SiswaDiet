@@ -1523,8 +1523,9 @@ async function recOn(){
    await nativeTracker.authorize();
    if(token!==session)return;
    token.id=await nativeTracker.gps.addWatcher({
+     activityType:REC.type,elapsedMs:REC.ms,distanceM:REC.d,
      backgroundTitle:'SiswaDiet · '+TY[REC.type][0],
-     backgroundMessage:'Recording your route. Open Active to pause or finish.',
+     backgroundMessage:'Waiting for GPS… Open Active to pause or finish.',
      requestPermissions:true,stale:false,distanceFilter:3
    },(point,error)=>{
      if(token!==session)return;

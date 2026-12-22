@@ -1,7 +1,7 @@
 // Isolated integration test. No real accounts, coordinates or network access.
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
 async function check(browser,native){
- const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
+ const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,deviceScaleFactor:native?3:1});
  page.setDefaultTimeout(5000);
  const errors=[];
  page.on('pageerror',e=>{errors.push(e.message);console.error(e)});
@@ -22,9 +22,9 @@ async function check(browser,native){
   return r.abort();
  });
  await page.addInitScript(native=>{
-  window.calls=[];window.stops=[];
+  window.options=[];window.calls=[];window.stops=[];
   if(native)window.ActiveNative={authorize:async()=>{},gps:{
-   addWatcher:async(o,cb)=>{if(!o.backgroundMessage)throw Error('Missing background mode');return String(calls.push(cb))},
+   addWatcher:async(o,cb)=>{options.push(o);if(!o.backgroundMessage)throw Error('Missing background mode');return String(calls.push(cb))},
    removeWatcher:async({id})=>stops.push(id)}};
   else{
    navigator.geolocation.watchPosition=cb=>calls.push(cb);
@@ -45,6 +45,8 @@ async function check(browser,native){
  });
  await page.locator('active-route .leaflet-tile').first().waitFor({state:'attached'});
  assert.equal(await page.evaluate(()=>rec().segs[0].length),2);
+ const tile=await page.locator('active-route .leaflet-tile').first().evaluate(e=>[e.style.width,+new URL(e.src).pathname.split('/')[1]]);
+ assert.deepEqual(tile,native?['128px',18]:['256px',17]);
  assert.ok(await page.evaluate(()=>rec().d>10&&rec().d<12));
  await page.evaluate(()=>{
   Object.defineProperty(document,'hidden',{configurable:true,value:true});
@@ -59,6 +61,7 @@ async function check(browser,native){
  assert.equal(await page.evaluate(()=>rec().segs.length),native?1:2);
  await click('pause');
  await click('resume');
+ if(native)assert.equal(await page.evaluate(()=>options.at(-1).activityType==='walk'&&options.at(-1).elapsedMs>0&&options.at(-1).distanceM===rec().d),true);
  await page.evaluate(()=>{point(101.51,Date.now()-8100);point(101.5101,Date.now())});
  assert.ok(await page.evaluate(()=>rec().d<40&&rec().d>20));
  await click('finish');await click('saverec');

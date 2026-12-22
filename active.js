@@ -58,11 +58,11 @@ class ActiveRoute extends HTMLElement {
       if(!this.isConnected)return;
       this.canvas.hidden=false;
       this.fallback.hidden=true;
-      this.map=L.map(this.canvas,{scrollWheelZoom:false,zoomControl:false,attributionControl:true}).setView(end.slice(0,2),17);
+      this.map=L.map(this.canvas,{zoomSnap:1,scrollWheelZoom:false,zoomControl:false,attributionControl:true}).setView(end.slice(0,2),17);
       this.map.attributionControl.setPrefix(false);
       L.control.zoom({position:'topright'}).addTo(this.map);
       this.tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
-        maxZoom:19,keepBuffer:1,updateWhenIdle:true,
+        detectRetina:true,maxZoom:19,keepBuffer:1,updateWhenIdle:true,
         attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
       }).on('tileerror',()=>{this.retry.hidden=false}).on('tileload',()=>{this.retry.hidden=true}).addTo(this.map);
       this.map.on('dragstart',()=>{this.follow.hidden=false});

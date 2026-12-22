@@ -47,3 +47,4 @@ if(platform==='ios'){
  writeFileSync(file,xml);
 }
 cap('sync',platform);
+if(platform==='android')await import('./android-active.mjs');
