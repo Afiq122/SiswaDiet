@@ -1617,25 +1617,28 @@ function goBack(o={}){if(sliding){if(o.pop)sliding.then(()=>goBack(o));return}if
 document.addEventListener('click',e=>{if(quiet)return;const b=e.target.closest?.('#app [data-back]');if(sliding||b){e.preventDefault();e.stopImmediatePropagation();if(!sliding)goBack()}},true);
 
 /* Browser history: one step for each level (page, pop-up, + menu), so the phone's back button closes the top one */
+const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+/* iPhone runs its own edge swipe whenever there is a history step to go back to, on top of any swipe a page makes.
+   Only one may run. Home Screen app: no history steps, so only ours. Browser tab: the browser's own, so ours is off. */
+const appMode=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches,ownSwipe=!iOS||appMode,useHist=!iOS||!appMode;
 let hist=0,busy=0;const SID=Math.random().toString(36).slice(2);history.scrollRestoration='manual'; /* the app keeps scroll positions itself */
 if(history.state?.s)history.replaceState(null,'');
 const histDone=()=>{clearTimeout(busy);busy=0;syncHist()};
-function syncHist(){if(busy)return;const w=lvl()+(sheet?1:0)+(menuOn?1:0);if(w<hist){busy=setTimeout(histDone,700);history.go(w-hist);hist=w}else while(hist<w)history.pushState({s:SID,n:++hist,tab},'')}
-const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);let edgeAt=-9e9;
+function syncHist(){if(busy||!useHist)return;const w=lvl()+(sheet?1:0)+(menuOn?1:0);if(w<hist){busy=setTimeout(histDone,700);history.go(w-hist);hist=w}else while(hist<w)history.pushState({s:SID,n:++hist,tab},'')}
 addEventListener('popstate',e=>{if(busy)return histDone();const s=e.state?.s===SID?e.state:{n:0};
  if(s.n>hist){if(s.n===1&&V==='app'&&!lvl()&&!sheet&&['prof','chat','active','sleep'].includes(s.tab)){hist=1;if(!MAIN[s.tab])FROM=s.tab==='prof'?'home':tab;go('app',s.tab)}else{busy=setTimeout(histDone,700);history.go(hist-s.n)}return}
  hist=s.n;if(menuOn)setMenu(false);else if(sheet)closeSheet();
  /* the browser may already have played its own swipe animation */
- else goBack({pop:1,still:e.hasUAVisualTransition||(iOS&&performance.now()-edgeAt<1500)})});
+ else goBack({pop:1,still:e.hasUAVisualTransition||iOS})});
 
-/* Swipe from the left edge. In iPhone Safari the first 24 px belong to Safari's own back swipe, so ours starts beside it. */
-{const x0=iOS&&!navigator.standalone?24:0,x1=x0+32;let g=null,raf=0;
+/* Swipe from the left edge */
+if(ownSwipe){const x1=32;let g=null,raf=0;
  const paint=()=>{raf=0;if(!g?.on)return;const m=place(g.p);$('#app').style.transform=m[0];UNDER.firstElementChild.style.transform=m[1]};
  const free=t=>!t.closest('input[type=range]')&&!(t.closest('.scroll')?.scrollLeft>0)&&!(t.matches('input,textarea')&&t===document.activeElement)&&!String(getSelection());
  const done=ok=>{if(!g)return;const q=g;g=null;cancelAnimationFrame(raf);raf=0;if(!q.on)return;
   if(ok&&q.p<1&&q.v>-.2&&(1-q.p>=PUSH.cut||q.v>.45))goBack({from:Math.max(.001,q.p),h:q.h});else sliding=slide(q.p,1).then(end=>{end();settle()})};
- document.addEventListener('touchstart',e=>{const t=e.touches[0];if(t.clientX<30)edgeAt=performance.now();if(g)return done(false);
-  if(!sheet&&!menuOn&&!sliding&&e.touches.length===1&&t.clientX>=x0&&t.clientX<=x1&&$('#app [data-back]')&&free(e.target))g={x:t.clientX,y:t.clientY,on:false,p:1,v:0,lx:t.clientX,lt:e.timeStamp}},{passive:true});
+ document.addEventListener('touchstart',e=>{const t=e.touches[0];if(g)return done(false);
+  if(!sheet&&!menuOn&&!sliding&&e.touches.length===1&&t.clientX<=x1&&$('#app [data-back]')&&free(e.target))g={x:t.clientX,y:t.clientY,on:false,p:1,v:0,lx:t.clientX,lt:e.timeStamp}},{passive:true});
  document.addEventListener('touchmove',e=>{if(!g)return;const t=e.touches[0],dx=t.clientX-g.x,dy=Math.abs(t.clientY-g.y);
   if(!g.on){if(dx<-6||(dy>8&&dy>=dx)){g=null;return}if(dx<8||dx<dy*1.2)return;g.on=true;g.x=t.clientX;g.h=peek();lay(g.h)}
   if(e.cancelable)e.preventDefault();const dt=e.timeStamp-g.lt;if(dt>0){g.v=g.v*.3+(t.clientX-g.lx)/dt*.7;g.lx=t.clientX;g.lt=e.timeStamp}g.p=1-Math.min(1,Math.max(0,(t.clientX-g.x)/innerWidth));raf=raf||requestAnimationFrame(paint)},{passive:false});
