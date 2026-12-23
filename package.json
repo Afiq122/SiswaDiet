@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "SiswaDiet is a rule-based meal planning app that helps university students in Malaysia find affordable meals based on their daily budget, dietary preferences, food allergies, and nutrition goals.",
   "scripts": {
+    "build": "node build-site.mjs",
     "android": "node native.mjs android",
     "ios": "node native.mjs ios",
     "test": "node active.test.cjs"

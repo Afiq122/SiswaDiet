@@ -561,12 +561,12 @@ import{getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmail
 import{getFirestore,doc,getDoc,setDoc,deleteDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 /* ===== PASTE YOUR FIREBASE CONFIG HERE (Firebase console > Project settings > Your apps > Web) ======= */
 const firebaseConfig={
-  apiKey:"AIzaSyDHryM71YQreXyoNK8cJAcgJZSUnyYMqDA",
-  authDomain:"siswadiet-4abc1.firebaseapp.com",
-  projectId:"siswadiet-4abc1",
-  storageBucket:"siswadiet-4abc1.firebasestorage.app",
-  messagingSenderId:"937160576607",
-  appId:"1:937160576607:web:823ba150a695c28dfb55ea"
+  apiKey:"__PUBLIC_FIREBASE_API_KEY__",
+  authDomain:"__PUBLIC_FIREBASE_AUTH_DOMAIN__",
+  projectId:"__PUBLIC_FIREBASE_PROJECT_ID__",
+  storageBucket:"__PUBLIC_FIREBASE_STORAGE_BUCKET__",
+  messagingSenderId:"__PUBLIC_FIREBASE_MESSAGING_SENDER_ID__",
+  appId:"__PUBLIC_FIREBASE_APP_ID__"
 };
 const CFG_OK=firebaseConfig.apiKey!="PASTE_HERE",fbApp=initializeApp(firebaseConfig),auth=getAuth(fbApp),db=getFirestore(fbApp);
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1513,7 +1513,7 @@ function updateLogEstimate(updateCost=false){
  $('#lest').textContent=valid?scanSummary([{id:meal.id,servings}])+' · '+rm(meal.rm*servings):'';
  if(updateCost&&!$('#lc').dataset.edited)$('#lc').value=valid?(meal.rm*servings).toFixed(2):'';
 }
-const SCAN_ENDPOINT = 'https://siswadiet-meal-scan.afiqalim0984.workers.dev/estimate';
+const SCAN_ENDPOINT = '__PUBLIC_SCAN_ENDPOINT__';
 const scanConfigured=()=>!S.sample&&Number.isInteger(Number(S.P.age))&&Number(S.P.age)>=18&&/^https:\/\/[^/]+\/estimate$/.test(SCAN_ENDPOINT);
 function scanTotals(items){
  const totals={k:0,p:0,cb:0,f:0};
@@ -2124,7 +2124,7 @@ const adviceIds=()=>{const a=advise();return[...a.map(x=>x.id),...(a[0]?.f.hard?
 const tips=page=>advise(page).slice(0,3).map(x=>`<details class="note tip ${x.k}"><summary><span>${x.text}</span><em>Why?</em></summary><p><b>${x.id}.</b> ${esc(x.why)}</p>${x.btn?`<button class="go" data-a="${x.btn[0]}" data-v="${x.btn[1]}">${x.btn[2]}</button>`:''}</details>`).join('');
 
 /* ===== ASK UBI: tapped questions are answered by the rules, typed questions by AI ===== */
-const CHAT_ENDPOINT='https://siswadiet-ubi-chat.afiqalim0984.workers.dev/chat';
+const CHAT_ENDPOINT='__PUBLIC_CHAT_ENDPOINT__';
 let CH={m:[],busy:false,all:true,draft:''},ubiTimer;
 const spentToday=()=>Math.round(S.logs.filter(l=>l.d===today()).reduce((n,l)=>n+l.rm*100,0))/100;
 function nowState(){const P=S.P,T=targets(P),logs=S.logs.filter(l=>l.d===today()),n=nutritionTotals(logs),mid=Math.round((T.kLo+T.kHi)/2),spent=spentToday(),ids=S.plan.days[wd()];return{P,T,logs,n,mid,spent,left:Math.round((P.bud-spent)*100)/100,kl:Math.round(mid-n.k),ids,rest:ids.map((id,i)=>({id,i})).filter(x=>!isLg(x.i,x.id))}}
@@ -2429,7 +2429,7 @@ function hyWaterSheet(s){const q=[...new Set([...H().set.quick,H().set.fav,350,7
 
 /* ----- reminders ----- */
 /* SiswaDiet Web Push. Settings belong to this browser and signed-in account. */
-const PUSH_URL='https://siswadiet-reminders.afiqalim0984.workers.dev';
+const PUSH_URL='__PUBLIC_PUSH_URL__';
 const reminderTypes={breakfast:['Breakfast','08:00'],lunch:['Lunch','12:30'],dinner:['Dinner','19:00'],active:['Activity','17:00'],sleep:['Bedtime','23:00'],weight:['Weight check','09:00']};
 const reminderKey=()=>lk()+':reminders';
 let pushBusy=false,pushNote='',lastSent='',syncTimer,queue=Promise.resolve();

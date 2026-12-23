@@ -1,3 +1,4 @@
+import {configuredHTML} from './build-site.mjs';
 // Generate the platform projects from the pinned npm packages, with the same assets as Pages.
 import {existsSync, mkdirSync, copyFileSync, readFileSync, writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
@@ -21,7 +22,7 @@ window.ActiveNative={gps:registerPlugin('BackgroundGeolocation'),platform:Capaci
      throw Error('Enable notifications in Settings to show the recording indicator.');
  }};
 `,resolveDir:process.cwd()},bundle:true,format:'iife',outfile:'www/bridge.js'});
-writeFileSync('www/index.html',read('index.html').replace('<head>','<head><script src="bridge.js"></script>'));
+writeFileSync('www/index.html',configuredHTML().replace('<head>','<head><script src="bridge.js"></script>'));
 if(!existsSync(platform))cap('add',platform);
 if(platform==='ios'){
  const path='ios/App/App/Info.plist';

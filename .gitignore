@@ -5,3 +5,8 @@ ios/
 *.jks
 *.keystore
 .env*
+
+!.env.example
+.dev.vars*
+.wrangler/
+_site/
