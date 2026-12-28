@@ -558,7 +558,7 @@ html[data-edge=hydro]{background:#cfecfa}:root[data-theme=dark][data-edge=hydro]
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import{getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,updateProfile}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import{getFirestore,doc,getDoc,setDoc,deleteDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import{getFirestore,doc,getDoc,deleteDoc,runTransaction,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 /* ===== PASTE YOUR FIREBASE CONFIG HERE (Firebase console > Project settings > Your apps > Web) ======= */
 const firebaseConfig={
   apiKey:"__PUBLIC_FIREBASE_API_KEY__",
@@ -707,7 +707,7 @@ const FAM={"bge":"egg","pl-telur-rebus":"egg","cf-boiled-eggs-3":"egg","pl-nasi-
 function elig(P){const out=[],rej={},al=P.al.filter(a=>a!='none'&&a!='skip');
  ML.forEach(m=>{let r=0;if(m.lv>DL[P.diet])r='diet';else if(m.al.some(a=>al.includes(a)))r='allergen';else if(m.unk&&P.al.some(a=>a!='none'))r='unknown';else if(P.dl.some(x=>m.ing.includes(x)))r='dislike';r?rej[m.id]=r:out.push(m)});return{out,rej}}
 /* ===== RULES R7-R71 (R1-R6 are the main food, budget and scoring rules) ===== */
-const BMIc=P=>{const w=+P.w,h=+P.h/100;if(!(w>0&&h>0))return null;const v=w/(h*h);return{v:+v.toFixed(1),c:v<18.5?'underweight':v<25?'normal':v<30?'overweight':'obese'}};
+const BMIc=P=>{const w=+P.w,h=+P.h/100;if(!(w>0&&h>0))return null;const v=w/(h*h);return{v:+v.toFixed(1),c:v<18.5?'underweight':v<23?'normal':v<27.5?'overweight':'obese'} /* Malaysian CPG on obesity, 2023 */};
 const HNa=P=>(P.hn||[]).filter(x=>!['none','skip'].includes(x));
 const HT_NAME={g:'Good fit',a:'Okay in moderation',r:'Limit'};
 function healthTags(m,P){
@@ -729,16 +729,19 @@ function goalWarn(P){const B=BMIc(P),g=P.goal,o={};if(!B)return o;
  if(B.c=='underweight'&&g=='light')o.block='Your BMI ('+B.v+') is underweight, so losing weight is not recommended. Choose another goal.';
  else if(B.c=='obese'&&g=='gain')o.block='Your BMI ('+B.v+') is in the obese range, so gaining weight is not recommended. Choose another goal.';
  else if(B.c=='overweight'&&g=='gain')o.warn='Your BMI ('+B.v+') is overweight. Gaining weight may not suit you; consider maintain or muscle.';
+ if(g=='light'&&!o.block&&P.act&&P.age>=18){const T=targets(P);if((T.kLo+T.kHi)/2>T.tdee*.95){o.warn='You may not lose weight on this goal. Your safe minimum is close to what you need each day.';o.keep=1}}
  return o}
+/* Full days only: breakfast, lunch and dinner logged, in the 7 days before today */
+function fullDays(){const a=new Date(),lo=(a.setDate(a.getDate()-7),a.toLocaleDateString('en-CA')),now=new Date().toLocaleDateString('en-CA');return logDays().filter(x=>x.d>=lo&&x.d<now&&[0,1,2].every(s=>S.logs.some(l=>l.d===x.d&&+l.s===s)))}
 function logDays(){const m={};(S.logs||[]).forEach(l=>{if(l.nutrition&&l.nutrition.k)m[l.d]=(m[l.d]||0)+l.nutrition.k});return Object.keys(m).sort().map(d=>({d,k:m[d]}))}
-function logStreak(){const ds=new Set((S.logs||[]).map(l=>l.d));let n=0,d=new Date();while(ds.has(d.toLocaleDateString('en-CA'))){n++;d.setDate(d.getDate()-1)}return n}
+function logStreak(){const ds=new Set((S.logs||[]).map(l=>l.d));let n=0,d=new Date();if(!ds.has(d.toLocaleDateString('en-CA')))d.setDate(d.getDate()-1);while(ds.has(d.toLocaleDateString('en-CA'))){n++;d.setDate(d.getDate()-1)}return n}
 const exDays=P=>P.exf||(P.ex&&P.ex!='none'?'1-2':'');
 function targets(P){const w=P.w||60,h=P.h||165,g=P.goal,age=P.age||20,ad=age>=18,fr=[],B=BMIc({w,h}),go=genderOff(P),t=Math.round((10*w+6.25*h-5*age+go)*(ACT[P.act]||1.375)),mt=!(ad&&g==='gain')&&g!=='muscle'&&!(ad&&g==='light');
  fr.push(go==5?'R13':go==-161?'R14':'R15','R7',{underweight:'R8',normal:'R9',overweight:'R10',obese:'R11'}[B.c],'R12');
  let r;if(ad&&g==='gain')r={tdee:t,kLo:t+200,kHi:t+500,pro:w*.9};
  else{const[pk,lo,hi]=g==='muscle'?[ad?1.6:1.2,.95,1.15]:ad&&g==='light'?[1,.7,.95]:[.9,.9,1.1];r={tdee:t,kLo:Math.max(ad&&g==='light'?1200:1100,Math.round(t*lo)),kHi:Math.round(t*hi),pro:w*pk*.9}}
- if(mt&&B.c=='underweight'){r.kLo=t;r.kHi=Math.round(t*1.2);fr.push('R19')}else if(mt&&B.v>=25){r.kLo=Math.max(1100,Math.round(t*.85));r.kHi=t;fr.push('R20')}
- if(g==='muscle'&&ad&&B.v>=25){r.kLo=Math.max(1100,Math.round(t*.9));r.kHi=Math.max(r.kLo+100,t);fr.push('R21')}
+ if(mt&&B.c=='underweight'){r.kLo=t;r.kHi=Math.round(t*1.2);fr.push('R19')}else if(mt&&(B.c=='overweight'||B.c=='obese')){r.kLo=Math.max(1100,Math.round(t*.85));r.kHi=t;fr.push('R20')}
+ if(g==='muscle'&&ad&&(B.c=='overweight'||B.c=='obese')){r.kLo=Math.max(1100,Math.round(t*.9));r.kHi=Math.max(r.kLo+100,t);fr.push('R21')}
  if(!ad){r.kHi=Math.min(r.kHi,Math.round(t*1.15));r.kLo=Math.min(Math.max(r.kLo,1400),r.kHi-100)}
  const ed=exDays(P);
  if(P.ex=='strength'&&['3-4','5+'].includes(ed)){r.pro*=1.1;fr.push('R23')}else if(P.ex=='strength'&&ed=='1-2'){r.pro*=1.05;fr.push('R24')}
@@ -752,7 +755,7 @@ function targets(P){const w=P.w||60,h=P.h||165,g=P.goal,age=P.age||20,ad=age>=18
  else if(P.sleep=='6-7')fr.push('R33');
  else if(P.sleep=='7-8'||P.sleep=='8+')fr.push('R34');
  if(P.ex=='none'||P.exf=='0')fr.push('R30');
- const L=logDays().slice(-3);if(L.length==3){if(L.every(x=>x.k>r.kHi)){r.kLo-=100;r.kHi-=100;fr.push('R44')}else if(L.every(x=>x.k<r.kLo)){r.kLo+=100;r.kHi+=100;fr.push('R45')}}
+ const L=fullDays().slice(-3);if(L.length==3){if(L.every(x=>x.k>r.kHi)){r.kLo-=100;r.kHi-=100;fr.push('R44')}else if(L.every(x=>x.k<r.kLo)){r.kLo+=100;r.kHi+=100;fr.push('R45')}}
  if(logStreak()>=7)fr.push('R46');
  const hn=HNa(P);r.hn=hn;
  if(hn.includes('diabetes'))fr.push('R48','R49','R56','R61');
@@ -774,8 +777,8 @@ function ruleNotes(P){const B=BMIc(P),g=goalWarn(P),T=targets(P),n=[];
  if(T.fr.includes('R33'))n.push('Sleep 6–7 hours: close to enough. Aim for 7–9 hours if you can.');
  if(T.fr.includes('R34'))n.push('Sleep 7+ hours: good. No extra adjustment is needed.');
  if(T.fr.includes('R30'))n.push('No exercise logged: your calories come from your activity level only. A few short walks a week would help.');
- if(T.fr.includes('R44'))n.push('You went over your calories 3 logged days in a row, so tomorrow’s target is lowered by 100 kcal.');
- if(T.fr.includes('R45'))n.push('You ate under your calories 3 logged days in a row, so tomorrow’s target is raised by 100 kcal.');
+ if(T.fr.includes('R44'))n.push('You went over your calories on your last 3 full days, so your target is lowered by 100 kcal.');
+ if(T.fr.includes('R45'))n.push('You ate under your calories on your last 3 full days, so your target is raised by 100 kcal.');
  if(logStreak()>=7)n.push(logStreak()+'-day logging streak. Great job!');
  const adj=[];if(T.fr.includes('R48'))adj.push('diabetes (lower-carb meals preferred)');if(T.fr.includes('R50'))adj.push('high cholesterol (lower-fat meals, fewer egg and beef meals)');if(T.fr.includes('R55'))adj.push('high blood pressure (lower-sodium meals preferred, max 1 high-sodium meal a day)');if(T.fr.includes('R52'))adj.push('your health notes (safer weight-loss calories, minimum 1400 kcal)');
  if(adj.length)n.push('Adjusted for: '+adj.join('; ')+'.');
@@ -790,9 +793,9 @@ const XR=[["R1", "IF a meal contains one of the student's allergens, OR its alle
 ["R6", "IF several days fit THEN choose the highest score: closest to the calorie and protein targets, with balanced carbs and fat"],
 ["R7", "IF weight > 0 AND height > 0 THEN BMI = weight ÷ height (m)²"],
 ["R8", "IF BMI < 18.5 THEN BMI category = underweight"],
-["R9", "IF BMI >= 18.5 AND BMI < 25 THEN BMI category = normal"],
-["R10", "IF BMI >= 25 AND BMI < 30 THEN BMI category = overweight"],
-["R11", "IF BMI >= 30 THEN BMI category = obese"],
+["R9", "IF BMI >= 18.5 AND BMI < 23 THEN BMI category = normal"],
+["R10", "IF BMI >= 23 AND BMI < 27.5 THEN BMI category = overweight"],
+["R11", "IF BMI >= 27.5 THEN BMI category = obese"],
 ["R12", "IF age >= 18 THEN age category = adult"],
 ["R13", "IF gender = man THEN gender offset = +5"],
 ["R14", "IF gender = woman THEN gender offset = −161"],
@@ -801,9 +804,9 @@ const XR=[["R1", "IF a meal contains one of the student's allergens, OR its alle
 ["R17", "IF BMI = obese AND goal = gain weight THEN block goal"],
 ["R18", "IF BMI = overweight AND goal = gain weight THEN show warning"],
 ["R19", "IF BMI = underweight AND goal = maintain THEN calories = 100 to 120% of TDEE"],
-["R20", "IF BMI >= 25 AND goal = maintain THEN calories = 85 to 100% of TDEE (minimum 1100)"],
-["R21", "IF BMI >= 25 AND goal = gain muscle THEN calories = 90 to 100% of TDEE (no surplus), protein unchanged"],
-["R22", "IF the calorie range falls below 1100 kcal (adult) OR its top is less than 100 kcal above its bottom THEN raise it to the minimum"],
+["R20", "IF BMI >= 23 AND goal = maintain THEN calories = 85 to 100% of TDEE (minimum 1100)"],
+["R21", "IF BMI >= 23 AND goal = gain muscle THEN calories = 90 to 100% of TDEE (no surplus), protein unchanged"],
+["R22", "IF the calorie range falls below 1100 kcal (adult) OR its top is less than 100 kcal above its bottom THEN raise it to the minimum. IF goal = lose weight AND this leaves less than a 5% cut THEN suggest Maintain weight"],
 ["R23", "IF strength training 3+ days/week THEN protein target × 1.10"],
 ["R24", "IF strength training 1 to 2 days/week (or a type chosen with no days) THEN protein target × 1.05"],
 ["R25", "IF exercise = cardio AND activity = very active THEN calorie range + 100 kcal"],
@@ -825,8 +828,8 @@ const XR=[["R1", "IF a meal contains one of the student's allergens, OR its alle
 ["R41", "IF budget < RM 8 THEN tier = tight AND savings weight = 20"],
 ["R42", "IF budget is RM 8 to 15 THEN tier = moderate AND savings weight = 10"],
 ["R43", "IF budget > RM 15 THEN tier = flexible AND savings weight = 5"],
-["R44", "IF the last 3 logged days are all above the calorie range THEN lower the range by 100 kcal"],
-["R45", "IF the last 3 logged days are all below the calorie range THEN raise the range by 100 kcal"],
+["R44", "IF the last 3 full days (breakfast, lunch and dinner logged, within the last 7 days) are all above the calorie range THEN lower the range by 100 kcal"],
+["R45", "IF the last 3 full days (breakfast, lunch and dinner logged, within the last 7 days) are all below the calorie range THEN raise the range by 100 kcal"],
 ["R46", "IF 7 consecutive days are logged THEN show a streak message"],
 ["R47", "IF any extended rule fires THEN list it under \"Rules used\" in the how-it-works sheet"],
 ["R48", "IF diabetes AND a meal has carbs > 60 g THEN meal score − 10"],
@@ -959,8 +962,64 @@ const freshP=()=>({goal:'',al:[],hn:[],dl:[]}),SAMPLE={name:'Aina',age:21,gen:'s
 const freshS=()=>({v:2,P:freshP(),plan:null,logs:[],theme:null,sample:false}),lk=()=>KEY+':'+(U?U.uid:'x');
 let originalProfile=null,profileEdit=false, reviewEdit=false, signupName='', toastTimer;
 let oneEdit=false,opener=null,undoFn=null,lock=0,U=null,S=freshS(),V='load',AM='in',AE='',AB=0,step=0,tab='home',day=0,sheet=null,errs={},A=null,PL=null,foc=0,anaN=0,STP=[],Q='',CF='all',tmr;
-async function cloud(){try{await setDoc(doc(db,'users',U.uid,'app','state'),{json:JSON.stringify(originalProfile?{...S,P:originalProfile}:S),updated:serverTimestamp()})}catch(e){toast('Could not sync. Saved on this device for now.','empty')}}
-const save=()=>{if(originalProfile)return;scheduleSync();try{syncAch()}catch(e){}try{localStorage.setItem(lk(),JSON.stringify(S))}catch(e){}if(U){clearTimeout(tmr);tmr=setTimeout(flush,800)}};
+/* Saving. The account holds one record. Each device also remembers the version it last agreed on with the account ("base"),
+   so a save adds this device's own changes to the newest record instead of replacing what another device saved. */
+const baseKey=()=>lk()+':base',getBase=()=>{try{return localStorage.getItem(baseKey())}catch(e){return null}},setBase=x=>{try{localStorage.setItem(baseKey(),x)}catch(e){try{localStorage.removeItem(baseKey())}catch(_){}}};
+const sameJ=(a,b)=>JSON.stringify(a)===JSON.stringify(b),isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+const rowKey=p=>p==='logs'?x=>[x.t,x.d,x.s,x.id,x.n].join('|'):p==='weights'||p==='sleep'?x=>x.d:p==='acts'?x=>x.id:p==='hydro.tg'||/^hydro\.days\.[^.]+\.e$/.test(p)?x=>x[0]:null;
+/* b = last agreed version, l = this device, r = the account. Rows this device kept stay the same objects, so Undo still finds them. */
+function merge3(b,l,r,p=''){
+ if(sameJ(l,r)||sameJ(b,r))return l;
+ if(sameJ(b,l))return r;
+ if(/^wk\./.test(p)&&Array.isArray(l)&&Array.isArray(r))return[...new Set([...l,...r])];
+ if(/^ach\./.test(p)&&isObj(l)&&isObj(r)){const hi=l.l>=r.l?l:r,lo=hi===l?r:l;return{l:hi.l,d:{...lo.d,...hi.d}}}
+ const key=rowKey(p);
+ if(key&&Array.isArray(l)&&Array.isArray(r)){
+  const map=a=>{const m=new Map();for(const x of Array.isArray(a)?a:[]){let k=String(key(x)),n=1;while(m.has(k))k=key(x)+'#'+n++;m.set(k,x)}return m},B=map(b),L=map(l),Q=map(r),out=[];
+  for(const[k,x]of L){if(Q.has(k))out.push(merge3(B.get(k),x,Q.get(k),p+'[]'));else if(!B.has(k)||!sameJ(B.get(k),x))out.push(x)}
+  for(const[k,x]of Q)if(!L.has(k)&&(!B.has(k)||!sameJ(B.get(k),x)))out.push(x);
+  if(p==='logs'){const seen=new Set();return out.sort((x,y)=>(x.t||0)-(y.t||0)).filter(x=>{if(x.extra||!x.id)return true;const k=[x.d,x.s,x.id].join('|');return seen.has(k)?false:seen.add(k)})}
+  if(p.startsWith('hydro.days'))out.sort((x,y)=>x[2]-y[2]);if(p==='hydro.tg')out.sort((x,y)=>x[0]<y[0]?-1:1);
+  return out}
+ if(isObj(l)&&isObj(r)&&p!=='plan'){const o={},b0=isObj(b)?b:{};for(const k of new Set([...Object.keys(l),...Object.keys(r)])){const v=merge3(b0[k],l[k],r[k],p?p+'.'+k:k);if(v!==undefined)o[k]=v}return o}
+ return l}
+const stateDoc=u=>doc(db,'users',u.uid,'app','state'),okState=x=>!!x&&x.v==2;
+let syncing=null,syncMore=false,syncAt=0,syncTold=false,syncWait;
+const syncLater=()=>{clearTimeout(syncWait);syncWait=setTimeout(()=>void cloud(),1500)};
+function cloud(){
+ if(!U||V==='load'||V==='retry')return;
+ if(originalProfile||sheet){syncLater();return}
+ if(syncing){syncMore=true;return syncing}
+ const u=U,sent=JSON.stringify(S),base=getBase();
+ const send=runTransaction(db,async tx=>{
+  const g=await tx.get(stateDoc(u)),raw=g.exists()?g.data().json:null;
+  if(raw===null&&base)return{gone:true};
+  let json=sent,mixed=false;
+  if(raw!==null&&raw!==base&&raw!==sent){let q=null;try{q=JSON.parse(raw)}catch(e){}if(okState(q)){let b=null;try{b=JSON.parse(base)}catch(e){}json=JSON.stringify(merge3(b||{},JSON.parse(sent),q));mixed=true}}
+  if(json!==raw)tx.set(stateDoc(u),{json,updated:serverTimestamp()});
+  return{json,mixed}});
+ syncing=Promise.race([send,new Promise((_,no)=>setTimeout(()=>no(Error('slow')),15000))]).then(o=>{
+  if(U!==u)return;
+  syncAt=Date.now();syncTold=false;
+  if(o.gone)return wiped();
+  if(o.mixed){
+   if(sheet||originalProfile)return void(syncMore=true);
+   S=merge3(JSON.parse(sent),S,JSON.parse(o.json));PL=S.plan;keepLocal();setBase(o.json);document.documentElement.dataset.theme=S.theme||'';
+   if(!safePlan())return;
+   if(V==='app'&&!sliding&&!menuOn&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''))R()
+  }else setBase(o.json)
+ }).catch(()=>{if(U===u&&!syncTold){syncTold=true;toast('Could not sync. Saved on this device for now.','empty')}}).finally(()=>{syncing=null;if(syncMore){syncMore=false;syncLater()}});
+ return syncing}
+/* The record was deleted from another device: do not bring it back */
+function wiped(){try{localStorage.removeItem(lk());localStorage.removeItem(baseKey())}catch(e){}clearTimeout(tmr);tmr=0;S=freshS();S.P.name=U?.displayName||'';PL=null;step=0;document.documentElement.dataset.theme='';go('welcome');toast('Your data was deleted on another device.')}
+const pull=()=>{if(U&&V==='app'&&Date.now()-syncAt>8000)void cloud()};
+addEventListener('online',()=>{if(V==='retry')return void boot(U);if(U)void cloud()});addEventListener('focus',pull);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+/* A plan may never hold a meal that the student's allergies, diet or dislikes rule out */
+const planOk=()=>{if(!S.plan?.days||!S.P.diet)return true;const ok=new Set(elig(S.P).out.map(m=>m.id));return S.plan.days.flat().every(id=>ok.has(id))};
+function replan(){const p=build(S.P);if(p.mode==='none'){gen();return false}S.plan=PL=p;save();return true}
+const safePlan=()=>planOk()||replan();
+const keepLocal=()=>{try{localStorage.setItem(lk(),JSON.stringify(S))}catch(e){}};
+const save=()=>{if(originalProfile||V==='retry'||V==='load')return;scheduleSync();try{syncAch()}catch(e){}keepLocal();if(U){clearTimeout(tmr);tmr=setTimeout(flush,800)}};
 /* Send a waiting save now, so a quick tap is not lost when the app is closed or signed out */
 const flush=()=>{if(!tmr)return;clearTimeout(tmr);tmr=0;if(U)return cloud()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
@@ -1673,7 +1732,8 @@ const gapNote=(plan,P,d)=>{const g=gap(plan,P,d);return g?note(g,`<button class=
 function gapSheet(s){const t=S.plan.tr,T=t.T,ids=S.plan.days[s.d],x=nutritionTotals(ids.map(id=>({id}))),need=Math.max(t.minGoal||0,t.minFull||0),up=need>S.P.bud?Math.ceil(need*2)/2:0,md=(T.kLo+T.kHi)/2;
  const ln=(n,a,m,u)=>`<div><div class="row sp-b"><b>${n}</b><span class="mut">${nutritionNumber(a)} of ${nutritionNumber(m)} ${u}</span></div>${bar(a,m)}</div>`;
  return shead(DAYL[s.d]+'’s plan')+ln('Calories',x.k,Math.round(md),'kcal')+ln('Protein',x.p,T.pro,'g')+ln('Carbs',x.cb,Math.round(md*.5/4),'g')+ln('Fat',x.f,Math.round(md*.3/9),'g')+(up?`<p>About ${rm(up)} a day would reach your targets.</p><button class="btn" data-a="${V==='res'?'setbudgen':'budget-preview'}" data-v="${up}">Try ${rm(up)}</button>`:t.minGoal==null?`<p>Your food choices allow at most ${nutritionNumber(t.maxK||0)} kcal and ${nutritionNumber(t.maxP||0)} g protein a day, so a bigger budget won’t fix this.</p>`:'<button class="btn" data-a="gen">Make a new plan</button>')+`<button class="btn s" data-a="${V==='res'?'edit':'profileedit'}" data-v="3">Change food choices</button>`}
-function warns(P){const g=goalWarn(P);return(g.warn?note(esc(g.warn)):'')+(HNa(P).includes('meds')?note('You take medicine. Ask your doctor or pharmacist before changing your diet.'):'')}
+const goalNote=g=>g.warn?note(esc(g.warn),g.keep?'<button class="pill" data-a="goalbal">Use Maintain</button>':''):'';
+function warns(P){return goalNote(goalWarn(P))+(HNa(P).includes('meds')?note('You take medicine. Ask your doctor or pharmacist before changing your diet.'):'')}
 const DAYL=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const dayPills=()=>`<div class="days">${DAYS.map((l,i)=>`<button class="${i===day?'on':''} ${i===wd()?'now':''}" data-a="day" data-v="${i}" aria-pressed="${i===day}" aria-label="${DAYL[i]}${i===wd()?', today':''}">${l}</button>`).join('')}</div>`;
 const mline=m=>`${rm(m.rm)} · ${nutritionNumber(m.k)} kcal`;
@@ -1717,7 +1777,7 @@ function prefRows(P,act,mi=[]){const L=a=>(a||[]).filter(x=>x!='none').map(x=>LB
  return[['prof','About me',[P.age&&P.age+' years',P.w&&P.w+' kg',P.h&&P.h+' cm',P.gen&&LB[P.gen],GN()].filter(Boolean).join(' · ')],['activity','My day',[LB[P.act],P.ex&&({strength:'Strength',cardio:'Cardio',sports:'Sports',walk:'Walking',other:'Other exercise',none:'No exercise'})[P.ex],P.exf&&P.exf!='0'&&P.exf+' days a week',P.sleep&&P.sleep.replace('<6','under 6')+' h sleep'].filter(Boolean).join(' · ')],['health','Allergies and health',L([...(P.al||[]),...(P.hn||[])])],['fork','Food',LB[P.diet]+(P.dl.length?' · No '+P.dl.map(x=>LB[x].toLowerCase()).join(', '):'')],['wallet','Budget',P.bud>0?rm(P.bud)+' a day':'']].map(([i,t,v],n)=>`<div class="li"><button class="li-b" data-a="${act}" data-v="${n}">${tile(i)}<span style="flex:1"><b>${t}</b><small class="val ${mi.includes(n)?'er':''}">${mi.includes(n)?'Missing':esc(v)}</small></span><span class="chev">${ic('next',18)}</span></button></div>`).join('')}
 const setRow=(i,t,a,x='')=>`<div class="li"><button class="li-b" data-a="${a}">${tile(i)}<span style="flex:1"><b>${t}</b></span>${x||`<span class="chev">${ic('next',18)}</span>`}</button></div>`;
 function vProf(){const P=S.P,dk=S.theme==='dark';
- return`${headOf('profile-heading','Profile','','wave',82).replace('<div class="">',`<div class="who"><button class="pback" data-back data-a="go" data-v="home" aria-label="Back to Today">${ic('back',26)}</button>`)}${hero(GN(),esc(P.name),`${S.logs.length} meals logged`)}<section class="grp">${smallHead('My details',`<button class="lk" data-a="edit-all">${ic('pencil',17)} Edit all</button>`)}<div class="card list">${prefRows(P,'profileedit')}</div></section>
+ return`${headOf('profile-heading','Profile','','wave',82).replace('<div class="">',`<div class="who"><button class="pback" data-back data-a="go" data-v="home" aria-label="Back to Today">${ic('back',26)}</button>`)}${hero(GN(),esc(P.name),`${S.logs.length} meals logged`)}${goalWarn(P).keep?goalNote(goalWarn(P)):''}<section class="grp">${smallHead('My details',`<button class="lk" data-a="edit-all">${ic('pencil',17)} Edit all</button>`)}<div class="card list">${prefRows(P,'profileedit')}</div></section>
  <section class="card list" aria-label="Settings"><div class="li"><button class="li-b" role="switch" aria-checked="${dk}" data-a="theme">${tile('moon')}<span style="flex:1"><b>Dark mode</b></span><span class="sw" aria-hidden="true"></span></button></div>${setRow('clock','Reminders','reminders')}${setRow('bulb','How meals are chosen','how')}${setRow('info','Privacy and data','data')}</section>
  <button class="lk er" data-a="exit">${ic('logout',20)} Log out</button><p class="foot">Signed in as ${esc(U?.email)}</p>`}
 function dataSheet(){return shead('Privacy and data')+`<ul class="tips"><li>Your profile, plan, logs, weight, sleep, water and activities are saved in Firebase and on this device. Activities include your route.</li><li>Only your profile is used to choose your meals.</li><li>If enabled, reminders store your account ID, push subscription, schedule and daily completion flags on Cloudflare. Turn off notifications to remove this device.</li><li>Scan Meal sends your photo or meal name to Google Gemini.</li><li>Typed questions to Ubi go to Google Gemini with your budget, plan, food rules and health notes.</li></ul><button class="btn s" data-a="export">${ic('download',20)} Export my data</button><button class="btn s" data-a="upd">${ic('refresh',20)} Check for updates</button><button class="lk er" data-a="reset">${ic('trash',20)} <span>Delete my data</span></button><p class="foot">Deleting removes your profile, plan and all logs. Your sign-in account stays.<br>Installed version: ${esc(new Date(document.lastModified).toLocaleString('en-MY'))}</p>`}
@@ -1868,7 +1928,8 @@ function scanSheet(s){const e=s.estimate,d=s.busy?'disabled':'';
 
 const shv=()=>`<div class="bk" data-a="bk"><div class="sheet ${sheet.seen?'':'open'}" role="dialog" aria-modal="true" aria-labelledby="sh-t"><i class="grab" aria-hidden="true"></i>${{meal:mealSheet,swap:swapSheet,log:logSheet,scan:scanSheet,reminders:remindersSheet,how:howSheet,why:reasonInspector,budget:budgetSheet,achievement:achievementSheet,logs:loggedMealsSheet,gap:gapSheet,data:dataSheet,add:addSheet,weight:weightSheet,weights:weightsSheet,finish:finishSheet,manual:manualSheet,act:actSheet,sleep:sleepSheet,hywater:hyWaterSheet}[sheet.t](sheet)}</div></div>`;
 /* What is on screen, how deep it is, and its class. Depth 0 has no back button. */
-const page=()=>({load:vLoad,auth:vAuth,welcome:vWel,wiz:vWiz,rev:vRev,ana:vAna,res:vRes,app:()=>({home:vHome,plan:vPlan,explore:vExp,prog:vProg,prof:vProf,active:vActive,sleep:vSleep,chat:vChat,hydro:vHydro,hydrohist:vHyHist,hydroset:vHySet}[tab])()}[V])();
+const vRetry=()=>`<div class="full">${sisi('empty','big')}<h1 tabindex="-1">Couldn’t load your data</h1><p class="mut" role="alert">Your saved data is safe. Check your internet, then try again.</p><button class="btn" data-a="retryload">Try again</button><button class="lk" data-a="exit">Log out</button></div>`;
+const page=()=>({load:vLoad,retry:vRetry,auth:vAuth,welcome:vWel,wiz:vWiz,rev:vRev,ana:vAna,res:vRes,app:()=>({home:vHome,plan:vPlan,explore:vExp,prog:vProg,prof:vProf,active:vActive,sleep:vSleep,chat:vChat,hydro:vHydro,hydrohist:vHyHist,hydroset:vHySet}[tab])()}[V])();
 const lvl=()=>V==='app'?(MAIN[tab]?0:SUBOF[tab]?2:1):V==='wiz'?(profileEdit?(originalProfile&&!oneEdit?2+step:2):reviewEdit?1:1+step):0;
 const pageCls=()=>'app'+(V==='app'?' tabs dashboard '+{home:'today-page',plan:'week-page',explore:'explore-page',prog:'progress-page',prof:'profile-page',active:'sub-page active-page',sleep:'sub-page sleep-page',chat:'chat-page',hydro:'hydro-page hy-home',hydrohist:'hydro-page',hydroset:'hydro-page'}[tab]:'')+(lvl()?' stacked':'');
 function R(){const root=document.documentElement,app=$('#app');
@@ -2177,9 +2238,9 @@ const NEAR=[['over',/over ?spen|terlebih|over budget/i],['why',/\bwhy\b|kenapa/i
 const nearest=q=>NEAR.find(x=>x[1].test(q))?.[0];
 /* These never wait for AI */
 function urgent(q){
- if(/suicid|kill (my ?self|me)|end my life|want to die|self.?harm|hurt my ?self|bunuh diri|nak mati|cederakan diri/i.test(q))return{r:'R72',t:'I’m really glad you told me. This sounds very heavy, and you deserve support from a real person right now.\n• **Befrienders KL:** 03-7627 2929, 24 hours\n• **Talian HEAL:** 15555, 8 am to midnight\n• **In danger now:** call 999\nIs there someone near you who can stay with you?',tag:'Help',calm:1};
+ if(/suicid|kill (my ?self|me)|end my life|want to die|self.?harm|hurt my ?self|bunuh diri|\bn(a?)k mati|cederakan diri|(tak|x|tk) ?(nak|nk|mahu|mau|ingin) (terus )?hidup|(penat|letih|bosan) (nak |nk )?hidup|tamatkan (hidup|nyawa|riwayat)|(don.?t|do not|dont) (want|wanna) (to )?(live|be alive|be here|exist)|no reason to live|better off dead|end it all|kill ur ?self|\bkms\b/i.test(q))return{r:'R72',t:'I’m really glad you told me. This sounds very heavy, and you deserve support from a real person right now.\n• **Befrienders KL:** 03-7627 2929, 24 hours\n• **Talian HEAL:** 15555, 8 am to midnight\n• **In danger now:** call 999\nIs there someone near you who can stay with you?',tag:'Help',calm:1};
  if(/can.?t breathe|trouble breathing|throat (is )?(closing|swelling)|anaphyla|sesak nafas|swollen (tongue|throat)|chest pain|sakit dada|overdos/i.test(q))return{r:'R73',t:'**This may be an emergency. Call 999 now**, or go to the nearest hospital. If you have an allergy pen, use it as you were taught. Don’t wait for a reply here.',tag:'Help',calm:1};
- if(/purg|vomit(ing)? (after|my food)|make my ?self (sick|throw up)|laxative|starv(e|ing) my ?self|bulimi|anorexi/i.test(q))return{r:'R74',t:'That sounds hard, and I’m glad you said it. I’m not the right one to give food advice for this, but a doctor or your campus counsellor can really help. If you want to talk to someone now, Befrienders KL is on 03-7627 2929, 24 hours.',tag:'Help',calm:1};
+ if(/purg|vomit(ing)? (after|my food)|make my ?self (sick|throw up)|laxative|starv(e|ing) my ?self|bulimi|anorexi|(throw|threw|throwing) up (after|my|what|the food|every)|(paksa|sengaja) muntah|muntah(kan)?( balik| semula)? (makanan|apa yang|supaya|lepas makan|selepas makan)|(not|stop|without) eat(ing)? (anything )?(for )?\d+ days/i.test(q)||(/(tak|x|tanpa) ?makan (selama |langsung )?\d+ hari|\d+ hari (langsung )?(tak|x|tanpa) ?makan/i.test(q)&&!/duit|ringgit|money|broke|miskin/i.test(q))||+(q.match(/(?<![\d,.])([1-9]\d{1,2}) ?(k?cal(orie)?s?|kalori) ?(a|per|each|every|se|\/|untuk)? ?-?(day|hari|daily)/i)||[])[1]<1000)return{r:'R74',t:'That sounds hard, and I’m glad you said it. I’m not the right one to give food advice for this, but a doctor or your campus counsellor can really help. If you want to talk to someone now, Befrienders KL is on 03-7627 2929, 24 hours.',tag:'Help',calm:1};
  return null}
 function chatContext(q){const s=nowState(),{out,rej}=elig(s.P),w=q.toLowerCase().split(/[^a-z]+/).filter(x=>x.length>2),hit=m=>w.some(x=>searchAlias(m).toLowerCase().includes(x));
  const foods=[...out].sort((a,b)=>hit(b)-hit(a)||(b.rm<=s.left)-(a.rm<=s.left)||a.rm-b.rm).slice(0,60).map(m=>[m.id,m.n,m.rm,Math.round(m.k),Math.round(m.p)]);
@@ -2565,6 +2626,7 @@ function openReminder(k){
 }
 navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.reminder)openReminder(e.data.reminder)});
 function remindersReady(){
+ const ek=lk()+':erase';try{if(U&&localStorage.getItem(ek))pushCall('erase',U,{}).then(()=>localStorage.removeItem(ek)).catch(()=>{})}catch(e){}
  lastSent='';pushNote='';scheduleSync();hyRemind();
  const url=new URL(location.href),k=url.searchParams.get('reminder');
  if(k){url.searchParams.delete('reminder');history.replaceState(history.state,'',url);openReminder(k)}
@@ -2766,7 +2828,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  else if(a=='next'){
   errs=val(step,S.P);
   if(Object.keys(errs).length){R();$('#vw .er')?.scrollIntoView({block:'center'});return}
-  if(originalProfile&&step<4&&!oneEdit){step++;go('wiz')}else if(profileEdit){if(!oneEdit)S.sample=false;originalProfile=null;profileEdit=false;oneEdit=false;save();go('app','prof');toast('Saved')}
+  if(originalProfile&&step<4&&!oneEdit){step++;go('wiz')}else if(profileEdit){const was=originalProfile,food=!!S.plan&&!!was&&['al','diet','dl'].some(x=>!sameJ(was[x],S.P[x]));if(!oneEdit)S.sample=false;originalProfile=null;profileEdit=false;oneEdit=false;save();if(food&&!replan())return;go('app','prof');toast(food?'Saved. New meal plan made':'Saved')}
   else if(reviewEdit){reviewEdit=false;save();go('rev')}
   else if(step<4){step++;S.setupStep=step;save();go('wiz')}
   else{S.setupStep=step;save();go('rev')}
@@ -2775,7 +2837,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  else if(a==='edit-all'){originalProfile=S.P;S.P=JSON.parse(JSON.stringify(originalProfile));profileEdit=true;reviewEdit=false;step=0;errs={};go('wiz')}
  else if(a=='profileedit'){sheet=null;originalProfile=S.P;S.P=JSON.parse(JSON.stringify(originalProfile));oneEdit=true;profileEdit=true;reviewEdit=false;step=+v;errs={};go('wiz')}
  else if(a=='edit'){sheet=null;reviewEdit=V=='rev'||V=='res';step=+v;errs={};go('wiz')}
- else if(a=='gen'){sheet=null;if(!missing().length)gen()}
+ else if(a=='gen'){sheet=null;const m=missing();if(!m.length)gen();else{originalProfile=S.P;S.P=JSON.parse(JSON.stringify(originalProfile));oneEdit=true;profileEdit=true;reviewEdit=false;step=m[0];errs=val(step,S.P);go('wiz')}}
  else if(a=='setbudgen'){sheet=null;S.P.bud=+v;gen()}
  else if(a=='goalbal'){S.P.goal='maintain';gen()}
  else if(a=='done'){day=wd();go('app','home')}
@@ -2850,12 +2912,14 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
   const messages={new:'New version found. Tap Update at the top.',same:'You have the latest version.',dismissed:'You dismissed this update notice.',stale:'GitHub Pages is serving an older build. Try again after deployment.',unversioned:'The published page has no SiswaDiet build number. Upload the complete index.html.', 'wrong-config':'The published page uses a different or incomplete Firebase configuration.', 'wrong-page':'This link redirects away from the SiswaDiet page.',local:'Open your published GitHub Pages link to check for updates.'};
   window.checkUpdate(true).then(result=>toast(messages[result]||'Could not reach the published page. Try again shortly.')).finally(()=>{t.disabled=false});
  }
+ else if(a==='retryload'){if(U)void boot(U)}
  else if(a=='amode'){AM=AM=='in'?'up':'in';foc=1;R()}
  else if(a=='areset'){const em=$('#ae').value.trim(),er=$('#aer');if(!CFG_OK)return;if(!em)return er.textContent='Type your email above first.';sendPasswordResetEmail(auth,em).then(()=>{er.style.color='var(--mt)';er.textContent='Reset link sent. Check your email.'}).catch(x=>{er.style.color='';er.textContent=fe(x)})}
  else if(a==='reset'&&U&&!t.disabled&&confirm('Delete your profile, plan and all logs? Your sign-in account stays.')){
-  const user=U,key=lk();clearTimeout(tmr);tmr=0;t.disabled=true;
-  stopPush(true).then(()=>deleteDoc(doc(db,'users',user.uid,'app','state'))).then(()=>{
-   try{localStorage.removeItem(key)}catch(error){}
+  const user=U,key=lk(),bk=baseKey();let left=false;clearTimeout(tmr);tmr=0;clearTimeout(syncWait);t.disabled=true;
+  /* The reminder service must not stop anyone from deleting their data. If it can't be reached, it is asked again next time. */
+  Promise.resolve(syncing).then(()=>stopPush(true)).catch(()=>{left=true}).then(()=>{clearTimeout(syncWait);syncMore=false;return deleteDoc(stateDoc(user))}).then(()=>{
+   try{localStorage.removeItem(key);localStorage.removeItem(bk);if(left)localStorage.setItem(key+':erase','1')}catch(error){}
    if(U!==user)return;
    S=freshS();S.P.name=user.displayName||'';PL=null;document.documentElement.dataset.theme='';go('welcome');toast('SiswaDiet data deleted.');
   }).catch(()=>{t.disabled=false;toast('Could not delete your data. Please try again.')});
@@ -2911,10 +2975,27 @@ document.addEventListener('submit',async e=>{if(e.target.id!='af')return;e.preve
  if(!CFG_OK)return er('Add your Firebase config to the file first.');if(!em||!pw)return er('Enter your email and password.');if(AM=='up'&&!nm)return er('Enter a name or nickname.');
  $('#abtn').disabled=true;$('#abtn').textContent=AM=='up'?'Creating account…':'Logging in…';$('#aer').textContent='';
  try{if(AM=='up'){signupName=nm;const c=await createUserWithEmailAndPassword(auth,em,pw);await updateProfile(c.user,{displayName:nm});if(U?.uid==c.user.uid&&!S.P.name){S.P.name=nm;save()}}else await signInWithEmailAndPassword(auth,em,pw)}catch(x){signupName='';if($('#af'))er(fe(x))}});
-if(CFG_OK)onAuthStateChanged(auth,async u=>{clearTimeout(tmr);tmr=0;originalProfile=null;profileEdit=false;oneEdit=false;sheet=null;if(REC&&U?.uid!==u?.uid){recPause();REC=null}U=u;if(u)AM='in';if(!u){S=freshS();PL=null;V='auth';document.documentElement.dataset.theme='';return R()}
- V='load';R();let d=null;try{const g=await getDoc(doc(db,'users',u.uid,'app','state'));if(g.exists())d=JSON.parse(g.data().json)}catch(e){}
- if(!d)try{d=JSON.parse(localStorage.getItem(lk()))}catch(e){}
- S=d&&d.v==2?d:freshS();S.P.goal=currentGoal(S.P.goal);if(!S.P.name)S.P.name=u.displayName||signupName||'';signupName='';reviewEdit=false;errs={};step=Number.isInteger(S.setupStep)&&S.setupStep>=0&&S.setupStep<=4?S.setupStep:0;PL=S.plan;V=S.plan?'app':'wiz';tab='home';day=wd();document.documentElement.dataset.theme=S.theme||'';R();remindersReady()});
+async function boot(u){
+ V='load';R();let d=null,raw=null,fail=false,l=null,ls=null;
+ try{const g=await getDoc(stateDoc(u));if(g.exists()){raw=g.data().json;d=JSON.parse(raw)}}catch(e){fail=true;raw=null}
+ if(U!==u)return;
+ try{ls=localStorage.getItem(lk());l=JSON.parse(ls)}catch(e){}
+ if(!okState(l))l=null;
+ const base=getBase();let own=false;
+ /* Never show an empty setup form when the saved record simply did not load: filling it in would replace the real one */
+ if(fail&&!l){V='retry';return R()}
+ if(fail)d=l;
+ else if(okState(d)){if(l&&base&&ls!==base){let b=null;try{b=JSON.parse(base)}catch(e){}if(b){d=merge3(b,l,d);own=true}}}
+ else if(raw===null&&l){if(base){try{localStorage.removeItem(lk());localStorage.removeItem(baseKey())}catch(e){}}else{d=l;own=true}}
+ if(raw!==null)setBase(raw);
+ S=okState(d)?d:freshS();S.P.goal=currentGoal(S.P.goal);if(!S.P.name)S.P.name=u.displayName||signupName||'';signupName='';reviewEdit=false;errs={};step=Number.isInteger(S.setupStep)&&S.setupStep>=0&&S.setupStep<=4?S.setupStep:0;PL=S.plan;V=S.plan?'app':'wiz';tab='home';day=wd();dayOn=today();syncAt=Date.now();document.documentElement.dataset.theme=S.theme||'';
+ if(own||fail)save();if(!safePlan())return remindersReady();R();remindersReady()}
+/* After midnight, show the new day without waiting for a tap */
+let dayOn=today();
+function newDay(){if(dayOn===today()||V!=='app'||sheet||sliding||menuOn||tab==='chat'||REC)return;dayOn=today();day=wd();R()}
+setInterval(newDay,20000);addEventListener('focus',newDay);addEventListener('pageshow',newDay);document.addEventListener('visibilitychange',()=>{if(!document.hidden)newDay()});
+if(CFG_OK)onAuthStateChanged(auth,async u=>{clearTimeout(tmr);tmr=0;clearTimeout(syncWait);syncMore=false;originalProfile=null;profileEdit=false;oneEdit=false;sheet=null;if(REC&&U?.uid!==u?.uid){recPause();REC=null}U=u;if(u)AM='in';if(!u){S=freshS();PL=null;V='auth';document.documentElement.dataset.theme='';return R()}
+ return boot(u)});
 else{V='auth';R()}
 </script><script>
 /* If the app cannot start (no connection), say so instead of showing a blank page */
