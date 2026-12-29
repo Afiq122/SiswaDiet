@@ -33,6 +33,12 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const assets=['manifest.json','apple-touch-icon.png','icon-192.png','icon-512.png','icon-maskable-512.png','active.js','active.css','leaflet.js','leaflet.css','leaflet-license.txt','notifications-sw.js'];
  let html=configuredHTML();
  if(process.env.GITHUB_RUN_NUMBER){
+  // Both collaborators upload index.html. Reject known incomplete versions before Pages deployment.
+  // Update these markers alongside intentional feature renames or removals.
+  const required = ['function presentationAccess(', 'function moveGuide(', 'function nightGuide(',
+   'function drinkGuide(', 'function budgetChoices(', 'const FOOD_WORDS=', "['nuts','Tree nuts']"];
+  const missing = required.filter(marker => !html.includes(marker));
+  if(missing.length) throw Error('Possible outdated index.html. Merge your edits with the latest working version before publishing. Missing: '+missing.join(', '));
   const n=Number(process.env.GITHUB_RUN_NUMBER)+28;
   if(!Number.isSafeInteger(n)||n<29)throw Error('Bad build number');
   html=html.replace(/<meta\b[^>]*name=["']siswadiet-build["'][^>]*>/gi,'')
