@@ -389,7 +389,9 @@ body{min-height:var(--full);background:linear-gradient(#f1e8fa calc(env(safe-are
 .fr.scanning>img{filter:brightness(.82)}@keyframes beam{from{transform:translateY(-100%)}to{transform:translateY(0)}}@keyframes cn{to{inset:22px}}
 @media(prefers-reduced-motion:reduce){.fr.scanning .beam,.fr.scanning .cn{animation:none}.fr.scanning .beam{transform:translateY(-45%)}}
 .bud-ask{display:grid;gap:10px;border:2px solid var(--pri)}.bud-ask h2{font-size:18px;display:flex;align-items:center;gap:8px}.bud-row{display:flex;align-items:center;gap:8px;font-size:17px}.bud-row s{color:var(--mut)}.bud-row b{font-size:24px;color:var(--pri)}.bud-ask .btn{margin:0}
-.rem-say{font-size:13.5px;color:var(--mut);margin:-4px 0 8px}.rem-say.no{color:var(--ink);font-weight:700}
+#sh [id^=rem-]:empty{display:none}.rem-say{font-size:13.5px;color:var(--mut);margin:-4px 0 8px}.rem-say.no{color:var(--ink);font-weight:700}
+.why-now{display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--lav);border-radius:16px;padding:10px 14px}.why-now span{display:grid}
+.guide .g-free{min-height:44px;padding:0;font-size:14px}
 .food-read{font-size:14px;color:var(--mut);margin:0 4px 8px}.food-also{font-size:13px;font-weight:700;color:var(--mut);padding:12px 4px 4px}
 /* Purple cards on Plan, Explore, Profile and setup: the two purples and soft curves already used on Today and Progress */
 .pc{background:radial-gradient(ellipse at 90% -24%,#ffffff24 0 38%,transparent 38.6%),radial-gradient(ellipse at 6% 128%,#ffffff17 0 34%,transparent 34.6%),linear-gradient(140deg,#7748ac,#422478)}
@@ -1037,7 +1039,9 @@ const XR=[["R1", "IF a meal contains one of the student's allergens, OR its alle
 ["R98", "IF weight drops by more than 1% a week for 2 weeks THEN suggest seeing a doctor (replaces R99)"],
 ["R99", "IF weight moves away from the goal for about 4 weeks THEN suggest reviewing the plan"],
 ["R100", "IF the latest weight differs from the profile by 2 kg or more THEN suggest updating the profile"],
-["R101", "IF BMI from the latest weight < 18.5 AND goal = lose weight THEN warn and suggest another goal"]];
+["R101", "IF BMI from the latest weight < 18.5 AND goal = lose weight THEN warn and suggest another goal"],
+["R102", "IF the student is only free on weekdays or weekends THEN suggest activity only on those days and name the next free day"],
+["R103", "IF last week's sessions of an activity were done THEN add 5 minutes a session this week (10 if weekends only) until it reaches 150 minutes a week; ELSE keep the same minutes"]];
 /* Fast day search: no giant arrays. Scans every b + 2 lunch/dinner + 0-2 snack combination with plain numbers
    and keeps only the best candidates per (breakfast, lunch, dinner) triple. */
 const aim=hn=>[hn.includes('diabetes')?.44:.5,hn.includes('chol')?.26:.3]; /* share of calories from carbs and fat */
@@ -1783,8 +1787,8 @@ function makeBudgetPreview(value){
  return {profile,plan:build(profile)};
 }
 function weeklyReview(logs,now=new Date()){
- const recent=Array.from({length:7},(_,i)=>{
-  const date=new Date(now);date.setDate(date.getDate()-i-1);
+ const recent=Array.from({length:8},(_,i)=>{
+  const date=new Date(now);date.setDate(date.getDate()-i);
   return {key:date.toLocaleDateString('en-CA'),day:(date.getDay()+6)%7};
  });
  const budget=Math.round(S.P.bud*100), complete=[];
@@ -1797,18 +1801,15 @@ function weeklyReview(logs,now=new Date()){
  }
  const over=complete.filter(item=>item.logged>budget);
  const advice=[];
- if(complete.length>=3&&over.length>=2){
-  const seen=new Set();
-  for(const {day} of over){
-   for(const [i,id] of S.plan.days[day].entries()){
-    const current=MB[id], base=mealStats(S.plan.days[day]).cents;
-    for(const option of swapOptions({d:day,i})){
-     const key=id+'|'+option.meal.id;
-     if(option.stats.cents>=base||seen.has(key))continue;
-     seen.add(key);advice.push({day,i,old:current.n,meal:option.meal,saving:(base-option.stats.cents)/100});
-    }
-   }
-  }
+ if(over.length){ /* only days still to come: the plan changes every Monday */
+  const seen=new Set(),day0=wd();
+  for(let day=day0;day<7;day++){let best=null;
+   for(const [i,id] of S.plan.days[day].entries()){if(day===day0&&isLg(i,id))continue;
+    const base=mealStats(S.plan.days[day]).cents;
+    for(const option of swapOptions({d:day,i})){const saving=(base-option.stats.cents)/100;
+     if(saving<.5||seen.has(option.meal.id)||(best&&best.saving>=saving))continue;
+     best={day,i,old:MB[id].n,meal:option.meal,saving}}}
+   if(best){seen.add(best.meal.id);advice.push(best)}}
  }
  return {complete,over,advice:advice.sort((a,b)=>b.saving-a.saving).slice(0,3)};
 }
@@ -2070,7 +2071,8 @@ const vExp=()=>`${headOf('explore-heading','Explore Foods','','empty',106)}${her
 function achievementSheet(s){const b=achievements()[s.i],a=ACHS[s.i],one=b.th.length===1;
  return shead(b.name)+`<div class="row">${achievementEmblem(b.icon,'',b.l?(one?3:b.l):0)}<p>${b.desc}</p></div>${b.next&&!one?`<div><p class="mut sm">${Math.min(b.v,b.next)} of ${b.next}</p>${bar(b.v,b.next)}</div>`:''}<ul class="ach-tiers">${b.th.map((n,j)=>`<li class="ach-tier" data-on="${b.l>j}">${b.l>j?ic('ok',20):authIcon('lock',20)}<span><b>${one?(b.l?'Unlocked':'Locked'):achTier(a,j+1)}</b>${one?'':' · '+n+(b.unit?' '+achU(b.unit,n):'')}${b.l>j&&fmtD(b.rec.d&&b.rec.d[j+1])?' · '+esc(fmtD(b.rec.d[j+1])):''}</span></li>`).join('')}</ul>`}
 function weeklyReviewCard(){const {complete:c,over:o,advice:a}=weeklyReview(S.logs);
- return`<details class="card"><summary>${ic('wallet',22)} Spending review${ic('next',18)}</summary>${c.length<3?`<p>Log breakfast, lunch and dinner on ${3-c.length} more ${c.length===2?'day':'days'} to get saving tips.</p>`:`<p><b>${o.length} of ${c.length}</b> full days in the last week went over ${rm(S.P.bud)}.</p>${c.map(x=>`<div class="row sp-b rv"><span>${new Date(x.key+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</span><span><b>${rm(x.logged/100)}</b> <span class="mut sm">of ${rm(x.planned/100)} planned</span></span></div>`).join('')}${o.length>=2?(a.length?'<h3 class="mt">Ways to save</h3>'+a.map(x=>`<div class="li"><div class="li-b"><span><b>${esc(x.meal.n)}</b><small>${DAYS[x.day]} ${SL[x.i].toLowerCase()} · save ${rm(x.saving)}</small></span></div><button class="go" data-a="swap" data-d="${x.day}" data-i="${x.i}" data-v="${x.meal.id}">Swap</button></div>`).join(''):'<p class="mut mt">No cheaper swap fits your choices.</p>')+'<button class="btn s mt" data-a="budget-preview">Try a new budget</button>':'<p class="mut mt">No cheaper swaps needed.</p>'}`}</details>`}
+ const sum=c.reduce((n,x)=>n+x.logged,0)/100,own=c.length*S.P.bud,d=Math.round((own-sum)*100)/100;
+ return`<details class="card"><summary>${ic('wallet',22)} Save money${ic('next',18)}</summary>${!c.length?'<p>Log breakfast, lunch and dinner for one day to see how your spending went.</p>':`<p><b>${d>=0?rm(d)+' under budget':rm(-d)+' over budget'}</b> in ${c.length===1?'your last full day':'your last '+c.length+' full days'}.</p>${o.length?(a.length?'<h3 class="mt">Cheaper meals this week</h3>'+a.map(x=>`<div class="li"><div class="li-b"><span><b>${esc(x.meal.n)}</b><small>${x.day===wd()?'Today':DAYL[x.day]}, instead of ${esc(x.old)}</small><small>Save ${rm(x.saving)}</small></span></div><button class="go" data-a="swap" data-d="${x.day}" data-i="${x.i}" data-v="${x.meal.id}">Swap</button></div>`).join(''):'<p class="mut mt">No cheaper swap fits your choices this week.</p>'):'<p class="mut mt">You are on track. No changes needed.</p>'}`}</details>`}
 /* ===== PROFILE ===== */
 function prefRows(P,act,mi=[]){const L=a=>(a||[]).filter(x=>x!='none').map(x=>LB[x]||x).join(', ')||'None';
  return[['prof','About me',[P.age&&P.age+' years',P.w&&P.w+' kg',P.h&&P.h+' cm',P.gen&&LB[P.gen],GN()].filter(Boolean).join(' · ')],['activity','My day',[LB[P.act],P.ex&&({strength:'Strength',cardio:'Cardio',sports:'Sports',walk:'Walking',other:'Other exercise',none:'No exercise'})[P.ex],P.exf&&P.exf!='0'&&P.exf+' days a week',P.sleep&&P.sleep.replace('<6','under 6')+' h sleep'].filter(Boolean).join(' · ')],['health','Allergies and health',L([...(P.al||[]),...(P.hn||[])])],['fork','Food',LB[P.diet]+(P.dl.length?' · No '+P.dl.map(x=>LB[x].toLowerCase()).join(', '):'')],['wallet','Budget',P.bud>0?rm(P.bud)+' a day':'']].map(([i,t,v],n)=>`<div class="li"><button class="li-b" data-a="${act}" data-v="${n}">${tile(i)}<span style="flex:1"><b>${t}</b><small class="val ${mi.includes(n)?'er':''}">${mi.includes(n)?'Missing':esc(v)}</small></span><span class="chev">${ic('next',18)}</span></button></div>`).join('')}
@@ -2228,9 +2230,13 @@ function mealSheet(s){const m=MB[s.id],ids=s.d!=null?S.plan.days[s.d]:null,td=V=
 function addSheet(s){return shead('Add Meal')+`<div class="srch in">${ic('explore',20)}<input id="add-q" type="search" aria-label="Search foods" placeholder="Nasi, telur, roti…" value="${esc(s.q||'')}"></div><div id="add-list" class="opts">${addList(s.q||'')}</div><button class="btn s" data-a="logown">${ic('pencil',19)} Type my own meal</button>`}
 function addList(q){const rs=readSearch(q),t=rs.t,o=elig(S.P).out.filter(rs.test).sort((a,b)=>a.n.localeCompare(b.n));return o.slice(0,t.length?30:8).map(m=>`<button class="opt" data-a="foodlog" data-v="${m.id}">${tile(CI[m.c])}<span><b>${esc(m.n)}</b><small>${mline(m)}</small></span>${ic('plus',20)}</button>`).join('')||'<p class="mut tc">No match. Type your own meal instead.</p>'}
 function reasonInspector(s){const ids=S.plan.days[s.d],m=MB[s.id],c=swapContext(s),o=swapDecision(c,m),bad=o.reasons.length;
- return shead('Does it fit?')+`<div class="f"><label for="why-food">Food</label><select id="why-food" data-why="id">${[...ML].sort((a,b)=>a.n.localeCompare(b.n)).map(x=>`<option value="${x.id}" ${x.id===s.id?'selected':''}>${esc(x.n)}</option>`).join('')}</select></div>
+ return shead('Does it fit?')+(s.find?`<div class="f"><label for="why-q">Which food?</label><input id="why-q" type="search" autocomplete="off" placeholder="Satay, nasi lemak…" value="${esc(s.q||'')}"></div><div id="why-list" class="opts">${whyList(s)}</div>`:`<div class="why-now"><span><small class="mut">Food</small><b>${esc(m.n)}</b></span><button class="go" data-a="why-find">Change</button></div>
  <div class="two"><div class="f"><label for="why-day">Day</label><select id="why-day" data-why="d">${DAYS.map((d,i)=>`<option value="${i}" ${i===s.d?'selected':''}>${d}</option>`).join('')}</select></div><div class="f"><label for="why-slot">Replaces</label><select id="why-slot" data-why="i">${ids.map((id,i)=>`<option value="${i}" ${i===s.i?'selected':''}>${SL[i]}</option>`).join('')}</select></div></div>
- <div aria-live="polite">${bad?note(`<b>Doesn’t fit</b>${o.reasons.map(r=>`<p>${esc(r)}</p>`).join('')}`):note(m.id===ids[s.i]?'Already in your plan':`<b>Fits.</b> Day total ${rm(o.total)}.<br>${goalStatusText(o.stats,c.target)}.`,'','k')}</div>`}
+ <div aria-live="polite">${bad?note(`<b>Doesn’t fit</b>${o.reasons.map(r=>`<p>${esc(r)}</p>`).join('')}`):note(m.id===ids[s.i]?'Already in your plan':`<b>Fits.</b> Day total ${rm(o.total)}.<br>${goalStatusText(o.stats,c.target)}.`,'','k')}</div>`)}
+/* Every food is listed here, also hidden ones, because this page explains why a food is hidden */
+function whyList(s){const q=(s.q||'').trim(),rs=readSearch(q),l=(q?ML.filter(rs.test).sort((a,b)=>rs.rank(a)-rs.rank(b)||a.n.localeCompare(b.n)):[...ML].sort((a,b)=>a.n.localeCompare(b.n)));
+ return l.slice(0,q?20:158).map(x=>`<button class="opt" data-a="why-pick" data-v="${x.id}">${tile(CI[x.c])}<span><b>${esc(x.n)}</b><small>${mline(x)}</small></span></button>`).join('')||'<p class="mut tc">No match. Try a food or ingredient.</p>'}
+const refocus=id=>{if(matchMedia('(pointer:fine)').matches)$('#'+id)?.focus({preventScroll:true})}; /* on a phone this would open the picker again */
 function swapSheet(s){const c=swapContext(s),o=swapOptions(s),rec=rankSwaps(o,c.target),ri=new Set(rec.map(x=>x.meal.id)),rest=o.filter(x=>!ri.has(x.meal.id)).sort((a,b)=>a.total-b.total),pick=o.find(x=>x.meal.id===s.selected);
  const LBL={'Best for your goal':'Best for goal','Cheapest':'Cheapest','Less repetition':'Something new'};
  const b=x=>`<button class="opt swap-option ${s.selected===x.meal.id?'on':''}" aria-pressed="${s.selected===x.meal.id}" data-a="selectswap" data-v="${x.meal.id}">${tile(CI[x.meal.c])}<span><b>${esc(x.meal.n)}</b><small>${mline(x.meal)}</small></span>${x.labels?`<span class="tag" style="margin:0">${LBL[x.labels[0]]}</span>`:topTag(x.meal,S.P)}</button>`;
@@ -2256,7 +2262,7 @@ function logSheet(s){const m=elig(S.P).out.find(x=>x.id===s.v),sl=s.i!=null?Math
  <div class="two"><div class="f"><label for="lsl">Meal</label><select id="lsl">${['Breakfast','Lunch','Dinner','Snack'].map((t,i)=>`<option value="${i}" ${i==sl?'selected':''}>${t}</option>`).join('')}</select></div><div class="f"><label for="lc">Price (RM)</label><input id="lc" type="number" inputmode="decimal" step="0.01" min="0" max="100" value="${m?m.rm:''}"></div></div>
  ${s.extra?`<div class="f"><label for="ld">Day</label><select id="ld"><option value="${today()}">Today</option><option value="${dayBack(1)}">Yesterday</option></select></div>`:''}<div id="log-portions" class="f"><label for="lqty">Servings</label><input id="lqty" type="number" inputmode="decimal" step="any" min="0.25" max="10" value="1"><p id="lportion" class="sm mut"></p></div><p id="lest" class="sm mut" aria-live="polite"></p>${m?'':`<p class="sm mut">Only the name is checked for allergens.</p>${scanConfigured()?'<button class="lk" data-a="scanopen">Need calories? Use Scan Meal</button>':''}`}<p id="le" class="er" role="alert"></p><div class="sheet-foot"><button class="btn" data-a="savelog">Log Meal</button></div>`}
 function howSheet(){const activePlan=V==='res'?PL:S.plan||PL,t=activePlan?.tr,used=[...usedRules(activePlan),...adviceIds()];return shead('How meals are chosen')+`<p>SiswaDiet uses your profile, recent logs and the food catalogue to rank daily combinations.</p><ul class="tips"><li><b>R1 Allergies:</b> known matches and incomplete ingredient records are excluded when allergies are selected</li><li><b>R2 Diet:</b> only what you eat</li><li><b>R3 Dislikes:</b> skipped</li><li><b>R4 Budget:</b> a day never goes over</li><li><b>R5 Variety:</b> fewer repeats</li><li><b>R6 Goal:</b> closest to your calories and protein</li></ul>${t?`<p class="note k"><span>${t.ok} of ${t.all} meals fit you</span></p>`:''}
- <details><summary>All ${XR.length} rules${ic('next',18)}</summary>${t?`<p class="sm mut">${t.ok} of ${t.all} meals kept. Removed: ${(t.rej||{}).allergen||0} for allergens, ${(t.rej||{}).unknown||0} with unclear allergens, ${(t.rej||{}).diet||0} for diet, ${(t.rej||{}).dislike||0} disliked. ${nutritionNumber(t.n||0)} possible combinations, ${nutritionNumber(t.fit||0)} passed the selected checks. Target: ${t.T.pro} g protein, ${t.T.kLo}–${t.T.kHi} kcal.${t.minGoal!=null?` Cheapest day that reaches it: ${rm(t.minGoal)}.`:''} Rules in bold were used for you.</p>`:''}${[['Meals and guidance',1,65],['Badges and challenges',66,71],['Ask Ubi',72,79],['Active',80,87],['Sleep',88,94],['Weight',95,101]].map(([h,a,b])=>`<h3 class="mt">${h}</h3><ul class="tips sm">${XR.slice(a-1,b).map(([id,x])=>{const on=used.includes(id);return`<li>${on?'<b>':''}${id}: ${esc(x)}${on?'</b>':''}</li>`}).join('')}</ul>`).join('')}</details><p class="foot">Prices and nutrition are estimates. Ask a doctor or dietitian about health conditions.</p>`}
+ <details><summary>All ${XR.length} rules${ic('next',18)}</summary>${t?`<p class="sm mut">${t.ok} of ${t.all} meals kept. Removed: ${(t.rej||{}).allergen||0} for allergens, ${(t.rej||{}).unknown||0} with unclear allergens, ${(t.rej||{}).diet||0} for diet, ${(t.rej||{}).dislike||0} disliked. ${nutritionNumber(t.n||0)} possible combinations, ${nutritionNumber(t.fit||0)} passed the selected checks. Target: ${t.T.pro} g protein, ${t.T.kLo}–${t.T.kHi} kcal.${t.minGoal!=null?` Cheapest day that reaches it: ${rm(t.minGoal)}.`:''} Rules in bold were used for you.</p>`:''}${[['Meals and guidance',1,65],['Badges and challenges',66,71],['Ask Ubi',72,79],['Active',80,87],['Sleep',88,94],['Weight',95,101],['Activity plan',102,103]].map(([h,a,b])=>`<h3 class="mt">${h}</h3><ul class="tips sm">${XR.slice(a-1,b).map(([id,x])=>{const on=used.includes(id);return`<li>${on?'<b>':''}${id}: ${esc(x)}${on?'</b>':''}</li>`}).join('')}</ul>`).join('')}</details><p class="foot">Prices and nutrition are estimates. Ask a doctor or dietitian about health conditions.</p>`}
 function scanSheet(s){const e=s.estimate,d=s.busy?'disabled':'';
  return shead('Scan Meal')+`<div class="fr ${s.preview?'pic':''} ${s.busy&&s.preview&&!s.editName&&s.photo?'scanning':''}">${s.preview?`<img src="${s.preview}" alt="Your meal"><i class="beam" aria-hidden="true"></i><i class="cn" aria-hidden="true"></i>`:sisi('meal','big').replace('class="sisi','style="height:160px" class="sisi')}${s.busy?`<strong role="status"><i class="spin"></i>${esc(s.message)}</strong>`:''}</div><input hidden id="scan-file" data-scan="photo" type="file" accept="image/*" capture="environment" ${d}><input hidden id="scan-upload" data-scan="photo" type="file" accept="image/*" ${d}>
  ${s.preview?`<button class="btn ${e?'s':''}" data-a="scanrun" ${d}>${ic('scanframe',20)} ${e?'Scan again':'Identify this meal'}</button>`:''}<div class="two"><button class="btn ${s.preview?'s':''}" data-a="take63" ${d}>${ic('camera63',20)} Photo</button><button class="btn s" data-a="gallery63" ${d}>${ic('gallery63',20)} Gallery</button></div>
@@ -2285,6 +2291,7 @@ function R(){const root=document.documentElement,app=$('#app');
 {const vv=window.visualViewport,lift=()=>{const b=$('#sh .bk'),k=b&&vv.scale<1.02?Math.max(0,Math.round(b.clientHeight-vv.height-vv.offsetTop)):0,on=k>120,d=document.documentElement;d.style.setProperty('--kb',(on?k:0)+'px');d.classList.toggle('kb',on);if(on&&document.activeElement?.closest?.('.sheet'))document.activeElement.scrollIntoView({block:'nearest'})};
 if(vv){vv.addEventListener('resize',lift);vv.addEventListener('scroll',lift)}}
 
+document.addEventListener('input',e=>{if(e.target.id==='why-q'&&sheet?.t==='why'){sheet.q=e.target.value;$('#why-list').innerHTML=whyList(sheet)}});
 /* Swipe a sheet down to close it (only from the top of its content) */
 {let y0=null,dy=0,el=null;
 document.addEventListener('touchstart',e=>{el=e.target.closest('.sheet');dy=0;y0=el&&el.scrollTop<=0&&!e.target.closest('active-route,input,select')?e.touches[0].clientY:null},{passive:true});
@@ -2463,38 +2470,48 @@ function guideBox(icon,label,title,caption,advice,why,edit,action='',prog=null){
  <details><summary>Why this suggestion?</summary><p>${esc(why)}</p></details></section>`
 }
 const guideEdit=(k,l='Edit')=>`<button class="lk" data-a="g-edit" data-v="${k}">${l} ${ic('pencil',15)}</button>`;
+const FREE={any:['Any day',[0,1,2,3,4,5,6]],wkd:['Weekdays',[0,1,2,3,4]],end:['Weekends',[5,6]]};
+const freeDays=()=>FREE[S.guide?.free]||FREE.any;
 function movePlan(k){
- const p=S.P,f=facts(),begin=p.act==='sit'||p.ex==='none'||p.exf==='0';
+ const p=S.P,f=facts(),begin=p.act==='sit'||p.ex==='none'||p.exf==='0',free=S.guide?.free||'any',fd=freeDays()[1];
  const prior=acts().filter(a=>a.type===k&&a.d>=dayBack(28)&&a.d<today()&&a.s>=300).slice(0,5);
- const mins=prior.map(a=>a.s/60).sort((a,b)=>a-b);
- const usual=mins.length>=2?Math.round(mins[Math.floor((mins.length-1)/2)]/5)*5:0;
+ const mid=l=>{const m=l.map(a=>a.s/60).sort((a,b)=>a-b);return Math.round(m[Math.floor((m.length-1)/2)]/5)*5};
+ const from=dayBack(wd()+7),to=dayBack(wd()+1),last=acts().filter(a=>a.type===k&&a.d>=from&&a.d<=to&&a.s>=300),lastMin=last.reduce((n,a)=>n+a.s/60,0);
+ const usual=last.length?Math.max(5,mid(last)):prior.length>=2?mid(prior):0;
  const base=begin?10:({lgt:15,mod:25,vry:30}[p.act]||15);
  const easy=f.last<360||f.row>=3;
  const opt=S.guide?.[k]||{};
  const starter=k==='run'&&!usual;
- const auto=usual?Math.max(5,Math.min(60,usual)):starter?Math.min(base,15):base;
- const minutes=opt.minutes||auto,days=opt.days||({'1-2':2,'3-4':3,'5+':4}[p.exf]||3);
+ const days=Math.min(fd.length,opt.days||(free==='end'?2:({'1-2':2,'3-4':3,'5+':4}[p.exf]||3)));
+ /* R103. The most a session grows to: 150 minutes a week, where running counts double (R83). */
+ const top=Math.min(free==='end'?75:60,Math.ceil(150/(days*(k==='run'?2:1))/5)*5),first=starter?Math.min(base,15):free==='end'&&k!=='run'?Math.max(20,base):base;
+ const did=last.length>0&&lastMin>=usual*days*.9,step=did&&usual<top?Math.min(free==='end'?10:5,top-usual):0;
+ const auto=usual?Math.min(120,usual+step):Math.min(first,top);
+ const minutes=opt.minutes||auto,up=opt.minutes?0:step;if(up)fired('R103');
  const todayMin=Math.floor(acts().filter(a=>a.d===today()&&a.type===k).reduce((n,a)=>n+a.s,0)/60);
  const week=Math.floor(weekActs().filter(a=>a.type===k).reduce((n,a)=>n+a.s,0)/60);
  const gpsRows=prior.filter(a=>!a.man&&a.m>0);
  const distance=gpsRows.length>=2?gpsRows.reduce((n,a)=>n+a.m,0)/gpsRows.reduce((n,a)=>n+a.s,0)*minutes*60/1000:0;
- return {p,f,easy,auto,usual,minutes,days,week,todayMin,prior,starter,distance};
+ const n=[1,2,3,4,5,6,7].find(x=>fd.includes((wd()+x)%7)),off=!fd.includes(wd()),next=n===1?'tomorrow':DAYL[(wd()+n)%7];if(off)fired('R102');
+ return {p,f,easy,auto,usual,minutes,days,week,todayMin,prior,starter,distance,free,off,next,up,top,did,had:last.length>0};
 }
 function moveGuide(){
- const k=recType,{p,f,easy,usual,minutes,days,week,todayMin,prior,starter,distance}=movePlan(k);
+ const k=recType,{p,f,easy,usual,minutes,days,week,todayMin,prior,starter,distance,free,off,next,up,had,did,top}=movePlan(k);
  const verb={run:'run',walk:'walk',ride:'cycle'}[k],Verb=verb[0].toUpperCase()+verb.slice(1),goal=currentGoal(p.goal);
  const low=goal==='light'&&p.h>0&&p.w>0&&p.w/((p.h/100)**2)<18.5;
  const tip={light:'Pick a pace you can keep every week.',gain:'Keep it comfortable. Save energy for strength training.',muscle:'Keep it easy. Save energy for strength training.',maintain:'Pick a pace where you can still talk.'};
- let label='Your plan',title='Today: '+verb+' '+minutes+' minutes',caption='Do this '+days+(days===1?' day':' days')+' a week',advice=(starter?'Go slow and slow down whenever you need. ':'')+(tip[goal]||tip.maintain);
+ let label='Your plan',title='Today: '+verb+' '+minutes+' minutes',caption=(up?'+'+up+' minutes from last week. ':'')+(free==='end'?'Your free days: Saturday and Sunday':free==='wkd'?'Do this '+days+(days===1?' day':' days')+', Monday to Friday':'Do this '+days+(days===1?' day':' days')+' a week'),advice=(starter?'Go slow and slow down whenever you need. ':'')+(tip[goal]||tip.maintain);
  if(todayMin>0){caption='';title=Verb+' '+(minutes-todayMin)+' more '+(minutes-todayMin===1?'minute':'minutes');advice='You did '+todayMin+(todayMin===1?' minute':' minutes')+' today.'}
  if(todayMin>=minutes){title='Done for today';advice='You did '+todayMin+' minutes. Nice work!'}
  else if(f.min>=150){caption='';title='Weekly goal done';advice='Well done! Rest today, or move for fun.'}
  else if(week>=minutes*days){caption='';title='Rest or move for fun';advice='You finished your '+({run:'runs',walk:'walks',ride:'rides'})[k]+' for this week. Well done!'}
+ const rest=off&&!todayMin&&week<minutes*days&&f.min<150;
+ if(rest){label='Next session';title=(next==='tomorrow'?'Tomorrow':next)+': '+verb+' '+minutes+' minutes';advice='No need to exercise today. '+(tip[goal]||tip.maintain)}
  if(low){label='Your goal';caption='';title='Review your goal';advice='Your weight is low for your height. Talk to a doctor before trying to lose weight.'}
- if(easy){label='Recovery';caption='';if(f.row>=3){title='Rest today';advice='You trained hard for '+f.row+' days in a row.'}else{title='Take a short walk today';advice='You slept '+hm(f.last)+' last night, so keep it light.'}}
+ if(easy&&!(rest&&f.row<3)){label='Recovery';caption='';if(f.row>=3){title='Rest today';advice='You trained hard for '+f.row+' days in a row.'}else{title='Take a short walk today';advice='You slept '+hm(f.last)+' last night, so keep it light.'}}
  const name={run:'Running',walk:'Walking',ride:'Cycling'}[k];
- const why=(easy?f.row>=3?'Rule 87: rest after 3 hard days in a row. ':'Rule 93: keep it light after less than 6 hours of sleep. ':'')+(S.guide?.[k]?.minutes?'You chose '+minutes+' minutes, '+days+' days a week. ':usual?minutes+' minutes comes from your last '+prior.length+' sessions. ':minutes+' minutes comes from your activity level in Profile. ')+name+' this week: '+week+' of '+minutes*days+' minutes. '+(distance?'About '+distance.toFixed(1)+' km each time. ':'')+'Rules 84 and 85: aim for 150 minutes a week from all activities.'+(f.hard?' Rule 83: your '+f.hard+' hard minutes count double.':' Running, swimming, futsal and fast cycling count double.')+' Gym counts as strength training.';
- return guideBox(TY[k][1],label,title,caption,advice,why,guideEdit(k),easy&&k!=='walk'&&f.row<3?'<button class="lk" data-a="x-type" data-v="walk">Switch to walking</button>':'',{v:f.min,max:150,text:f.min+' of 150 minutes this week'+(f.hard?' · hard activity counts double':'')});
+ const why=(easy?f.row>=3?'Rule 87: rest after 3 hard days in a row. ':'Rule 93: keep it light after less than 6 hours of sleep. ':'')+(S.guide?.[k]?.minutes?'You chose '+minutes+' minutes, '+days+' days a week. ':usual?(up?'Rule 103: you did last week’s sessions, so this week adds '+up+' minutes. ':had&&!did&&usual<top?'Rule 103: last week was not finished, so the minutes stay the same. ':minutes+' minutes comes from your last sessions. '):minutes+' minutes comes from your activity level in Profile. ')+(free!=='any'?'Rule 102: you are free on '+freeDays()[0].toLowerCase()+'. ':'')+name+' this week: '+week+' of '+minutes*days+' minutes. '+(distance?'About '+distance.toFixed(1)+' km each time. ':'')+'Rules 84 and 85: aim for 150 minutes a week from all activities.'+(f.hard?' Rule 83: your '+f.hard+' hard minutes count double.':' Running, swimming, futsal and fast cycling count double.')+' Gym counts as strength training.';
+ return guideBox(TY[k][1],label,title,caption,advice,why,guideEdit(k),easy&&!rest&&k!=='walk'&&f.row<3?'<button class="lk" data-a="x-type" data-v="walk">Switch to walking</button>':S.guide?.free?'':'<button class="lk g-free" data-a="g-edit" data-v="'+k+'">Only free on some days?</button>',{v:f.min,max:150,text:f.min+' of 150 minutes this week'+(f.hard?' · hard activity counts double':'')});
 }
 /* One line per goal. A weight-loss line is never shown to someone already underweight. */
 const GOAL_TIP={sleep:{light:'Good sleep helps control hunger.',gain:'Good rest helps your appetite.',muscle:'Muscle recovers while you sleep.',maintain:'A steady bedtime keeps your routine.'},
@@ -2541,21 +2558,24 @@ function guideSheet({k}){
  <div class="f"><label for="gwake">Wake-up time</label><input id="gwake" type="time" value="${esc(z.wake)}"></div>
  <div class="f"><label for="gtime">Time in bed</label><select id="gtime">${[420,435,450,465,480,495,510,525,540].filter(m=>z.age<65||m<=480).map(m=>`<option value="${m}" ${z.duration===m?'selected':''}>${hm(m)}</option>`).join('')}</select></div>
  <p class="mut sm">Your bedtime reminder stays separate. Change it in Profile → Reminders.</p>`:`
+ <div class="f"><label for="gfree">When are you free?</label><select id="gfree">${Object.entries(FREE).map(([v,[l]])=>`<option value="${v}" ${v===z.free?'selected':''}>${l}</option>`).join('')}</select></div>
  <div class="two"><div class="f"><label for="gmin">Minutes each</label><input type="number" inputmode="numeric" id="gmin" min="5" max="120" value="${z.minutes}"></div>
  <div class="f"><label for="gdays">Days a week</label><select id="gdays">${[1,2,3,4,5,6,7].map(d=>`<option value="${d}" ${d===z.days?'selected':''}>${d}</option>`).join('')}</select></div></div>
- <p class="sm mut">Choose a comfortable starting point. Increase gradually when it feels manageable.</p>`)+`<p id="xe" role="alert" class="er"></p><button class="lk" data-a="g-reset">Use automatic suggestions</button><div class="sheet-foot"><button class="btn" data-a="g-save">Save target</button></div>`
+ <p class="sm mut">Leave the minutes as they are and they grow slowly each week. If you change them, they stay fixed.</p>`)+`<p id="xe" role="alert" class="er"></p><button class="lk" data-a="g-reset">Use automatic suggestions</button><div class="sheet-foot"><button class="btn" data-a="g-save">Save target</button></div>`
 }
 function changeGuide(a){
  if(sheet?.t!=='guide')return;
  const k=sheet.k,g={...S.guide};
- if(a==='g-reset'){if(k==='sleep'){delete g.wake;delete g.duration}else delete g[k]}
+ if(a==='g-reset'){if(k==='sleep'){delete g.wake;delete g.duration}else{delete g[k];delete g.free}}
  else if(k==='sleep'){
   const wake=$('#gwake').value;if(!wake)return xe('Choose your wake-up time.');
   g.wake=wake;g.duration=+$('#gtime').value;
  }else{
   const minutes=+$('#gmin').value,days=+$('#gdays').value;
   if(!Number.isInteger(minutes)||minutes<5||minutes>120)return xe('Enter 5 to 120 whole minutes.');
-  g[k]={minutes,days};
+  const z=movePlan(k),o={...g[k]},free=$('#gfree').value;
+  if(minutes!==z.minutes)o.minutes=minutes;if(days!==z.days)o.days=days;
+  if(Object.keys(o).length)g[k]=o;else delete g[k];g.free=free;
  }
  S.guide=g;save();sheet=null;R();toast(a==='g-reset'?'Automatic suggestions restored':'Target saved');
 }
@@ -3067,7 +3087,7 @@ async function pushAction(action){
 document.addEventListener('change',e=>{
  const i=e.target,k=i.dataset.rem;if(!k||!U)return;
  const p=reminderPrefs(),r=H().set.rem;
- if(i.type==='time'&&!/^\d\d:\d\d$/.test(i.value)){R();return}
+ if(i.type==='time'&&!/^\d\d:\d\d$/.test(i.value))return;
  const value=i.type==='checkbox'?i.checked:i.tagName==='SELECT'?+i.value:i.value;
  if(k.startsWith('water')){
   r[k.slice(5)]=i.type==='checkbox'?+value:value;
@@ -3077,12 +3097,15 @@ document.addEventListener('change',e=>{
   localStorage.setItem(reminderKey(),JSON.stringify(p));
  }
  pushNote='';remLocal();
- if(hasPush()){
-  pushNote='Saving…';
-  syncPush().then(()=>pushStatus(pushSchedule().slots.length?'Schedule saved.':'No alerts scheduled. Check quiet hours.')).catch(()=>pushStatus('Could not sync. Tap Retry.'));
- }
- R();
+ /* A phone reports every stop of the time wheel. Save it, change only the text under it, and send it once the student has stopped:
+    drawing the page again here would close the wheel. */
+ if(i.type==='time'){remTexts();if(hasPush())pushStatus('Saving…');remSend(1500);return}
+ if(hasPush())pushNote='Saving…';
+ remSend(300);R();
 });
+let remWait=0;
+function remSend(ms){clearTimeout(remWait);if(!hasPush())return;remWait=setTimeout(()=>syncPush().then(()=>pushStatus(pushSchedule().slots.length?'Schedule saved.':'No alerts scheduled. Check quiet hours.')).catch(()=>pushStatus('Could not sync. Tap Retry.')),ms)}
+function remTexts(){for(const k in reminderTypes){const e=document.getElementById('rem-'+k);if(e)e.innerHTML=remSay(k)}}
 window.addEventListener('online',scheduleSync);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleSync()});
 function openReminder(k){
@@ -3112,7 +3135,7 @@ function remindersSheet(){if(presenting)return shead('Reminders')+'<p>Open the r
  ${on?'<div class="row sp"><button class="lk" data-a="push" data-v="retry">Retry sync</button><button class="lk er" data-a="push" data-v="off">Turn off</button></div>':''}
  </section>
  <h3>Your schedule</h3>
- ${Object.entries(reminderTypes).map(([k,[l]])=>`<div class="prow">${toggle(k,l,p[k])}${p[k]?time(k+'Time',l+' time',p[k+'Time']):''}</div>${remSay(k)}${k==='weight'&&p.weight?'<div class="prow">Repeat weekly '+select('weekday','Weight check day',p.weekday,['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((v,i)=>[i,v]))+'</div>':''}`).join('')}
+ ${Object.entries(reminderTypes).map(([k,[l]])=>`<div class="prow">${toggle(k,l,p[k])}${p[k]?time(k+'Time',l+' time',p[k+'Time']):''}</div><div id="rem-${k}">${remSay(k)}</div>${k==='weight'&&p.weight?'<div class="prow">Repeat weekly '+select('weekday','Weight check day',p.weekday,['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((v,i)=>[i,v]))+'</div>':''}`).join('')}
  <div class="prow">${toggle('wateron','Water',r.on)}${r.on?select('waterevery','Drink interval',r.every,intervals.map(n=>[n,n%60?n+' min':n/60+' hr'])):''}</div>
  ${r.on?`<div class="two"><label>First drink${time('waterfrom','First drink',r.from)}</label><label>Last drink${time('waterto','Last drink',r.to)}</label></div>`:''}
  <p>Water settings are shared with Hydro. ${r.quiet?'Hydro’s extra quiet hours also apply.':''} Calendar alerts are separate.</p>
@@ -3338,8 +3361,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  else if(a=='swap'){sheet={t:'swap',i:I,d:D,selected:v};R()}
  else if(a==='inspect-food'){
   const d=D??wd(), i=I??1;
-  sheet={t:'why',d,i,id:MB[v]?v:S.plan.days[d][i]};R();
+  sheet={t:'why',d,i,id:MB[v]?v:S.plan.days[d][i],find:!MB[v]};R();
  }
+ else if(a==='why-find'&&sheet?.t==='why'){sheet.find=true;sheet.q='';R();$('#sh .sheet').scrollTop=0}
+ else if(a==='why-pick'&&sheet?.t==='why'){const c=MB[v].c,n=S.plan.days[sheet.d].length;sheet.id=v;sheet.find=false;sheet.i=c==='b'?0:c==='s'?(n>3?3:sheet.i):sheet.i===2?2:1;R();$('#sh .sheet').scrollTop=0}
  else if(a==='budget-preview'){const value=v||'';sheet={t:'budget',value,preview:value?makeBudgetPreview(value):null};R();if(value)$('#budget-result')?.focus()}
  else if((a==='budget-run'||a==='budget-quick')&&sheet?.t==='budget'){
   sheet.value=a==='budget-quick'?v:$('#whatif-budget').value;sheet.preview=makeBudgetPreview(sheet.value);R();$('#budget-result')?.focus();
@@ -3399,14 +3424,14 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  }});
 document.addEventListener('change',e=>{
  const t=e.target;
- if(t.id==='today-nutrition-day'){nutritionDay=t.value==='1'?1:0;R();$('#today-nutrition-day')?.focus({preventScroll:true});return}
+ if(t.id==='today-nutrition-day'){nutritionDay=t.value==='1'?1:0;R();refocus('today-nutrition-day');return}
  if(t.id==='food-sort'&&Object.hasOwn(foodSorters,t.value)){foodSort=t.value;$('#elist').innerHTML=elist();return}
  if(sheet?.t==='why'&&t.dataset.why){
   const key=t.dataset.why;
   sheet[key]=key==='id'?t.value:Number(t.value);
   if(key==='d')sheet.i=Math.min(sheet.i,S.plan.days[sheet.d].length-1);
   if(key!=='id')sheet.showTiming=true;
-  R();$('#'+t.id)?.focus();return;
+  R();refocus(t.id);return;
  }
  const field=t.dataset.scan;
  if(sheet?.t!=='scan'||!field)return;
