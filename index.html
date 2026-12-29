@@ -383,7 +383,6 @@ body{min-height:var(--full);background:linear-gradient(#f1e8fa calc(env(safe-are
 .budget-breakdown dl{line-height:1.5}.health63 .row.sp{flex-wrap:nowrap}.today-tools button{line-height:1.2}
 @media(prefers-reduced-motion:no-preference){.nv .sp img{animation:up .35s ease-out}.sp.hop img{animation:hop .5s ease-out}}
 .budget-value{font-weight:800}.row.sp{justify-content:space-between}.progress-page .wch{margin-top:6px}.progress-page h2,.progress-page h3{line-height:1.5}
-.food-read{font-size:14px;color:var(--mut);margin:0 4px 8px}.food-also{font-size:13px;font-weight:700;color:var(--mut);padding:12px 4px 4px}
 /* Purple cards on Plan, Explore, Profile and setup: the two purples and soft curves already used on Today and Progress */
 .pc{background:radial-gradient(ellipse at 90% -24%,#ffffff24 0 38%,transparent 38.6%),radial-gradient(ellipse at 6% 128%,#ffffff17 0 34%,transparent 34.6%),linear-gradient(140deg,#7748ac,#422478)}
 :root[data-theme=dark] .pc{background:radial-gradient(ellipse at 90% -24%,#ffffff1c 0 38%,transparent 38.6%),radial-gradient(ellipse at 6% 128%,#ffffff12 0 34%,transparent 34.6%),linear-gradient(140deg,#65399a,#371d66)}
@@ -546,6 +545,23 @@ html[data-edge=hydro]{background:#cfecfa}:root[data-theme=dark][data-edge=hydro]
 .push-panel .two input{display:block;width:100%;margin-top:6px}
 #push-status:not(:empty){padding-top:10px;font-size:14px;font-weight:600}
 </style>
+<style>.guide{background:linear-gradient(110deg,var(--lav),var(--card) 125%);border:1px solid var(--bd);border-radius:21px;padding:13px 16px 6px;min-width:0;color:var(--ink);line-height:1.4;text-align:left;overflow-wrap:anywhere}
+.active-page .guide{margin:12px 0;border-radius:16px}
+.g-head{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--pri);margin:-5px 0 0}
+.guide .g-head .lk{margin-left:auto;min-height:44px;display:flex;align-items:center;gap:4px;color:var(--pri);font-size:14px;padding:0 2px}
+.guide h2{font-size:clamp(20px,5.6vw,25px);font-weight:800;letter-spacing:-.025em;line-height:1.2;margin:0 0 4px}
+.guide .g-caption{font-weight:700;color:var(--pri);font-size:14px}
+.guide p,.guide details p{margin:7px 0 0;font-size:14px;color:var(--ink);font-weight:500;text-align:left}
+.guide details p{margin:0 0 10px;color:var(--mut)}
+.guide summary{display:flex;justify-content:space-between;align-items:center;min-height:44px;cursor:pointer;font-size:14px;font-weight:700;color:var(--pri);list-style:none}
+.guide summary::-webkit-details-marker{display:none}
+.guide summary:after{content:'+';font-size:20px}.guide details[open] summary:after{content:'−'}
+#drink-guide{flex:none;margin-top:6px}
+#drink-guide .guide{background:var(--card)}
+#drink-guide .guide h2{font-size:20px}
+.hy-home>.v:has(#drink-guide){height:auto;min-height:min-content}
+
+</style>
 </head><body>
 <div id="update-slot" class="update-slot" hidden>
  <section class="update-card" aria-labelledby="update-title">
@@ -576,7 +592,7 @@ const ACT={sit:1.2,lgt:1.375,mod:1.55,vry:1.725},DL={vegan:0,veg:1,pesc:2,omni:3
 const GOALS=[['light','Lose weight','Lower-energy meals'],['maintain','Maintain weight','Meals for maintaining your current weight'],['gain','Gain weight','Higher-energy meals'],['muscle','Gain muscle','Higher-protein meals']];
 const goalNeedsAdult=goal=>goal==='light'||goal==='gain';
 const currentGoal=goal=>['balanced','active'].includes(goal)?'maintain':goal;
-const ALG=[['egg','Egg'],['dairy','Dairy'],['peanut','Peanut'],['nuts','Tree nuts'],['seafood','Fish / seafood'],['soy','Soy'],['gluten','Gluten']],HN=[['diabetes','Diabetes'],['bp','High blood pressure'],['chol','High cholesterol'],['meds','Takes regular medication']];
+const ALG=[['egg','Egg'],['dairy','Dairy'],['peanut','Peanut'],['seafood','Fish / seafood'],['soy','Soy'],['gluten','Gluten']],HN=[['diabetes','Diabetes'],['bp','High blood pressure'],['chol','High cholesterol'],['meds','Takes regular medication']];
 const DIS=[['chicken','Chicken'],['beef','Beef'],['fish','Fish'],['anchovy','Anchovies'],['tofu','Tofu'],['tempeh','Tempeh'],['egg','Egg'],['oats','Oats'],['chickpea','Chickpeas'],['peanut','Peanuts']];
 const ACTS=[['sit','Mostly sitting','Lectures and study'],['lgt','Lightly active','Walking around campus'],['mod','Moderately active','Exercise 3 to 5 days a week'],['vry','Very active','Hard exercise most days']];
 const LB={};[...GOALS,...ALG,...HN,...DIS,...ACTS].forEach(a=>LB[a[0]]=a[1]);Object.assign(LB,{none:'None',skip:'Prefer not to say',woman:'Woman',man:'Man',nb:'Non-binary',self:'Self-describe','lt6':'Under 6 hours','6-7':'6–7 hours','7-8':'7–8 hours',gt8:'Over 8 hours',irr:'Irregular / varies',omni:'Everything',veg:'Vegetarian',vegan:'Vegan',pesc:'Pescatarian'});
@@ -596,20 +612,20 @@ const MEALS=[['oat','Oats & banana','b',2.5,300,10,55,6,'gluten',0,'oats banana'
 /* Campus-cafe foods (pork-free). Last column = data trust level. */
 ["fm-chicken-rice-nasi-ayam", "Chicken rice (nasi ayam)", "ld", 7.0, 476.0, 20.2, 66.5, 14.5, "soy gluten", 3, "chicken rice", "1 plate (315 g)", "", "MyFCD (official Malaysian database)"],
 ["fm-nasi-campur", "Nasi campur", "ld", 7.0, 600.0, 25.0, 80.0, 20.0, "seafood", 3, "chicken fish rice", "Rice, 1 meat, 2 vegetables", "", "Third-party site (not verified)"],
-["fm-nasi-kandar", "Nasi kandar", "ld", 10.0, 800.0, 32.0, 95.0, 33.0, "gluten nuts", 3, "chicken rice", "Rice, fried chicken, curry, vegetables", "", "Third-party site (not verified)"],
+["fm-nasi-kandar", "Nasi kandar", "ld", 10.0, 800.0, 32.0, 95.0, 33.0, "gluten", 3, "chicken rice", "Rice, fried chicken, curry, vegetables", "", "Third-party site (not verified)"],
 ["fm-nasi-goreng-kampung", "Nasi goreng kampung", "ld", 6.0, 600.0, 18.0, 75.0, 25.0, "egg seafood unknown", 2, "anchovy egg rice", "1 plate", "", "Estimate (low confidence)"],
 ["fm-nasi-goreng-pattaya", "Nasi goreng pattaya", "ld", 8.0, 780.0, 28.0, 95.0, 32.0, "egg soy gluten", 3, "chicken egg rice", "1 plate with chicken and egg", "", "Third-party site (not verified)"],
 ["fm-nasi-kerabu-no-meat-or-fish", "Nasi kerabu (no meat or fish)", "ld", 5.0, 350.0, 7.0, 70.0, 5.0, "unknown", 0, "coconut rice", "1 set", "", "Third-party site (not verified)"],
-["fm-nasi-dagang", "Nasi dagang", "b", 6.0, 420.0, 14.0, 60.0, 14.0, "seafood nuts", 2, "coconut fish rice", "1 set with tuna curry", "", "Third-party site (not verified)"],
+["fm-nasi-dagang", "Nasi dagang", "b", 6.0, 420.0, 14.0, 60.0, 14.0, "seafood", 2, "coconut fish rice", "1 set with tuna curry", "", "Third-party site (not verified)"],
 ["fm-bubur-ayam-chicken-porridge", "Bubur ayam (chicken porridge)", "b", 4.5, 300.0, 15.0, 45.0, 7.0, "unknown", 3, "chicken rice", "1 bowl", "", "Estimate (low confidence)"],
 ["fm-mee-goreng-mamak", "Mee goreng mamak", "ld", 6.0, 580.0, 18.0, 75.0, 23.0, "egg gluten soy", 1, "egg noodles tofu", "1 plate", "", "Third-party site (not verified)"],
 ["fm-maggi-goreng", "Maggi goreng", "ld", 5.5, 650.0, 16.0, 75.0, 32.0, "egg gluten soy", 3, "egg noodles", "1 plate with egg", "", "Third-party site (not verified)"],
 ["fm-bihun-goreng", "Bihun goreng", "b", 5.0, 430.0, 11.0, 60.0, 17.0, "egg soy gluten", 1, "egg rice", "1 plate", "", "Third-party site (not verified)"],
 ["fm-char-kway-teow", "Char kway teow", "ld", 8.0, 740.0, 23.0, 76.0, 38.0, "egg seafood soy gluten", 2, "egg noodles prawn rice", "1 plate", "", "Third-party site (not verified)"],
-["fm-curry-laksa", "Curry laksa", "ld", 8.0, 550.0, 22.0, 52.0, 28.0, "gluten seafood soy nuts", 3, "chicken coconut noodles prawn tofu", "1 bowl", "", "Third-party site (not verified)"],
+["fm-curry-laksa", "Curry laksa", "ld", 8.0, 550.0, 22.0, 52.0, 28.0, "gluten seafood soy", 3, "chicken coconut noodles prawn tofu", "1 bowl", "", "Third-party site (not verified)"],
 ["fm-assam-laksa", "Assam laksa", "ld", 6.0, 380.0, 18.0, 70.0, 3.0, "gluten seafood", 2, "fish noodles prawn rice", "1 bowl", "", "Third-party site (not verified)"],
-["fm-sarawak-laksa", "Sarawak laksa", "b", 8.0, 470.0, 24.0, 55.0, 17.0, "gluten seafood unknown nuts", 3, "chicken coconut prawn rice", "1 bowl", "", "Third-party site (not verified)"],
-["fm-mee-rebus", "Mee rebus", "ld", 6.0, 570.0, 23.0, 82.0, 17.0, "egg gluten soy nuts", 3, "egg noodles tofu", "1 bowl with egg and tofu", "", "Third-party site (not verified)"],
+["fm-sarawak-laksa", "Sarawak laksa", "b", 8.0, 470.0, 24.0, 55.0, 17.0, "gluten seafood unknown", 3, "chicken coconut prawn rice", "1 bowl", "", "Third-party site (not verified)"],
+["fm-mee-rebus", "Mee rebus", "ld", 6.0, 570.0, 23.0, 82.0, 17.0, "egg gluten soy", 3, "egg noodles tofu", "1 bowl with egg and tofu", "", "Third-party site (not verified)"],
 ["fm-penang-prawn-mee", "Penang prawn mee", "b", 7.0, 290.0, 19.0, 49.0, 2.0, "egg gluten seafood", 2, "egg noodles prawn", "1 bowl", "", "Third-party site (not verified)"],
 ["fm-chicken-hor-fun-soup", "Chicken hor fun soup", "ld", 7.0, 400.0, 20.0, 55.0, 11.0, "seafood gluten", 3, "chicken noodles prawn rice", "1 bowl", "", "Third-party site (not verified)"],
 ["fm-roti-telur", "Roti telur", "b", 3.0, 380.0, 13.0, 42.0, 17.0, "dairy egg gluten unknown", 1, "egg", "1 piece", "", "Estimate (low confidence)"],
@@ -622,7 +638,7 @@ const MEALS=[['oat','Oats & banana','b',2.5,300,10,55,6,'gluten',0,'oats banana'
 ["fm-fried-tofu", "Fried tofu", "s", 1.5, 150.0, 10.0, 5.0, 10.0, "soy unknown", 0, "tofu", "2 pieces", "", "Estimate (low confidence)"],
 ["fm-stir-fried-vegetables", "Stir-fried vegetables", "s", 2.0, 90.0, 3.0, 7.0, 6.0, "unknown", 0, "", "1 portion", "", "Estimate (low confidence)"],
 ["fm-yong-tau-foo", "Yong tau foo", "s", 7.0, 300.0, 20.0, 20.0, 16.0, "seafood soy gluten", 2, "fish tofu", "6 pieces in soup", "", "Third-party site (not verified)"],
-["fm-chicken-satay", "Chicken satay", "s", 10.0, 560.0, 42.0, 22.0, 34.0, "peanut soy gluten nuts", 3, "chicken peanut", "10 sticks with peanut sauce", "", "Third-party site (not verified)"],
+["fm-chicken-satay", "Chicken satay", "s", 10.0, 560.0, 42.0, 22.0, 34.0, "peanut soy gluten", 3, "chicken peanut", "10 sticks with peanut sauce", "", "Third-party site (not verified)"],
 ["fm-karipap-curry-puff", "Karipap (curry puff)", "s", 1.0, 130.0, 2.0, 17.0, 6.0, "gluten", 3, "", "1 piece", "", "Third-party site (not verified)"],
 ["fm-pisang-goreng", "Pisang goreng", "s", 1.0, 130.0, 1.0, 24.0, 3.0, "gluten", 0, "banana", "1 piece", "", "Third-party site (not verified)"],
 ["fm-popiah", "Popiah", "s", 3.0, 200.0, 7.0, 27.0, 7.0, "egg gluten soy", 1, "egg", "1 roll", "", "Third-party site (not verified)"],
@@ -681,17 +697,17 @@ const MEALS=[['oat','Oats & banana','b',2.5,300,10,55,6,'gluten',0,'oats banana'
 ["cf-gado-gado-vegan-large", "Gado-gado (no egg, large) with peanut sauce", "ld", 7, 882, 43.5, 51.8, 58.5, "peanut soy gluten unknown", 0, "tofu tempeh peanut", "1 large plate (about 550 g)", "", "Estimate (calculated from typical portions)"],
 ["cf-lentil-coconut-dhal-rice", "Lentil coconut dhal with rice", "ld", 5.5, 752, 22.7, 114.5, 22.7, "", 0, "rice", "1 large plate", "", "Estimate (calculated from typical portions)"],
 ["cf-peanut-tofu-tempeh-noodle-xl", "Noodles, fried tofu, tempeh & peanuts (extra large)", "ld", 8, 1081, 46.4, 97.2, 57.8, "peanut soy gluten", 0, "noodles tofu tempeh peanut", "1 extra large plate", "", "Estimate (calculated from typical portions)"],
-["cf-chicken-satay-peanut-sauce", "Chicken satay (10 sticks) with peanut sauce", "ld", 9, 584, 58.6, 16.6, 33.7, "peanut soy gluten nuts", 3, "chicken peanut", "10 sticks, sauce, cucumber", "", "Estimate (calculated from typical portions)"],
-["cf-satay-ketupat-large", "Chicken satay (10 sticks), rice cake & peanut sauce", "ld", 10, 834, 63.3, 74.0, 32.6, "peanut soy gluten nuts", 3, "chicken rice peanut", "10 sticks, 220 g rice cake, sauce", "", "Estimate (calculated from typical portions)"],
+["cf-chicken-satay-peanut-sauce", "Chicken satay (10 sticks) with peanut sauce", "ld", 9, 584, 58.6, 16.6, 33.7, "peanut soy gluten", 3, "chicken peanut", "10 sticks, sauce, cucumber", "", "Estimate (calculated from typical portions)"],
+["cf-satay-ketupat-large", "Chicken satay (10 sticks), rice cake & peanut sauce", "ld", 10, 834, 63.3, 74.0, 32.6, "peanut soy gluten", 3, "chicken rice peanut", "10 sticks, 220 g rice cake, sauce", "", "Estimate (calculated from typical portions)"],
 ["cf-ikan-bakar-coconut-rice", "Grilled fish with coconut rice", "ld", 9, 719, 56.3, 79.5, 19.6, "seafood unknown", 2, "fish rice", "1 large plate", "", "Estimate (calculated from typical portions)"],
-["cf-beef-rendang-rice", "Beef rendang with rice", "ld", 9.5, 637, 38.4, 79.2, 17.6, "unknown nuts", 3, "beef rice", "1 plate", "", "Estimate (calculated from typical portions)"],
+["cf-beef-rendang-rice", "Beef rendang with rice", "ld", 9.5, 637, 38.4, 79.2, 17.6, "unknown", 3, "beef rice", "1 plate", "", "Estimate (calculated from typical portions)"],
 ["cf-ikan-kembung-goreng-rice-large", "Fried mackerel with rice and sayur (large)", "ld", 8, 792, 53.3, 100.0, 18.3, "seafood", 2, "fish rice", "1 large plate", "", "Estimate (calculated from typical portions)"],
 ["cf-roasted-peanuts-50", "Roasted peanuts (50 g)", "s", 2, 284, 13.0, 8.0, 24.5, "peanut", 0, "peanut", "50 g bag", "", "Estimate (calculated from typical portions)"],
 ["cf-avocado-banana-soy-shake", "Avocado, banana & soy milk shake", "s", 5, 379, 11.3, 43.8, 20.3, "soy", 0, "banana", "1 large glass (450 ml)", "", "Estimate (calculated from typical portions)"],
 ["cf-tempeh-peanut-snack", "Fried tempeh with peanuts", "s", 3.5, 386, 23.8, 11.2, 28.3, "peanut soy", 0, "tempeh peanut", "1 small plate", "", "Estimate (calculated from typical portions)"],
 ["cf-banana-pb-sandwich-large", "Banana & peanut butter wholemeal sandwich", "s", 4, 546, 19.9, 75.0, 21.3, "gluten peanut", 0, "bread banana peanut", "4 slices (open sandwich)", "", "Estimate (calculated from typical portions)"],
 ["cf-coconut-rice-extra", "Coconut rice (extra bowl)", "s", 2.5, 510, 9.0, 87.0, 13.5, "", 0, "rice", "1 large bowl (300 g)", "", "Estimate (calculated from typical portions)"],
-["cf-cashew-handful", "Cashew nuts (40 g)", "s", 3.5, 221, 7.2, 12.0, 17.6, "unknown nuts", 0, "", "40 g bag", "", "Estimate (calculated from typical portions)"],
+["cf-cashew-handful", "Cashew nuts (40 g)", "s", 3.5, 221, 7.2, 12.0, 17.6, "unknown", 0, "", "40 g bag", "", "Estimate (calculated from typical portions)"],
 /* Balanced meals, some cheap and self-cooked, so more plans pass the diabetes, cholesterol and blood pressure checks. */
 ["sc-eggs-toast", "Boiled eggs (2) & toast, self-cooked", "b", 2, 225, 15.6, 13.6, 11.1, "egg gluten", 1, "egg bread", "2 eggs, 1 slice wholemeal toast", "", "Estimate (calculated from typical portions)"],
 ["sc-tempeh-toast", "Tempeh & wholemeal toast, self-cooked", "b", 2.5, 294, 22.4, 30.9, 10.3, "gluten soy", 0, "tempeh bread", "75 g tempeh, 2 slices toast", "", "Estimate (calculated from typical portions)"],
@@ -743,7 +759,7 @@ function healthTags(m,P){
  return t.sort((a,b)=>'rag'.indexOf(a[0])-'rag'.indexOf(b[0]));
 }
 const genderOff=P=>P.gen=='man'?5:P.gen=='woman'?-161:-78;
-const TIER=b=>b<10?'tight':b<=15?'moderate':'flexible',TW={tight:20,moderate:10,flexible:5},TID={tight:'R41',moderate:'R42',flexible:'R43'};
+const TIER=b=>b<8?'tight':b<=15?'moderate':'flexible',TW={tight:20,moderate:10,flexible:5},TID={tight:'R41',moderate:'R42',flexible:'R43'};
 function goalWarn(P){const B=BMIc(P),g=P.goal,o={};if(!B)return o;
  if(B.c=='underweight'&&g=='light')o.block='Your BMI ('+B.v+') is underweight, so losing weight is not recommended. Choose another goal.';
  else if(B.c=='obese'&&g=='gain')o.block='Your BMI ('+B.v+') is in the obese range, so gaining weight is not recommended. Choose another goal.';
@@ -804,7 +820,7 @@ function ruleNotes(P){const B=BMIc(P),g=goalWarn(P),T=targets(P),n=[];
  if(T.fr.includes('R53'))n.push('You take regular medication. Check with a doctor before starting a weight-loss or muscle-gain plan.');
  else if(T.fr.includes('R64'))n.push('You take regular medication. Your calorie range is capped at 110% of your needs and meals are spread evenly through the day. Ask your doctor or dietitian if food or timing matters for your medicine.');
  return n.length?'<div class="bn">'+n.map(esc).join('<br>')+'</div>':''}
-const XR=[["R1", "IF a meal contains one of the student's allergens, OR its allergen data is incomplete and an allergy is listed (or not shared) THEN remove the meal. IF a typed or scanned meal name has one THEN ask first"],
+const XR=[["R1", "IF a meal contains one of the student's allergens, OR its allergen data is incomplete and an allergy is listed (or not shared) THEN remove the meal"],
 ["R2", "IF a meal does not match the diet (vegan, vegetarian, pescatarian or everything) THEN remove the meal"],
 ["R3", "IF a meal contains a disliked ingredient THEN remove the meal"],
 ["R4", "IF breakfast + lunch + dinner (+ up to 2 snacks) cost more than the daily budget THEN reject the day"],
@@ -844,8 +860,8 @@ const XR=[["R1", "IF a meal contains one of the student's allergens, OR its alle
 ["R38", "IF snacks > 20% of daily calories THEN day score − 5"],
 ["R39", "IF a meal was used the previous day THEN day score − 30"],
 ["R40", "IF a meal was already used 2 times this week THEN day score − 40"],
-["R41", "IF budget < RM 10 THEN tier = tight AND savings weight = 20"],
-["R42", "IF budget is RM 10 to 15 THEN tier = moderate AND savings weight = 10"],
+["R41", "IF budget < RM 8 THEN tier = tight AND savings weight = 20"],
+["R42", "IF budget is RM 8 to 15 THEN tier = moderate AND savings weight = 10"],
 ["R43", "IF budget > RM 15 THEN tier = flexible AND savings weight = 5"],
 ["R44", "IF the last 3 full days (breakfast, lunch and dinner logged, within the last 7 days) are all above the calorie range THEN lower the range by 100 kcal"],
 ["R45", "IF the last 3 full days (breakfast, lunch and dinner logged, within the last 7 days) are all below the calorie range THEN raise the range by 100 kcal"],
@@ -1652,7 +1668,6 @@ function saveScan(scan){
  if(!String(scan.cost).trim()||!Number.isFinite(cost)||cost<0||cost>100){
   scan.message='Enter the cost in RM, from 0 to 100.';R();$('#scan-cost')?.focus({preventScroll:true});return;
  }
- const risk=nameAllergens(scan.name+' '+(scan.estimate.description||''));if(risk.length&&scan.sure!==scan.name){scan.sure=scan.name;scan.message=allergyAsk(risk);R();return}
  const {kcal,protein,carbs,fat,description,portion}=scan.estimate;
  const entry={d:today(),s:scan.slot,id:null,n:scan.name.trim(),rm:Number(cost.toFixed(2)),
   chk:false,extra:true,t:Date.now(),nutrition:{k:kcal,p:protein,cb:carbs,f:fat},estimateSource:'gemini',description,portion};
@@ -1697,11 +1712,17 @@ const b2=()=>`<div class="f"><span class="lb">Allergies</span><div class="chs">$
 <div class="f"><span class="lb">Health <span class="mut">(optional)</span></span><div class="chs">${chM('hn','none','None')}${HN.map(([v,t])=>chM('hn',v,t)).join('')}${chM('hn','skip','Prefer not to say')}</div></div>
 ${HNa(S.P).length?note('<p>Ask a doctor or dietitian before changing your diet. We can’t check medicine interactions.</p>'):''}`;
 const b3=()=>`<div class="f"><span class="lb">I eat</span><div class="tiles">${[['omni','Everything','Meat, fish and all','bowl'],['veg','Vegetarian','Eggs and milk OK','leaf'],['vegan','Vegan','Plants only','leaf'],['pesc','Pescatarian','Fish, but no meat','fish']].map(([v,t,s,i])=>card('diet',v,t,s,0,i)).join('')}</div>${er('diet')}</div><div class="f"><span class="lb">I don’t like <span class="mut">(optional)</span></span><div class="chs">${DIS.map(([v,t])=>chM('dl',v,t)).join('')}</div></div>`;
-const best=()=>A.sg?Math.max(A.sg[1],Math.ceil((A.minFull||0)*2)/2):null;
+// Use the profile and eligible meals for both budget screens. The selected
+// amount only controls the highlight and never sets the recommendation.
+const best=(a=A)=>a.sg?Math.max(a.sg[1],Math.ceil((a.minFull||0)*2)/2):null;
+function budgetChoices(sg,selected,action){
+ const amounts=[...new Set([10,15,20,25,...(sg?[sg]:[])])].sort((a,b)=>a-b);
+ return amounts.map(v=>`<button class="ch ${Number(selected)===v?'on':''}" data-a="${action}" data-v="${v}" aria-pressed="${Number(selected)===v}">${r2(v)}${v===sg?' · Best':''}</button>`).join('');
+}
 function bfeed(){const b=S.P.bud,t=tier(b),sg=best();if(A.none)return note('Too few meals match. Remove some dislikes.','','e');if(!t)return'';
  return{none:note(`Too low for a full day. The cheapest is ${rm(A.minAny)}.`,'','e'),part:note(A.minGoal!=null?`Covers your meals. Your goal needs about ${rm(A.minGoal)}.`:'Covers your meals, but your food choices can’t fully reach your goal.'),tight:note(`Works. ${rm(sg||b)} suits your goal better.`,'','k'),good:b<(A.minFull||0)?note(`Works. ${rm(sg)} suits your goal better.`,'','k'):note('Good for your goal, with plenty of variety.','','k')}[t]}
 const b4=()=>{A=analyse(S.P);const sg=best();return`<div class="f"><label for="bud">RM per day</label><input id="bud" class="big" data-k="bud" type="number" inputmode="decimal" step="0.01" min="0.01" value="${S.P.bud??''}" placeholder="0">${er('bud')}</div>
-<div class="chs bq">${[...new Set([10,15,20,25,...(sg?[sg]:[])])].sort((a,b)=>a-b).map(v=>`<button class="ch ${S.P.bud==v?'on':''}" data-a="setbud" data-v="${v}" aria-pressed="${S.P.bud==v}">${r2(v)}${sg&&v==sg?' · Best':''}</button>`).join('')}</div><div id="bfeed">${bfeed()}</div>`};
+<div class="chs bq">${budgetChoices(sg,S.P.bud,'setbud')}</div><div id="bfeed">${bfeed()}</div>`};
 function vWiz(){const bad=Object.keys(errs).length,lab=originalProfile||profileEdit?(oneEdit||step==4?'Save':'Next'):reviewEdit?'Save':step<4?'Next':'Review';
  return`<button class="lk" data-back data-a="back" style="justify-self:start;margin-bottom:-14px">${ic('back',20)} ${profileEdit&&(oneEdit||!step)?'Cancel':'Back'}</button>${headOf('plain-heading',STEP[step],'',bad?'empty':step==0&&S.P.goal=='muscle'?'muscle':SV[step],96)}${oneEdit?'':`<section class="pc"><p class="pc-l">Step ${step+1} of 5</p>${pbar(step+1,5)}</section>`}${bad?note('Check the answers in red.','','e'):''}${[b0,b1,b2,b3,b4][step]()}<button class="btn" data-a="next">${lab}</button>`}
 function vRev(){const P=S.P,mi=missing(),L=a=>a.length?a.map(x=>LB[x]).join(', '):'None';
@@ -1745,55 +1766,12 @@ function vPlan(){const ids=S.plan.days[day],b=S.P.bud,p=tot(ids),sp=S.logs.filte
  return`${headOf('week-heading','Meal Plan','','plan',106)}${hero(DAYL[day]+(day===wd()?', today':''),rm(p),`planned of ${rm(b)}${sp?`<br>${rm(sp)} spent`:''}`,`<span class="stat ${o?'bad':''}">${ic(o?'alert':'ok',16)}${o?'Over budget':'Within budget'}</span>`+dayPills())}<section class="card list" aria-label="${DAYL[day]} meals">${ids.map((id,i)=>mrow(id,i,day,'swap')).join('')}</section>${dayCheck(ids,S.P)}${EST}`}
 /* ===== EXPLORE ===== */
 let EXN=12;const foodSortLabels={asc:'Cheapest',desc:'Priciest',cal:'Fewest kcal',caldesc:'Most kcal',name:'A to Z'};
-/* Malay and English names for the same food, used only by the food search boxes */
-const FOOD_WORDS=[[/chicken|ayam/,'ayam chicken'],[/beef|daging/,'daging beef'],[/prawn|udang/,'udang prawn'],[/fish|ikan|mackerel|tuna/,'ikan fish'],[/\begg|telur/,'telur egg'],[/tofu|tauhu/,'tauhu tahu tofu'],[/satay/,'sate satay'],[/th?osai/,'tosai thosai dosa'],[/potato/,'kentang'],[/broccoli/,'brokoli'],[/coconut/,'kelapa santan'],[/banana/,'pisang'],[/\bsoup|\bsup\b/,'sup soup'],[/milk/,'susu'],[/toast|bread|sandwich/,'roti bread'],[/peanut/,'kacang'],[/vegetable|sayur/,'sayur vegetable'],[/watermelon/,'tembikai'],[/papaya/,'betik'],[/watermelon|papaya|avocado|\bbanana/,'fruit buah'],[/\bteh\b|milo|sirap|milk|shake/,'drink minuman'],[/prawn|udang|fish|ikan|sardine|tuna|seafood/,'seafood'],[/noodle|\bmee\b|bihun|laksa|kuey|koay|hor fun/,'mee noodles'],[/porridge|bubur/,'bubur porridge'],[/ch?apati/,'capati chapati']];
-const foodWords=t=>t+FOOD_WORDS.filter(([p])=>p.test(t)).map(([,w])=>' '+w).join(''),mealWord=m=>' '+{b:'breakfast sarapan',ld:'lunch dinner',s:'snack'}[m.c],nameText=m=>foodWords(searchAlias(m).replace(/no egg/g,'')+mealWord(m));
-const foodText=m=>{const t=(searchAlias(m)+' '+m.ing.filter(x=>x!=='rice').join(' ')+' '+(m.portion||'').toLowerCase()+mealWord(m)).replace(/no egg/g,'');return foodWords(t)};
-const FILLER=new Set('a an and or the with of in for some food foods meal meals dish that has have contains containing i want to eat nak mau cari dengan dan atau yang ada makan makanan masakan guna'.split(' '));
-const SAME_AS=[[/makan(an)? tengah ?hari/g,'lunch'],[/makan(an)? malam/g,'dinner'],[/makan(an)? pagi/g,'breakfast'],[/\b(kuey|koay|kuay|kue|kwey) ?t(e|i)o?w\b|\bkue?y?t(ia|eo|ea)w?u?\b/g,'kway teow'],[/\b(maggie|magi|megi|meggi)\b/g,'maggi'],[/\b(chanai|canay)\b/g,'canai'],[/\b(mihun|beehoon|bee hoon|mee hoon)\b/g,'bihun'],[/\bmi goreng\b/g,'mee goreng'],[/\byoghurt\b/g,'yogurt'],[/\boatmeal\b/g,'oats'],[/\btelur (mata|dadar)( kerbau)?\b|\bomelett?e?\b/g,'telur goreng'],[/\b(vegie|veggie|vege)s?\b/g,'vegetable']];
-/* Words about price or nutrition. Search only: they do not change the plan. */
-const N1='(\\d+(?:\\.\\d+)?)',SEARCH_BY=[
- [new RegExp('(?:below|under|bawah|less than|max|<)?\\s*'+N1+'\\s*(?:kcal|cal(?:ories)?|kalori)\\b'),(m,x)=>m.k<=x,x=>`${x} kcal or less`],
- [new RegExp('(?:below|under|bawah|less than|max|budget|<)?\\s*\\brm\\s*'+N1+'|(?:below|under|bawah|less than|max|budget|<)\\s*'+N1+'(?:\\s*ringgit)?|'+N1+'\\s*ringgit'),(m,x)=>m.rm<=x,x=>`${rm(x)} or less`],
- [/\b(cheap(est)?|murah|jimat|budget)\b/,m=>m.rm<=4,()=>`${rm(4)} or less`],
- [/\b(high|tinggi|more|lots of) protein\b|\bprotein( tinggi)?\b/,m=>m.p*4>=m.k*.2,()=>'High protein, 20% of calories or more'],
- [/\b(low|less|kurang|rendah) (calorie|calories|cal|kalori)\b/,m=>m.k<=300,()=>'300 kcal or less'],
- [/\b(low|less|kurang|rendah) (carbs?|karbo(hidrat)?)\b/,m=>m.k&&m.cb*4/m.k<=.35,()=>'Low carb, 35% of calories or less'],
- [/\b(rendah|kurang|less|low) (lemak|fat)\b/,m=>m.k&&m.f*9/m.k<=.3,()=>'Lower fat, 30% of calories or less'],
- [/\b(low|less|kurang|rendah) (salt|sodium|garam)\b/,m=>m.na==='low',()=>'Low sodium, estimated'],
- [/\b(filling|kenyang|mengenyangkan)\b/,m=>m.k>=500,()=>'500 kcal or more'],
- [/\bvegan\b/,m=>m.lv===0,()=>'Vegan'],
- [/\bvegetarian\b/,m=>m.lv<=1,()=>'Vegetarian']];
-const foodVocab=(()=>{let v;return()=>v||(v=[...new Set(ML.flatMap(m=>foodText(m).split(/[^a-z]+/)).filter(w=>w.length>3))])})();
-/* Real foods the list does not have. Never "correct" these into another food. */
-const REAL_WORDS=new Set('kambing sambal lamb mutton itik duck sotong squid ketam crab kerang burger pizza pasta sushi ramen naan kopi coffee apple epal mango mangga orange oren durian cekodok ramly nugget kebab lontong pork babi bacon steak'.split(' '));
-/* Letters that differ between two words, counting a swap of two letters as one */
-function typoGap(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
- for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[a.length][b.length]}
-const foodHit=(m,t)=>{const x=foodText(m);return t.every(w=>x.includes(w))};
-function readSearch(q){let x=' '+q.toLowerCase().trim().replace(/\s+/g,' ')+' ';const by=[],note=[];SAME_AS.forEach(([p,w])=>x=x.replace(p,w));
- SEARCH_BY.forEach(([p,f,l])=>{const h=x.match(p);if(!h)return;const n=+h.slice(1).find(v=>/^\d/.test(v||''))||0;by.push(m=>f(m,n));note.push(l(n));x=x.replace(p,' ')});
- const w=x.split(/[\s,.!?&/()]+/).filter(Boolean),k=w.filter(y=>!FILLER.has(y));let t=k.length||by.length?k:w,miss=[],fixed=false;
- if(t.length&&!ML.some(m=>foodHit(m,t)))t=t.flatMap(y=>{if(ML.some(m=>foodHit(m,[y])))return[y];
-  const c=y.length>3&&!REAL_WORDS.has(y)?foodVocab().map(v=>[typoGap(y,v),v]).filter(([g,v])=>g<=(y.length>6?2:1)&&v[0]===y[0]).sort((a,b)=>a[0]-b[0])[0]:0;if(c){fixed=true;return[c[1]]}miss.push(y);return[]});
- const none=miss.length>0&&!t.length&&!by.length;if(miss.length&&!none)note.unshift(`No “${esc(miss.join(' '))}”. Similar foods`);else if(fixed)note.unshift(`Results for “${esc(t.join(' '))}”`);
- return{t,note,test:m=>!none&&foodHit(m,t)&&by.every(f=>f(m)),rank:m=>{if(!t.length)return 0;const n=nameText(m);return!t.every(y=>n.includes(y))?2:t.length>1&&!m.n.toLowerCase().includes(t.join(' '))?1:0}}}
-/* Says why a searched food is not in the list, instead of only "No match" */
-function hiddenNote(rs){const rej=elig(S.P).rej,h=ML.filter(m=>rej[m.id]&&rs.test(m));if(!h.length)return'';
- const w=[...new Set(h.map(m=>({allergen:'allergies',unknown:'allergies',diet:'diet',dislike:'dislikes'})[rej[m.id]]))],m=h[0],i=m.c==='b'?0:m.c==='s'&&S.plan.days[wd()][3]?3:1;
- return`<section class="card tc" id="food-hidden"><p><b>${h.length} ${h.length===1?'food':'foods'} hidden</b> by your ${w.length>1?w.slice(0,-1).join(', ')+' and '+w.at(-1):w[0]}.</p><button class="lk" data-a="inspect-food" data-v="${m.id}" data-i="${i}">See why</button></section>`}
-/* Searches the food list cannot answer: say so and point to the right place */
-const SEARCH_TIPS=[[/\b(no|without|tanpa)\s+\S|\S\s*-?free\b/i,'food-avoid','To avoid a food, set it in your profile.','prof','Open Profile'],
- [/\b(halal|spicy|pedas|sweet|manis|sedap|tasty)\b/i,'food-info','We don’t have halal or taste details. Please ask the seller.'],
- [/\b(health(y|ier)|sihat|diet|weight loss|lose weight|kurus(kan)?|turun(kan)? berat|naik(kan)? berat|gain weight|bulking|cutting|gym)\b/i,'food-goal','Your plan already picks foods for your goal.','plan','Open Plan']];
-function elist(){const tip=SEARCH_TIPS.find(([p])=>p.test(Q));if(tip)return`<section class="card tc" id="${tip[1]}"><p>${tip[2]}</p>${tip[3]?`<button class="lk" data-a="go" data-v="${tip[3]}">${tip[4]}</button>`:''}</section>`;
- const typed=!!Q.trim(),rs=readSearch(Q),fit=elig(S.P).out.filter(rs.test),rank=new Map(fit.map(m=>[m,rs.rank(m)]));
- const o=fit.filter(m=>(CF==='all'||m.c===CF)&&(!HF||!healthTags(m,S.P).some(x=>x[0]==='r'))).sort((a,b)=>rank.get(a)-rank.get(b)||foodSorters[foodSort](a,b)),cut=o.findIndex(m=>rank.get(m)===2),hid=typed?hiddenNote(rs):'';
- const row=(m,i)=>(i===cut&&i>0?'<p class="food-also">Also made with this</p>':'')+`<div class="li"><button class="li-b" data-a="meal" data-v="${m.id}">${tile(CI[m.c])}<span><b>${esc(m.n)}</b><small>${mline(m)}</small>${topTag(m,S.P)}</span></button><button class="go rnd" data-a="foodlog" data-v="${m.id}" aria-label="Log ${esc(m.n)}">${ic('plus',20)}</button></div>`;
- return`<div class="cnt"><b>${o.length} ${o.length===1?'food':'foods'}</b><select id="food-sort" aria-label="Sort foods">${Object.entries(foodSortLabels).map(([v,l])=>`<option value="${v}" ${foodSort===v?'selected':''}>${l}</option>`).join('')}</select></div>${typed&&rs.note.length&&(fit.length||hid)?`<p class="food-read" role="status">${rs.note.join(' · ')}</p>`:''}${o.length?`<section class="card list food-results">${o.slice(0,EXN).map(row).join('')}</section>${o.length>EXN?'<button class="btn s" style="margin-top:10px" data-a="more">Show more</button>':''}`:fit.length?`<section class="card tc"><p>${fit.length} ${fit.length===1?'food':'foods'} under other filters.</p><button class="lk" data-a="exall">Show all</button></section>`:hid?'':'<section class="card tc"><p>No match. Try a food or ingredient.</p></section>'}${hid}`}
+function elist(){const terms=Q.toLowerCase().trim().split(/\s+/).filter(Boolean);
+ const o=elig(S.P).out.filter(m=>(CF==='all'||m.c===CF)&&(!HF||!healthTags(m,S.P).some(x=>x[0]==='r'))&&terms.every(t=>searchAlias(m).includes(t))).sort(foodSorters[foodSort]);
+ return`<div class="cnt"><b>${o.length} foods</b><select id="food-sort" aria-label="Sort foods">${Object.entries(foodSortLabels).map(([v,l])=>`<option value="${v}" ${foodSort===v?'selected':''}>${l}</option>`).join('')}</select></div>${o.length?`<section class="card list food-results">${o.slice(0,EXN).map(m=>`<div class="li"><button class="li-b" data-a="meal" data-v="${m.id}">${tile(CI[m.c])}<span><b>${esc(m.n)}</b><small>${mline(m)}</small>${topTag(m,S.P)}</span></button><button class="go rnd" data-a="foodlog" data-v="${m.id}" aria-label="Log ${esc(m.n)}">${ic('plus',20)}</button></div>`).join('')}</section>${o.length>EXN?'<button class="btn s" style="margin-top:10px" data-a="more">Show more</button>':''}`:'<section class="card tc"><p>No match. Try another name.</p></section>'}`}
 const vExp=()=>`${headOf('explore-heading','Explore Foods','','empty',106)}${hero('','Find a food','',`<div class="srch">${ic('explore',20)}<input id="q" data-k="q" type="search" aria-label="Search foods" placeholder="Nasi, telur, roti…" value="${esc(Q)}"><button type="button" class="lk" data-a="clear-food-search" aria-label="Clear" ${Q?'':'hidden'}>${ic('x',18)}</button></div>`,'t')}
  <div class="chs scroll">${[['all','All','grid'],['b','Breakfast','sunrise'],['ld','Meals','bowl'],['s','Snacks','cup']].map(([v,l,i])=>`<button class="ch ${CF===v?'on':''}" data-a="cf" data-v="${v}" aria-pressed="${CF===v}">${l}</button>`).join('')}${HNa(S.P).length?`<button class="ch ${HF?'on':''}" data-a="hf" aria-pressed="${HF}">${ic('health',17)}Healthy for me</button>`:''}</div>
- <div id="elist">${elist()}</div><button class="lk" data-a="inspect-food">${ic('checklist',20)} Does a food fit my plan?</button><button class="lk" data-a="logown">${ic('pencil',20)} Type my own meal</button>${EST}`;
+ <div id="elist">${elist()}</div><button class="lk" data-a="inspect-food">${ic('checklist',20)} Does a food fit my plan?</button>${EST}`;
 
 /* ===== PROGRESS ===== */
 function achievementSheet(s){const b=achievements()[s.i],a=ACHS[s.i],one=b.th.length===1;
@@ -1918,11 +1896,11 @@ function vProg(){
 const shead=t=>`<div class="sh-h"><h2 id="sh-t">${t}</h2><button class="lk x" data-a="close" aria-label="Close">${ic('x',20)}</button></div>`;
 function mealSheet(s){const m=MB[s.id],ids=s.d!=null?S.plan.days[s.d]:null,td=V==='app'&&ids&&s.d===wd(),lg=td?isLg(s.i,ids[s.i]):null,tg=healthTags(m,S.P);
  return shead(esc(m.n))+`<p class="mprice"><b>${rm(m.rm)}</b> <span class="mut">${esc(m.portion||'1 serving')}</span></p><div class="four"><div><b>${nutritionNumber(m.k)}</b>kcal</div><div><b>${nutritionNumber(m.p)} g</b>protein</div><div><b>${nutritionNumber(m.cb)} g</b>carbs</div><div><b>${nutritionNumber(m.f)} g</b>fat</div></div>
- ${m.unk?note(`<b>Allergens not confirmed.</b> ${m.al.length?'Contains '+m.al.map(a=>LB[a].toLowerCase()).join(', ')+'. ':''}Ask the seller.`):`<p><b>Allergens:</b> ${m.al.length?m.al.map(a=>LB[a]).join(', '):'none listed'}. If unsure, ask the seller.</p>`}${tg.length?`<div class="opts">${tg.map(x=>`<p><span class="tag ${x[0]}">${x[1]}</span> <span class="sm">${x[2]} ${HT_NAME[x[0]]}.</span></p>`).join('')}</div>`:''}
+ ${m.unk?note(`<b>Allergens not confirmed.</b> ${m.al.length?'Contains '+m.al.map(a=>LB[a].toLowerCase()).join(', ')+'. ':''}Ask the seller.`):`<p><b>Allergens:</b> ${m.al.length?m.al.map(a=>LB[a]).join(', '):'none listed'}</p>`}${tg.length?`<div class="opts">${tg.map(x=>`<p><span class="tag ${x[0]}">${x[1]}</span> <span class="sm">${x[2]} ${HT_NAME[x[0]]}.</span></p>`).join('')}</div>`:''}
  <details><summary>More details${ic('next',18)}</summary><ul class="tips sm"><li>${CN[m.c]}</li><li>Ingredients: ${m.ing.filter(Boolean).join(', ')||'not listed'}</li><li>Sodium: ${m.na} (estimate)</li>${ids?whyL(m,ids).map(x=>`<li>${x}</li>`).join(''):'<li>Matches your allergy, diet and dislike choices.</li>'}${m.trust?`<li>Nutrition data: ${m.trust}</li>`:''}${m.source?`<li><a href="${m.source}" target="_blank" rel="noopener">Nutrition reference</a></li>`:''}<li>Prices and nutrition are estimates.</li></ul></details>
  <div class="sheet-foot">${lg?note(`${ic('ok',18)} Logged for ${rm(lg.rm)}`,`<button class="pill" data-a="unlog" data-v="${ids[s.i]}" data-i="${s.i}">Remove</button>`,'k'):td?`<button class="btn" data-a="quicklog" data-v="${m.id}" data-i="${s.i}">Log Meal, ${rm(m.rm)}</button>`:!ids?`<button class="btn" data-a="foodlog" data-v="${m.id}">Log Meal</button>`:''}${ids&&!lg?`<button class="btn ${td?'s':''}" data-a="swap" data-i="${s.i}" data-d="${s.d}">${ic('swap',20)} Swap Meal</button>`:''}${td&&!lg?`<button class="lk" data-a="log" data-v="${m.id}" data-i="${s.i}">I paid a different price</button>`:''}${ids&&!td&&V==='app'?`<button class="lk" data-a="foodlog" data-v="${m.id}">Log this for today</button>`:''}</div>`}
 function addSheet(s){return shead('Add Meal')+`<div class="srch in">${ic('explore',20)}<input id="add-q" type="search" aria-label="Search foods" placeholder="Nasi, telur, roti…" value="${esc(s.q||'')}"></div><div id="add-list" class="opts">${addList(s.q||'')}</div><button class="btn s" data-a="logown">${ic('pencil',19)} Type my own meal</button>`}
-function addList(q){const rs=readSearch(q),t=rs.t,o=elig(S.P).out.filter(rs.test).sort((a,b)=>a.n.localeCompare(b.n));return o.slice(0,t.length?30:8).map(m=>`<button class="opt" data-a="foodlog" data-v="${m.id}">${tile(CI[m.c])}<span><b>${esc(m.n)}</b><small>${mline(m)}</small></span>${ic('plus',20)}</button>`).join('')||'<p class="mut tc">No match. Type your own meal instead.</p>'}
+function addList(q){const t=q.toLowerCase().trim().split(/\s+/).filter(Boolean),o=elig(S.P).out.filter(m=>t.every(x=>searchAlias(m).includes(x))).sort((a,b)=>a.n.localeCompare(b.n));return o.slice(0,t.length?30:8).map(m=>`<button class="opt" data-a="foodlog" data-v="${m.id}">${tile(CI[m.c])}<span><b>${esc(m.n)}</b><small>${mline(m)}</small></span>${ic('plus',20)}</button>`).join('')||'<p class="mut tc">No match. Type your own meal instead.</p>'}
 function reasonInspector(s){const ids=S.plan.days[s.d],m=MB[s.id],c=swapContext(s),o=swapDecision(c,m),bad=o.reasons.length;
  return shead('Does it fit?')+`<div class="f"><label for="why-food">Food</label><select id="why-food" data-why="id">${[...ML].sort((a,b)=>a.n.localeCompare(b.n)).map(x=>`<option value="${x.id}" ${x.id===s.id?'selected':''}>${esc(x.n)}</option>`).join('')}</select></div>
  <div class="two"><div class="f"><label for="why-day">Day</label><select id="why-day" data-why="d">${DAYS.map((d,i)=>`<option value="${i}" ${i===s.d?'selected':''}>${d}</option>`).join('')}</select></div><div class="f"><label for="why-slot">Replaces</label><select id="why-slot" data-why="i">${ids.map((id,i)=>`<option value="${i}" ${i===s.i?'selected':''}>${SL[i]}</option>`).join('')}</select></div></div>
@@ -1932,25 +1910,20 @@ function swapSheet(s){const c=swapContext(s),o=swapOptions(s),rec=rankSwaps(o,c.
  const b=x=>`<button class="opt swap-option ${s.selected===x.meal.id?'on':''}" aria-pressed="${s.selected===x.meal.id}" data-a="selectswap" data-v="${x.meal.id}">${tile(CI[x.meal.c])}<span><b>${esc(x.meal.n)}</b><small>${mline(x.meal)}</small></span>${x.labels?`<span class="tag" style="margin:0">${LBL[x.labels[0]]}</span>`:topTag(x.meal,S.P)}</button>`;
  const avail=(Math.round(S.P.bud*100)-c.base.cents+Math.round(MB[c.ids[s.i]].rm*100))/100;
  return shead('Swap '+SL[s.i].toLowerCase())+`<p class="mut">Now: ${esc(MB[c.ids[s.i]].n)}. Up to ${rm(Math.max(0,avail))} for this meal.</p>`+(o.length?`<div class="opts">${rec.map(b).join('')}</div>`:note('Nothing else fits your budget and food choices.'))+(rest.length?`<details ${rest.some(x=>x.meal.id===s.selected)?'open':''}><summary>More meals${ic('next',18)}</summary><div class="opts">${rest.map(b).join('')}</div></details>`:'')+`<button class="lk" data-a="inspect-food" data-i="${s.i}" data-d="${s.d}" data-v="${s.selected||c.ids[s.i]}">Check another food</button><div class="sheet-foot">${pick?`<p class="sm mut">New day: ${nutritionNumber(pick.stats.k)} kcal, ${nutritionNumber(pick.stats.p)} g protein. ${goalStatusText(pick.stats,c.target)}.</p>`:''}${o.length?`<button class="btn" data-a="doswap" ${pick?'':'disabled'}>${pick?`Swap · day total ${rm(pick.total)}`:'Pick a meal'}</button>`:'<button class="btn" data-a="budget-preview">Change budget</button>'}</div>`}
-function budgetSheet(s){const pv=s.preview,n=pv?.plan,pr=pv?.profile?.bud,cur=S.P.bud,q=[cur-5,cur-2,cur+2,cur+5].map(v=>+v.toFixed(2)).filter(v=>v>=1&&v<=1000),g=n?.days?gap(n,pv.profile,wd()):'';
- const need=n?.days?Math.ceil(Math.max(n.tr.minGoal||0,n.tr.minFull||0)*2)/2:0;
+function budgetSheet(s){const pv=s.preview,n=pv?.plan,pr=pv?.profile?.bud,cur=S.P.bud,sg=best(analyse(S.P)),g=n?.days?gap(n,pv.profile,wd()):'';
+ const need=n?.days?(sg??Math.ceil(Math.max(n.tr.minGoal||0,n.tr.minFull||0)*2)/2):0;
  const avg=p=>p.days.reduce((a,x)=>a+tot(x),0)/p.days.length;
- return shead('Daily budget')+`<div class="f"><label for="whatif-budget">RM per day</label><input id="whatif-budget" class="big" type="number" min=".01" max="1000" step=".01" inputmode="decimal" value="${esc(s.value||String(cur))}"></div><div class="chs bq">${q.map(a=>`<button class="ch ${pr===a?'on':''}" data-a="budget-quick" data-v="${a}">${r2(a)}</button>`).join('')}</div>
+ return shead('Daily budget')+`<div class="f"><label for="whatif-budget">RM per day</label><input id="whatif-budget" class="big" type="number" min=".01" max="1000" step=".01" inputmode="decimal" value="${esc(s.value||String(cur))}"></div><div class="chs bq">${budgetChoices(sg,s.value||cur,'budget-quick')}</div>
  <div id="budget-result" tabindex="-1" style="outline:0;display:grid;gap:12px">${pv?.error?`<p class="er" role="alert">${pv.error}</p>`:''}${n?.mode==='none'?note(n.why==='budget'?`Too low. The cheapest full day is ${rm(n.tr.minAny)}.`:'Too few meals match your food choices.','','e'):''}
  ${n?.days?`${g?note(g,need>pr?`<button class="pill" data-a="budget-quick" data-v="${need}">Try ${r2(need)}</button>`:''):note('Fits your goal','','k')}<p>Average day: ${rm(avg(S.plan))} now, <b>${rm(avg(n))}</b> new.</p><details><summary>See the new week${ic('next',18)}</summary>${n.days.map((ids,d)=>{const old=S.plan.days[d],ch=Math.max(old.length,ids.length)-ids.filter((id,i)=>id===old[i]).length;return`<div class="li"><div class="li-b"><span><b>${DAYL[d]} · ${rm(tot(ids))}</b><small>${ids.map(id=>esc(MB[id].n)).join(', ')}</small><small>${ch?ch+(ch===1?' meal changes':' meals change'):'No changes'}. ${goalStatusText(mealStats(ids),n.tr.T)}.</small></span></div></div>`}).join('')}</details>`:''}</div>
  <button class="btn" data-a="${n?.days?'budget-apply':'budget-run'}">${n?.days?`Use ${rm(pr)}`:'Preview meals'}</button><p class="foot">Your plan stays the same until you save.</p>`}
 function loggedMealsSheet(){const g=new Map();S.logs.forEach((log,i)=>{if(!g.has(log.d))g.set(log.d,[]);g.get(log.d).push({log,i})});
  const ds=[...g.keys()].sort().reverse();return shead('Meal History')+(!ds.length?`<div class="tc empty">${sisi('empty','big')}<p><b>No meals logged yet</b></p><p class="mut">Log one from Today and it will show here.</p></div>`:ds.map(d=>{const e=g.get(d),t=d===today()?'Today':new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
  return`<section><h3 class="hd">${t}<span>${rm(e.reduce((n,x)=>n+x.log.rm,0))}</span></h3>${e.reverse().map(({log,i})=>`<div class="li"><div class="li-b"><span><b>${esc(log.n)}</b><small>${SL[log.s]} · ${rm(log.rm)}</small></span></div><button class="lk er" data-a="remove-log" data-i="${i}" aria-label="Remove ${esc(log.n)}">Remove</button></div>`).join('')}</section>`}).join(''))}
-/* A typed or scanned meal has no ingredient list, so only its name is checked. */
-const ALW={egg:/\b(eggs?|telur|telor|mayo\w*|omelet\w*|kaya)\b/,dairy:/\b(milk|susu|cheese|keju|butter|mentega|yogh?urt|cream|krim|aiskrim|latte|milo|teh tarik|roti canai)\b/,peanut:/\b(peanuts?|satay|sate|gado|kacang(?! (panjang|kuda|hijau|merah|buncis|bendi|soya)))\b/,nuts:/\b(nuts?|cashews?|gajus|almonds?|badam|walnuts?|pistachios?|hazelnuts?|nutella|macadamias?|rendang)\b/,seafood:/\b(fish|ikan|prawns?|udang|shrimps?|crabs?|ketam|squid|sotong|tuna|sardin\w*|salmon|mackerel|belacan|bilis|anchov\w*|kerang|clams?|oysters?|tiram|keropok|laksa|tom ?yam|budu|cincalok|lobster)\b/,soy:/\b(soy\w*|tofu|tauhu|taufu|tempeh?|kicap|fucuk|miso|(nasi|mee|mi|bihun|kuey ?teow) goreng|fried (rice|noodles?))\b/,gluten:/\b(bread|roti|mee|mi|noodles?|maggi|pasta|spag\w*|burgers?|pizza|biscuits?|biskut|cookies?|cakes?|kek|buns?|pau|toast|sandwich\w*|donuts?|doughnuts?|pancakes?|waffles?|chapati|capati|naan|murtabak|karipap|curry puff|popiah|wraps?|ramen|udon|wantan|wonton|nuggets?|cucur|tepung|oats?|cereals?|kicap|(nasi|bihun) goreng|fried rice)\b/};
-function nameAllergens(text){const al=S.P.al.filter(a=>ALW[a]),t=' '+String(text).toLowerCase()+' ',nd=t.replace(/peanut butter|susu soya|(soy|soya|almond|oat|coconut) milk/g,x=>x.replace(/butter|susu|milk/,'')),known=ML.find(m=>{const n=m.n.split(/ \(|,/)[0].toLowerCase();return n.length>4&&t.includes(n)});
- return al.filter(a=>ALW[a].test(a==='dairy'?nd:t)||known?.al.includes(a)).map(a=>LB[a].toLowerCase())}
-const allergyAsk=a=>'This may contain '+a.join(' and ')+', which you are allergic to. If you did eat it, tap Log Meal again.';
 function logSheet(s){const m=elig(S.P).out.find(x=>x.id===s.v),sl=s.i!=null?Math.min(s.i,3):m?({b:0,ld:1,s:3}[m.c]):(h=>h<11?0:h<16?1:h<21?2:3)(new Date().getHours());
  return shead(m?esc(m.n):'My own meal')+`<input type="hidden" id="lm" value="${m?m.id:''}"><div id="log-other" class="f"><label for="ln">What did you eat?</label><input id="ln" maxlength="40"></div>
  <div class="two"><div class="f"><label for="lsl">Meal</label><select id="lsl">${['Breakfast','Lunch','Dinner','Snack'].map((t,i)=>`<option value="${i}" ${i==sl?'selected':''}>${t}</option>`).join('')}</select></div><div class="f"><label for="lc">Price (RM)</label><input id="lc" type="number" inputmode="decimal" step="0.01" min="0" max="100" value="${m?m.rm:''}"></div></div>
- ${s.extra?`<div class="f"><label for="ld">Day</label><select id="ld"><option value="${today()}">Today</option><option value="${dayBack(1)}">Yesterday</option></select></div>`:''}<div id="log-portions" class="f"><label for="lqty">Servings</label><input id="lqty" type="number" inputmode="decimal" step="any" min="0.25" max="10" value="1"><p id="lportion" class="sm mut"></p></div><p id="lest" class="sm mut" aria-live="polite"></p>${m?'':`<p class="sm mut">Only the name is checked for allergens.</p>${scanConfigured()?'<button class="lk" data-a="scanopen">Need calories? Use Scan Meal</button>':''}`}<p id="le" class="er" role="alert"></p><div class="sheet-foot"><button class="btn" data-a="savelog">Log Meal</button></div>`}
+ <div id="log-portions" class="f"><label for="lqty">Servings</label><input id="lqty" type="number" inputmode="decimal" step="any" min="0.25" max="10" value="1"><p id="lportion" class="sm mut"></p></div><p id="lest" class="sm mut" aria-live="polite"></p>${m?'':'<p class="sm mut">Not checked for allergens.</p>'}<p id="le" class="er" role="alert"></p><div class="sheet-foot"><button class="btn" data-a="savelog">Log Meal</button></div>`}
 function howSheet(){const t=(S.plan||PL)?.tr,used=[...usedRules(S.plan||PL),...adviceIds()];return shead('How meals are chosen')+`<p>SiswaDiet follows fixed rules. Same answers, same plan.</p><ul class="tips"><li><b>R1 Allergies:</b> unsafe meals are removed</li><li><b>R2 Diet:</b> only what you eat</li><li><b>R3 Dislikes:</b> skipped</li><li><b>R4 Budget:</b> a day never goes over</li><li><b>R5 Variety:</b> fewer repeats</li><li><b>R6 Goal:</b> closest to your calories and protein</li></ul>${t?`<p class="note k"><span>${t.ok} of ${t.all} meals fit you</span></p>`:''}
  <details><summary>All ${XR.length} rules${ic('next',18)}</summary>${t?`<p class="sm mut">${t.ok} of ${t.all} meals kept. Removed: ${(t.rej||{}).allergen||0} for allergens, ${(t.rej||{}).unknown||0} with unclear allergens, ${(t.rej||{}).diet||0} for diet, ${(t.rej||{}).dislike||0} disliked. ${nutritionNumber(t.n||0)} day combinations checked, ${nutritionNumber(t.fit||0)} fit your budget. Target: ${t.T.pro} g protein, ${t.T.kLo}–${t.T.kHi} kcal.${t.minGoal!=null?` Cheapest day that reaches it: ${rm(t.minGoal)}.`:''} Rules in bold were used for you.</p>`:''}${[['Meals and guidance',1,65],['Badges and challenges',66,71],['Ask Ubi',72,79],['Active',80,87],['Sleep',88,94],['Weight',95,101]].map(([h,a,b])=>`<h3 class="mt">${h}</h3><ul class="tips sm">${XR.slice(a-1,b).map(([id,x])=>{const on=used.includes(id);return`<li>${on?'<b>':''}${id}: ${esc(x)}${on?'</b>':''}</li>`}).join('')}</ul>`).join('')}</details><p class="foot">Prices and nutrition are estimates. Ask a doctor or dietitian about health conditions.</p>`}
 function scanSheet(s){const e=s.estimate,d=s.busy?'disabled':'';
@@ -1961,7 +1934,7 @@ function scanSheet(s){const e=s.estimate,d=s.busy?'disabled':'';
  <div class="two" ${e?'':'hidden'}><div class="f"><label for="scan-slot">Meal</label><select id="scan-slot" data-scan="slot">${['Breakfast','Lunch','Dinner','Snack'].map((l,i)=>`<option value="${i}" ${i===s.slot?'selected':''}>${l}</option>`).join('')}</select></div><div class="f"><label for="scan-cost">Price (RM)</label><input id="scan-cost" data-scan="cost" type="number" min="0" step=".01" inputmode="decimal" value="${esc(s.cost)}"></div></div>
  <button class="btn" data-a="scansave" ${e?'':'hidden disabled'}>Log Meal</button><p class="foot">Google Gemini reads your photo or text. Keep faces and IDs out. It can’t confirm allergens.</p>`}
 
-const shv=()=>`<div class="bk" data-a="bk"><div class="sheet ${sheet.seen?'':'open'}" role="dialog" aria-modal="true" aria-labelledby="sh-t"><i class="grab" aria-hidden="true"></i>${{meal:mealSheet,swap:swapSheet,log:logSheet,scan:scanSheet,reminders:remindersSheet,how:howSheet,why:reasonInspector,budget:budgetSheet,achievement:achievementSheet,logs:loggedMealsSheet,gap:gapSheet,data:dataSheet,add:addSheet,weight:weightSheet,weights:weightsSheet,finish:finishSheet,manual:manualSheet,act:actSheet,sleep:sleepSheet,hywater:hyWaterSheet}[sheet.t](sheet)}</div></div>`;
+const shv=()=>`<div class="bk" data-a="bk"><div class="sheet ${sheet.seen?'':'open'}" role="dialog" aria-modal="true" aria-labelledby="sh-t"><i class="grab" aria-hidden="true"></i>${{meal:mealSheet,swap:swapSheet,log:logSheet,scan:scanSheet,reminders:remindersSheet,how:howSheet,why:reasonInspector,budget:budgetSheet,achievement:achievementSheet,logs:loggedMealsSheet,gap:gapSheet,data:dataSheet,add:addSheet,weight:weightSheet,weights:weightsSheet,finish:finishSheet,manual:manualSheet,act:actSheet,sleep:sleepSheet,guide:guideSheet,hywater:hyWaterSheet}[sheet.t](sheet)}</div></div>`;
 /* What is on screen, how deep it is, and its class. Depth 0 has no back button. */
 const vRetry=()=>`<div class="full">${sisi('empty','big')}<h1 tabindex="-1">Couldn’t load your data</h1><p class="mut" role="alert">Your saved data is safe. Check your internet, then try again.</p><button class="btn" data-a="retryload">Try again</button><button class="lk" data-a="exit">Log out</button></div>`;
 const page=()=>({load:vLoad,retry:vRetry,auth:vAuth,welcome:vWel,wiz:vWiz,rev:vRev,ana:vAna,res:vRes,app:()=>({home:vHome,plan:vPlan,explore:vExp,prog:vProg,prof:vProf,active:vActive,sleep:vSleep,chat:vChat,hydro:vHydro,hydrohist:vHyHist,hydroset:vHySet}[tab])()}[V])();
@@ -2150,13 +2123,118 @@ function thin(segs){const n=segs.reduce((a,g)=>a+g.length,0),k=Math.max(1,Math.c
 const thick=r=>(r||[]).map(g=>{const o=[];for(let i=0;i<g.length;i+=2)o.push([g[i]/1e5,g[i+1]/1e5]);return o});
 const weekActs=()=>{const w=weekDates();return acts().filter(x=>w.includes(x.d))};
 const actLine=a=>[a.m?km(a.m)+' km':'',hm(a.s/60),a.m&&a.type!=='ride'?pace(a.s,a.m)+' /km':''].filter(Boolean).join(' · ');
+let pickedProfile=null;
+/* Personal suggestions use the existing profile and saved records. */
+function guideBox(icon,label,title,caption,advice,why,edit,action=''){
+ return `<section class="guide" aria-label="${esc(label)}"><div class="g-head">${ic(icon,18)}<b>${esc(label)}</b>${edit}</div>
+ <h2>${esc(title)}</h2><div class="g-caption">${esc(caption)}</div>
+ <p>${esc(advice)}</p>${action}
+ <details><summary>Why this suggestion?</summary><p>${esc(why)}</p></details></section>`
+}
+const guideEdit=(k,l='Edit')=>`<button class="lk" data-a="g-edit" data-v="${k}">${l} ${ic('pencil',15)}</button>`;
+function movePlan(k){
+ const p=S.P,f=facts(),begin=p.act==='sit'||p.ex==='none'||p.exf==='0';
+ const prior=acts().filter(a=>a.type===k&&a.d>=dayBack(28)&&a.d<today()&&a.s>=300).slice(0,5);
+ const mins=prior.map(a=>a.s/60).sort((a,b)=>a-b);
+ const usual=mins.length>=2?Math.round(mins[Math.floor((mins.length-1)/2)]/5)*5:0;
+ const base=begin?10:({lgt:15,mod:25,vry:30}[p.act]||15);
+ const easy=f.last<360||f.row>=3;
+ const opt=S.guide?.[k]||{};
+ const starter=k==='run'&&!usual;
+ const auto=usual?Math.max(5,Math.min(60,usual)):starter?Math.min(base,15):base;
+ const minutes=opt.minutes||auto,days=opt.days||({'1-2':2,'3-4':3,'5+':4}[p.exf]||3);
+ const todayMin=Math.floor(acts().filter(a=>a.d===today()&&a.type===k).reduce((n,a)=>n+a.s,0)/60);
+ const week=Math.floor(weekActs().filter(a=>a.type===k).reduce((n,a)=>n+a.s,0)/60);
+ const gpsRows=prior.filter(a=>!a.man&&a.m>0);
+ const distance=gpsRows.length>=2?gpsRows.reduce((n,a)=>n+a.m,0)/gpsRows.reduce((n,a)=>n+a.s,0)*minutes*60/1000:0;
+ return {p,f,easy,auto,usual,minutes,days,week,todayMin,prior,starter,distance};
+}
+function moveGuide(){
+ const k=recType,{p,f,easy,usual,minutes,days,week,todayMin,prior,starter,distance}=movePlan(k);
+ const label=k==='run'?(starter?'Run / walk':'Run'):k==='walk'?'Brisk walk':'Cycle';
+ const goal=currentGoal(p.goal),done=todayMin>=minutes,complete=week>=minutes*days;
+ const low=goal==='light'&&p.h>0&&p.w>0&&p.w/((p.h/100)**2)<18.5;
+ const plan={light:'For your weight goal, focus on a repeatable pace before adding distance.',gain:'Keep this session comfortable and leave energy for strength training.',muscle:'For your muscle goal, keep cardio easy between strength sessions.',maintain:'Choose a pace that leaves you able to talk.'};
+ let title=label+' · '+minutes+' min',advice=plan[goal]||plan.maintain;
+ if(starter)advice='Begin with walking. Add short, easy jogs only if comfortable.';
+ if(todayMin>0)advice=todayMin+' min logged today. '+(done?'You’ve met your session target.':(minutes-todayMin)+' min left if you feel up to it.');
+ if(complete)advice='You’ve reached your weekly target. Take a break or move for enjoyment.';
+ if(low){title='Review your goal';advice='Your profile weight is low for your height. Review your weight goal with a clinician before aiming to lose weight.';}
+ if(easy){title=f.row>=3?'Rest day':'Take it easy';advice=f.row>=3?'You logged three hard days in a row. Take a rest day before your next hard session.':'You logged '+hm(f.last)+' last night. Rest or try a short easy walk instead of a hard session.'}
+ const metric=low?'Check your profile':easy?'Your usual target is unchanged':week+' / '+(minutes*days)+' min · '+days+(days===1?' day':' days')+' a week'+(distance?' · About '+distance.toFixed(1)+' km per session':'');
+ const why=[LB[p.act]||'Activity level unspecified',GN()].join(' · ')+'. '+(S.guide?.[k]?.minutes?'You set this session length.':usual?'Based on '+prior.length+' recent sessions in the past four weeks.':'This is a starting estimate. Log two sessions of at least five minutes to tailor it.')+' '+minutes+' min × '+days+' days per week. '+(distance?'Distance uses your recorded pace. ':'')+'Your weight alone does not determine a safe pace. This tracks actual minutes for this activity, separate from overall weekly activity.';
+ return guideBox(TY[k][1],easy?'Recovery':'Your weekly plan',title,metric,advice,why,guideEdit(k),easy&&k!=='walk'&&f.row<3?'<button class="lk" data-a="x-type" data-v="walk">Switch to walking</button>':'');
+}
+function nightPlan(){
+ const age=Number(S.P.age),band=age>=65?'7–8 hours':age>=61?'7–9 hours':'at least 7 hours';
+ const entries=sleeps().filter(x=>x.d>=dayBack(6)&&x.d<=today());
+ const wake=S.guide?.wake||(entries.length>=3?bedAvg(entries.map(x=>({b:x.w}))):'07:00');
+ const duration=Math.min(age>=65?480:540,S.guide?.duration||480);
+ const bed=hyHM((hyToMin(wake)+1440-duration)%1440);
+ return {age,band,entries,wake,duration,bed};
+}
+function nightGuide(){
+ const {age,band,entries,wake,duration,bed}=nightPlan(),f=facts(),pattern=S.P.sleep;
+ const typical=({'<6':'under 6 hours',lt6:'under 6 hours','6-7':'6–7 hours','7-8':'7–8 hours','8+':'8+ hours',gt8:'8+ hours',irr:'an irregular schedule'})[pattern];
+ const gap=duration-Math.round(f.avg);
+ let advice=typical?'Your profile reports '+typical+'. ':'';
+ advice+=['<6','lt6','6-7'].includes(pattern)?'Try going to bed 15 minutes earlier tonight.':'Log three nights this week for advice based on your routine.';
+ if(f.n>=3){
+  const usual=bedAvg(entries),earlier=t12(hyHM((hyToMin(usual)+1425)%1440));
+  advice=gap>0?'Your '+f.n+'-night average is '+hm(gap)+' short of your target. Try '+earlier+' tonight, 15 minutes earlier than usual.':'You averaged '+hm(f.avg)+' over '+f.n+' nights. Keep your wake-up time consistent if you feel rested.';
+  if(f.avg>540)advice='You averaged '+hm(f.avg)+'. If you still feel tired, check in with a clinician.';
+  else if(f.spread>90)advice='Your bedtimes vary by '+hm(f.spread)+'. Start by keeping your wake-up time close to '+t12(wake)+' each day.';
+  if(f.short3)advice='You logged three nights under six hours. Make time for rest tonight. If this continues, speak to your campus clinic.';
+ }
+ const why='At age '+age+', the CDC recommends '+band+' per night. '+(S.guide?.wake?'You chose this wake-up time.':entries.length>=3?'Wake time uses your recent average.':'7 am is an editable starting point.')+' The suggested bedtime counts back from wake time. Logged times estimate time in bed, not sleep quality.';
+ return guideBox('moon','Tonight’s plan','Bed by '+t12(bed),'Wake at '+t12(wake)+' · '+hm(duration)+' in bed',advice,why,guideEdit('sleep'));
+}
+function drinkGuide(){
+ const h=H().set,d=today(),g=hyGoal(d),ml=hySum(d),left=Math.max(0,g-ml),x=hySug();
+ const exercise=acts().filter(a=>a.d===d).reduce((n,a)=>n+a.s,0);
+ const z=nightPlan(),late=(hyMin()-hyToMin(z.bed)+1500)%1440<60+z.duration;
+ const portion=Math.min(left,h.fav||250);
+ let advice=exercise>=300?'You logged '+hm(exercise/60)+' of activity today. Take a water break if thirsty.':h.hot?'Carry water outdoors and take breaks in the shade.':'Keep a bottle handy between classes. Spread drinks throughout the day.';
+ if(late)advice='It’s close to bedtime. Drink to thirst rather than trying to finish the whole amount now.';
+ if(!left)advice='You’ve reached your chosen target. No need to force extra water.';
+ if(x.ask||x.care)advice='Check your fluid goal with your clinician. Follow any prescribed limit, including after exercise.';
+ const caption=x.ask||x.care?'Your saved goal · '+hyAmt(g):left?late?'No need to catch up tonight':ml===0&&g!==x.ml?'Profile estimate · '+hyAmt(x.ml):'Next portion · '+hyAmt(portion)+' or less':'Daily goal · '+hyAmt(g);
+ const why=(x.ask||x.care?'Your profile includes a health or medication note.':x.a.map(([l,v])=>l+' '+hyAmt(v)).join(' + ')+' = '+hyAmt(x.ml)+' estimated. '+(g!==x.ml?'Your chosen goal is different. ':'')+'Portion size uses your favourite cup and what remains.')+' Food and other drinks also supply fluid. Workouts never raise your target automatically.';
+ return guideBox('drop','Hydro today',x.ask||x.care?'Follow your care plan':!left?'Goal reached':late?'Evening check-in':exercise>=300?'After your workout':h.hot?'Outdoors today':'Your drinking plan',caption,advice,why,'<button class="lk" data-a="go" data-v="hydroset">Adjust '+ic('next',16)+'</button>');
+}
+function guideSheet({k}){
+ const night=k==='sleep',z=night?nightPlan():movePlan(k);
+ return shead(night?'Sleep schedule':TY[k][0]+' target')+(night?`
+ <div class="f"><label for="gwake">Wake-up time</label><input id="gwake" type="time" value="${esc(z.wake)}"></div>
+ <div class="f"><label for="gtime">Time in bed</label><select id="gtime">${[420,435,450,465,480,495,510,525,540].filter(m=>z.age<65||m<=480).map(m=>`<option value="${m}" ${z.duration===m?'selected':''}>${hm(m)}</option>`).join('')}</select></div>
+ <p class="mut sm">Your bedtime reminder stays separate. Change it in Profile → Reminders.</p>`:`
+ <div class="two"><div class="f"><label for="gmin">Minutes each</label><input type="number" inputmode="numeric" id="gmin" min="5" max="120" value="${z.minutes}"></div>
+ <div class="f"><label for="gdays">Days a week</label><select id="gdays">${[1,2,3,4,5,6,7].map(d=>`<option value="${d}" ${d===z.days?'selected':''}>${d}</option>`).join('')}</select></div></div>
+ <p class="sm mut">Choose a comfortable starting point. Increase gradually when it feels manageable.</p>`)+`<p id="xe" role="alert" class="er"></p><button class="lk" data-a="g-reset">Use automatic suggestions</button><div class="sheet-foot"><button class="btn" data-a="g-save">Save target</button></div>`
+}
+function changeGuide(a){
+ if(sheet?.t!=='guide')return;
+ const k=sheet.k,g={...S.guide};
+ if(a==='g-reset'){if(k==='sleep'){delete g.wake;delete g.duration}else delete g[k]}
+ else if(k==='sleep'){
+  const wake=$('#gwake').value;if(!wake)return xe('Choose your wake-up time.');
+  g.wake=wake;g.duration=+$('#gtime').value;
+ }else{
+  const minutes=+$('#gmin').value,days=+$('#gdays').value;
+  if(!Number.isInteger(minutes)||minutes<5||minutes>120)return xe('Enter 5 to 120 whole minutes.');
+  g[k]={minutes,days};
+ }
+ S.guide=g;save();sheet=null;R();toast(a==='g-reset'?'Automatic suggestions restored':'Target saved');
+}
+
+
 function vActive(){
- if(!REC)try{const r=JSON.parse(localStorage.getItem(recKey()));if(r&&r.segs){REC=r;REC.watch=null;REC.wl=null;REC.auto=0;REC.msg='Paused. Tap Resume to carry on.'}}catch(e){}
+ if(!REC&&pickedProfile!==S.P&&recType==='run'&&(S.P.ex==='walk'||S.P.act==='sit'||S.P.ex==='none'||facts().last<360))recType='walk';if(!REC)try{const r=JSON.parse(localStorage.getItem(recKey()));if(r&&r.segs){REC=r;REC.watch=null;REC.wl=null;REC.auto=0;REC.msg='Paused. Tap Resume to carry on.'}}catch(e){}
  if(REC)return`${backBtn()}<section class="pc rec"><p class="pc-l">${TY[REC.type][0]}${REC.watch==null?' · Paused':''}</p><p class="pc-n" id="rec-t">${clock(recMs()/1000)}</p><div class="two"><div><b id="rec-d">${km(REC.d)}</b><span>km</span></div><div><b id="rec-p">${recPace()}</b><span>${REC.type==='ride'?'km/h':'min per km'}</span></div></div></section><p id="rec-m" class="tc sm mut" role="status">${esc(REC.msg||'')}</p><active-route id="rec-r" aria-label="Live activity map"><div class="rmap" style="width:100%">${routeSvg(REC.segs)}</div></active-route><div class="two">${REC.watch!=null?`<button class="btn s" data-a="x-pause">${ic('pause',20)} Pause</button>`:`<button class="btn s" data-a="x-resume">${ic('play',20)} Resume</button>`}<button class="btn" data-a="x-finish">Finish</button></div><p class="foot">${nativeTracker?'Keep Active running. Pause or finish to stop location tracking.':'Keep this screen visible. GPS pauses if you lock your phone or switch apps.'}</p>`;
  const w=weekActs(),m=w.reduce((a,x)=>a+(x.m||0),0),s=w.reduce((a,x)=>a+x.s,0),all=acts(),runs=all.filter(x=>x.type==='run'),mx=(l,k,min)=>{const v=l.map(x=>x[k]||0).filter(Boolean);return v.length?(min?Math.min:Math.max)(...v):0};
  const pb=[['Longest run',mx(runs,'m'),v=>km(v)+' km'],['Fastest 1 km',mx(runs,'b1',1),clock],['Fastest 5 km',mx(runs,'b5',1),clock],['Longest ride',mx(all.filter(x=>x.type==='ride'),'m'),v=>km(v)+' km']].filter(x=>x[1]);
  return`${backBtn()}${headOf('plain-heading','Active','','muscle',100)}${hero('This week',m?km(m)+' km':hm(s/60),`${w.length} ${w.length===1?'activity':'activities'}${m?' · '+hm(s/60):''}`)}
- <section class="card grp"><div class="chs seg" role="group" aria-label="Activity type">${['run','walk','ride'].map(k=>`<button class="ch ${recType===k?'on':''}" data-a="x-type" data-v="${k}" aria-pressed="${recType===k}">${ic(TY[k][1],19)}${TY[k][0]}</button>`).join('')}</div><button class="btn" data-a="x-start" ${gps()?'':'disabled'}>${ic('play',20)} Start</button><p class="sm mut">Start uses your location${nativeTracker?", even when locked":""}. Map tiles come from OpenStreetMap. Saved routes sync to your account.</p><button class="lk" data-a="x-manual">${ic('plus',20)} Add gym or sports</button></section>
+ <section class="card grp"><div class="chs seg" role="group" aria-label="Activity type">${['run','walk','ride'].map(k=>`<button class="ch ${recType===k?'on':''}" data-a="x-type" data-v="${k}" aria-pressed="${recType===k}">${ic(TY[k][1],19)}${TY[k][0]}</button>`).join('')}</div>${moveGuide()}<button class="btn" data-a="x-start" ${gps()?'':'disabled'}>${ic('play',20)} Start</button><p class="sm mut">Start uses your location${nativeTracker?", even when locked":""}. Map tiles come from OpenStreetMap. Saved routes sync to your account.</p><button class="lk" data-a="x-manual">${ic('plus',20)} Add gym or sports</button></section>
  ${tips('active')}
  ${pb.length?`<section class="grp">${smallHead('Personal bests')}<div class="card pbs">${pb.map(x=>`<div><b>${x[2](x[1])}</b><span>${x[0]}</span></div>`).join('')}</div></section>`:''}
  <section class="grp">${smallHead('History')}<div class="card list">${all.length?all.slice(0,ACN).map(a=>`<div class="li"><button class="li-b" data-a="x-act" data-v="${a.id}">${tile(TY[a.type][1])}<span style="flex:1"><b>${TY[a.type][0]}</b><small>${dayName(a.d)}</small><small>${actLine(a)}</small></span>${ic('next',18)}</button></div>`).join(''):'<p class="mut tc pad">No activities yet. Tap Start for your first one.</p>'}</div>${all.length>ACN?'<button class="btn s" data-a="x-more">Show more</button>':''}</section><p class="foot">Active is separate from your meals. It never changes your plan.</p>`}
@@ -2179,9 +2257,9 @@ const dayBack=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toLocaleD
 function bedAvg(l){let x=0,y=0;for(const s of l){const[h,m]=s.b.split(':').map(Number),a=(h*60+m)/1440*2*Math.PI;x+=Math.cos(a);y+=Math.sin(a)}let m=Math.round((Math.atan2(y,x)/(2*Math.PI)*1440+1440)%1440/5)*5%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
 function vSleep(){const l=sleeps(),n=l[0],wk=Array.from({length:7},(_,i)=>{const d=dayBack(6-i);return{d,s:l.find(x=>x.d===d)}}),got=wk.filter(x=>x.s),avg=got.length?got.reduce((a,x)=>a+x.s.m,0)/got.length:0;
  return`${backBtn()}${headOf('plain-heading','Sleep','','sleep',92)}${hero(n?(n.d===today()?'Last night':dayName(n.d)):'Last night',n?hm(n.m):'Not logged',n?t12(n.b)+' to '+t12(n.w):'Log when you slept and woke up')}
- <button class="btn" data-a="x-sleep">${ic('moon',20)} ${n&&n.d===today()?'Edit last night':'Log last night'}</button>
- ${got.length?`<section class="card grp"><div class="row sp"><h2>Last 7 nights</h2><span class="mut sm">Average ${hm(avg)}</span></div><div class="bars" role="img" aria-label="${wk.map(x=>dayName(x.d)+': '+(x.s?hm(x.s.m):'not logged')).join(', ')}"><i class="goal7"></i>${wk.map(x=>`<div><b>${x.s?(x.s.m/60).toFixed(1).replace('.0',''):''}</b><span class="${x.s?(x.s.m<420?'low':''):'no'}" style="height:${x.s?Math.min(100,x.s.m/6.6):2}px"></span><small>${x.d===today()?'<b class="now">Today</b>':new Date(x.d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short'})}</small></div>`).join('')}</div><p class="sm mut">Dashed line: 7 h · Usual bedtime ${t12(bedAvg(got.map(x=>x.s)))}</p></section>`:''}${tips('sleep')}
- ${l.length?`<section class="grp">${smallHead('History')}<div class="card list">${l.slice(0,14).map(s=>`<div class="li"><div class="li-b"><span><b>${hm(s.m)}</b><small>${dayName(s.d)} · ${t12(s.b)} to ${t12(s.w)}</small></span></div>${delBtn('sleep',s.d,'sleep on '+dayName(s.d))}</div>`).join('')}</div></section>`:''}<p class="foot">Most adults need 7 hours or more a night (CDC).</p>`}
+ ${nightGuide()}<button class="btn" data-a="x-sleep">${ic('moon',20)} ${n&&n.d===today()?'Edit last night':'Log last night'}</button>
+ ${got.length?`<section class="card grp"><div class="row sp"><h2>Last 7 nights</h2><span class="mut sm">Average ${hm(avg)}</span></div><div class="bars" role="img" aria-label="${wk.map(x=>dayName(x.d)+': '+(x.s?hm(x.s.m):'not logged')).join(', ')}"><i class="goal7" style="bottom:${23+nightPlan().duration/6.6}px"></i>${wk.map(x=>`<div><b>${x.s?(x.s.m/60).toFixed(1).replace('.0',''):''}</b><span class="${x.s?(x.s.m<nightPlan().duration?'low':''):'no'}" style="height:${x.s?Math.min(100,x.s.m/6.6):2}px"></span><small>${x.d===today()?'<b class="now">Today</b>':new Date(x.d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short'})}</small></div>`).join('')}</div><p class="sm mut">Your target · ${hm(nightPlan().duration)} · Usual bedtime ${t12(bedAvg(got.map(x=>x.s)))}</p></section>`:''}${tips('sleep')}
+ ${l.length?`<section class="grp">${smallHead('History')}<div class="card list">${l.slice(0,14).map(s=>`<div class="li"><div class="li-b"><span><b>${hm(s.m)}</b><small>${dayName(s.d)} · ${t12(s.b)} to ${t12(s.w)}</small></span></div>${delBtn('sleep',s.d,'sleep on '+dayName(s.d))}</div>`).join('')}</div></section>`:''}<p class="foot">CDC guidance for your age: ${nightPlan().band} per night.</p>`}
 function sleepSheet(){const n=sleeps()[0];return shead('Log sleep')+`<div class="two"><div class="f"><label for="xsb">Went to bed</label><input id="xsb" type="time" value="${n?n.b:'23:30'}"></div><div class="f"><label for="xsw">Woke up</label><input id="xsw" type="time" value="${n?n.w:'07:00'}"></div></div><div class="f"><label for="xsd">Woke up on</label><input id="xsd" type="date" max="${today()}" value="${today()}"></div><p id="xsm" class="tc" aria-live="polite"><b>${hm(sleepMin(n?n.b:'23:30',n?n.w:'07:00'))}</b></p><p class="er" id="xe" role="alert"></p><div class="sheet-foot"><button class="btn" data-a="x-savesleep">Save</button></div>`}
 
 /* ===== ADVICE RULES R83-R101 =====
@@ -2202,8 +2280,8 @@ const TIPS=[
  ['R94',['sleep'],'r',f=>f.short3,()=>'Three short nights in a row. Make sleep the priority tonight. If this keeps happening, talk to a doctor or your campus clinic.',()=>'You slept under 6 hours on each of the last 3 logged nights.',['R88']],
  ['R93',['sleep','active'],'',f=>f.last<360,()=>'You slept little last night. Keep today’s activity light, like a walk.',f=>'You slept '+hm(f.last)+' last night, under 6 hours.'],
  ['R87',['active'],'',f=>f.row>=3,()=>'Take a rest day. Your body gets stronger while it recovers.',f=>'You did hard activity '+f.row+' days in a row.',['R84','R86']],
- ['R85',['active'],'k',f=>f.min>=150,()=>'Weekly goal reached. Well done!',f=>f.min+' active minutes this week. The goal is 150.'+(f.hard?' Hard minutes count double (R83).':'')],
- ['R84',['active'],'',f=>f.any&&f.min<150,f=>(150-f.min)+' active minutes to go this week.',f=>f.min+' of 150 minutes so far.'+(f.hard?' Your '+f.hard+' hard minutes count double (R83).':'')+' Gym counts as strength, not minutes.'],
+ ['R85',['active'],'k',f=>f.min>=150,()=>'You reached 150 active minutes across all activities.',f=>f.min+' active minutes this week. The goal is 150.'+(f.hard?' Hard minutes count double (R83).':'')],
+ ['R84',['active'],'',f=>f.any&&f.min<150,f=>(150-f.min)+' active minutes left across all activities.',f=>f.min+' of 150 minutes so far.'+(f.hard?' Your '+f.hard+' hard minutes count double (R83).':'')+' Gym counts as strength, not minutes.'],
  ['R86',['active'],'',f=>f.recent&&!f.gym,()=>'Try some strength training this week, like push-ups or the gym.',()=>'No gym in the last 7 days. WHO suggests strength training 2 days a week.'],
  ['R88',['sleep'],'',f=>f.n>=3&&f.avg<420,f=>'Try going to bed '+(420-f.avg>45?'an hour':'30 minutes')+' earlier.',f=>'Your average is '+hm(f.avg)+' over '+f.n+' nights, under 7 hours.'],
  ['R89',['sleep'],'k',f=>f.n>=3&&f.avg>=420&&f.avg<=540,()=>'You are getting enough sleep. Keep it up.',f=>'Your average is '+hm(f.avg)+' over '+f.n+' nights, between 7 and 9 hours.'],
@@ -2218,7 +2296,7 @@ const TIPS=[
 function advise(page){const f=facts(),hit=TIPS.filter(t=>{try{return t[3](f)}catch(e){return false}}),off=new Set(hit.flatMap(t=>t[6]||[]));
  return hit.filter(t=>!off.has(t[0])&&(!page||t[1].includes(page))).map(t=>({id:t[0],k:t[2],text:t[4](f),why:t[5](f),btn:t[7],f}))}
 const adviceIds=()=>{const a=advise();return[...a.map(x=>x.id),...(a[0]?.f.hard?['R83']:[]),...SEEN]};
-const tips=page=>advise(page).slice(0,3).map(x=>`<details class="note tip ${x.k}"><summary><span>${x.text}</span><em>Why?</em></summary><p><b>${x.id}.</b> ${esc(x.why)}</p>${x.btn?`<button class="go" data-a="${x.btn[0]}" data-v="${x.btn[1]}">${x.btn[2]}</button>`:''}</details>`).join('');
+const tips=page=>advise(page).filter(x=>!(page==='sleep'&&['R88','R89','R92','R94','R93','R90'].includes(x.id))&&!(page==='active'&&['R87','R93'].includes(x.id))).slice(0,3).map(x=>`<details class="note tip ${x.k}"><summary><span>${x.text}</span><em>Why?</em></summary><p><b>${x.id}.</b> ${esc(x.why)}</p>${x.btn?`<button class="go" data-a="${x.btn[0]}" data-v="${x.btn[1]}">${x.btn[2]}</button>`:''}</details>`).join('');
 
 /* ===== ASK UBI: tapped questions are answered by the rules, typed questions by AI ===== */
 const CHAT_ENDPOINT='__PUBLIC_CHAT_ENDPOINT__';
@@ -2405,6 +2483,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  if(a==='exit'||a==='reset'){if(a==='exit'){if(REC){recPause();REC=null}FROM='home';CH={m:[],busy:false,all:true,draft:''}}return}
  if(a==='go'&&V==='app'&&MAIN[tab]&&!MAIN[v])FROM=tab;
  if(menuOn&&a!=='x-menu')setMenu(false,0,a==='go');
+ if(a==='g-edit')return open2(t,{t:'guide',k:v});
+ if(a==='g-save'||a==='g-reset')return changeGuide(a);
  if(!a.startsWith('x-'))return;
  if(a==='x-menu')return setMenu(!menuOn,e.detail===0);
  if(a==='x-weight')open2(t,{t:'weight'});else if(a==='x-weights')open2(t,{t:'weights'});
@@ -2412,7 +2492,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
   const lw=(weights().filter(x=>x.d!==d).pop()||{}).w||S.P.w,dw=lw?Math.round((w-lw)*10)/10:0;if(lw&&Math.abs(dw)>lw*.1&&sheet.sure!==w){sheet.sure=w;return xe('That is '+Math.abs(dw)+' kg '+(dw>0?'more':'less')+' than before. If it is right, tap Save again.')}
   if(store('weights').some(x=>x.d===d))fired('R96');S.weights=store('weights').filter(x=>x.d!==d);S.weights.push({d,w});if($('#xwp').checked)S.P.w=w;save();sheet=null;R();toast('Weight saved')}
  else if(a==='x-useweight'){const w=weights().pop(),o=S.P.w;if(!w)return;S.P.w=w.w;save();R();toast('Profile weight updated','',()=>{S.P.w=o})}
- else if(a==='x-type'){recType=v;R()}
+ else if(a==='x-type'){recType=v;pickedProfile=S.P;R()}
  else if(a==='x-start'){if(REC)return;REC={type:recType,t:Date.now(),d:0,ms:0,at:0,on:false,segs:[],watch:null,msg:''};recOn();foc=1;R()}
  else if(a==='x-pause'){recPause();REC.msg='';R()}
  else if(a==='x-resume'){recOn();R()}
@@ -2484,7 +2564,7 @@ function vHydro(){const s=H().set;if(!s.done)return vHySetup();const d=today(),m
  <section class="hy-sum" aria-live="polite"><p class="hy-n"><b id="hy-n">${hyNum(ml)}</b> ${s.unit}</p><p>of <span id="hy-g">${hyAmt(g)}</span></p><p class="hy-r ${ml>=g?'ok':''}" id="hy-r">${hyLeftT(ml,g)}</p></section>
  <section class="hy-stage"><canvas class="hy-c" role="img" aria-label="Water bottle, ${Math.round(Math.min(100,hyPct(ml,g)))}% full"></canvas>${hyUbi()}<p class="hy-msg" id="hy-msg" role="status"></p></section>
  <section class="hy-quick" aria-label="Add water">${s.quick.map((q,i)=>`<button data-a="hy-add" data-v="${q}" class="${q===s.fav?'fav':''}" aria-label="Add ${hyAmt(q)}">${hyIc(q<200?'glass':q<400?'cup':'bottle')}<span>${hyAmt(q)}</span></button>`).join('')}<button data-a="hy-custom">${hyIc('plus')}<span>Custom</span></button></section>
- <div class="hy-last" id="hy-last">${hyLast()}</div>`}
+ <div class="hy-last" id="hy-last">${hyLast()}</div><div id="drink-guide">${drinkGuide()}</div>`}
 const HY_G=[1500,2000,2500,3000];let hyDraft=null;
 const hyStep=(id,v,l)=>`<div class="hy-step"><button data-a="hy-step" data-k="${id}" data-v="-1" aria-label="Less">${ic('minus',22)}</button><label class="sr" for="${id}">${l}</label><input id="${id}" type="number" inputmode="numeric" value="${v}" min="1"><i>ml</i><button data-a="hy-step" data-k="${id}" data-v="1" aria-label="More">${ic('plus',22)}</button></div>`;
 const hyChips=(a,cur,l,vals,f=x=>x)=>`<div class="chs hy-ch" role="group" aria-label="${l}">${vals.map(v=>`<button class="ch ${v===cur?'on':''}" data-a="${a}" data-v="${v}" aria-pressed="${v===cur}">${f(v)}</button>`).join('')}</div>`;
@@ -2803,7 +2883,7 @@ const HB=(()=>{
 let hyShow='',hyBusy=0,hyMT=0,hyCheer='',hyUT=0;
 function hyReact(k,ms=1600){const u=$('#app #hy-ubi');if(!u)return;clearTimeout(hyUT);u.className='hy-ubi '+k;hyUT=setTimeout(()=>{const x=$('#app #hy-ubi');if(x)x.className='hy-ubi hold'},ms)}
 function hySay(t,ms=3200){const m=$('#app #hy-msg');if(!m)return;clearTimeout(hyMT);m.textContent=t;m.classList.add('on');hyMT=setTimeout(()=>{const x=$('#app #hy-msg');if(x)x.classList.remove('on')},ms)}
-function hyAfter(add,was){const d=today(),l=$('#app #hy-last');if(l)l.innerHTML=hyLast();if($('#app #hy-g'))$('#app #hy-g').textContent=hyAmt(hyGoal(d));HB.change(add);const m=hySum(d),g=hyGoal(d);
+function hyAfter(add,was){const card=$('#drink-guide');if(card)card.innerHTML=drinkGuide();const d=today(),l=$('#app #hy-last');if(l)l.innerHTML=hyLast();if($('#app #hy-g'))$('#app #hy-g').textContent=hyAmt(hyGoal(d));HB.change(add);const m=hySum(d),g=hyGoal(d);
  if(add>0){hySound();const hit=was<g&&m>=g&&hyCheer!==d;if(hit){hyCheer=d;if(H().set.anim!=='off'&&!calm())setTimeout(()=>{if(tab==='hydro')HB.party()},520);hyReact('cheer',3400);hySay('Target reached. Nice work!')}else hyReact('thumb');if(hyNew){const n=hyNew;hyNew=null;setTimeout(()=>hySay('Badge earned: '+n),hit?3500:300)}else if(m>=Math.max(4000,g*1.5))hySay('That is a lot today. Drink slowly.',5000)}hyNew=null}
 /* A new day starts at local midnight, also when the app stays open or is reopened days later */
 let hyNight=0;function hyDawn(){clearTimeout(hyNight);if(V!=='app'||!tab.startsWith('hydro'))return;const n=new Date(),x=new Date(n);x.setHours(24,0,1,0);hyNight=setTimeout(hyCheck,Math.min(x-n,2147483000))}
@@ -2898,7 +2978,6 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  else if(a=='go'){go('app',v)}
  else if(a=='day'){day=+v;R()}
  else if(a=='hf'){HF=!HF;R()}
- else if(a==='exall'){CF='all';HF=false;EXN=12;R()}
  else if(a=='cf'){CF=v;EXN=12;R();$("[data-a='cf'][aria-pressed='true']")?.focus({preventScroll:true})}
  else if(a==='clear-food-search'){Q='';$('#q').value='';$('#elist').innerHTML=elist();$('#q').focus();t.hidden=true}
  else if(a==='achievement'){sheet={t:'achievement',i:I};R()}
@@ -2943,8 +3022,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
   const id=$('#lm').value,n=$('#ln').value.trim(),c=parseFloat($('#lc').value),s=+$('#lsl').value,extra=!!sheet.extra,servings=Number($('#lqty').value);
   if(id&&(!elig(S.P).out.some(meal=>meal.id===id)||!Number.isFinite(servings)||servings<.25||servings>10))return $('#le').textContent='Choose an available food and enter 0.25 to 10 servings.';
   if(!id&&!n)return $('#le').textContent='Pick a meal or type a name.';if(!Number.isFinite(c)||c<0||c>100)return $('#le').textContent='Enter the cost in RM, from 0 to 100.';
-  if(!id&&sheet.sure!==n){const a=nameAllergens(n);if(a.length){sheet.sure=n;return $('#le').textContent=allergyAsk(a)}}
-  const ld=$('#ld')?.value||today();if(!extra)S.logs=S.logs.filter(l=>l.extra||!(l.d==today()&&(s<3?l.s==s:l.s==3&&l.id==id)));S.logs.push({d:ld,s,id:id||null,n:id?MB[id].n:n,rm:+c.toFixed(2),chk:!!MB[id]&&!MB[id].unk,t:Date.now(),...(id?{servings,nutrition:scanTotals([{id,servings}])}:{}),...(extra?{extra:true}:{})});save();sheet=null;lock=performance.now()+400;const n3=new Set(S.logs.filter(l=>l.d==today()&&l.s<3).map(l=>l.s)).size;toast(ld!==today()?'Logged for yesterday':n3>=3?'All 3 meals logged!':'Logged for '+rm(c),ld===today()&&n3>=3?'celebrate':'meal',(l=>()=>{S.logs=S.logs.filter(x=>x!==l)})(S.logs.at(-1)));R()}
+  if(!extra)S.logs=S.logs.filter(l=>l.extra||!(l.d==today()&&(s<3?l.s==s:l.s==3&&l.id==id)));S.logs.push({d:today(),s,id:id||null,n:id?MB[id].n:n,rm:+c.toFixed(2),chk:!!MB[id]&&!MB[id].unk,t:Date.now(),...(id?{servings,nutrition:scanTotals([{id,servings}])}:{}),...(extra?{extra:true}:{})});save();sheet=null;lock=performance.now()+400;const n3=new Set(S.logs.filter(l=>l.d==today()&&l.s<3).map(l=>l.s)).size;toast(n3>=3?'All 3 meals logged!':'Logged for '+rm(c),n3>=3?'celebrate':'meal',(l=>()=>{S.logs=S.logs.filter(x=>x!==l)})(S.logs.at(-1)));R()}
  else if(a=='theme'){S.theme=S.theme=='dark'?'light':'dark';document.documentElement.dataset.theme=S.theme;save();R()}
  else if(a=='export'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));l.download='siswadiet-data.json';l.click()}
  else if(a=='exit'&&!t.disabled){t.disabled=true;Promise.allSettled([Promise.race([Promise.resolve(flush()),new Promise(r=>setTimeout(r,1500))]),stopPush()]).finally(()=>signOut(auth))}
@@ -2983,6 +3061,11 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('input',e=>{
  if(sheet?.t==='budget'&&e.target.id==='whatif-budget'){
+  for(const chip of document.querySelectorAll('#sh .bq [data-a=budget-quick]')){
+   const selected=Number(chip.dataset.v)===e.target.valueAsNumber;
+   chip.classList.toggle('on',selected);
+   chip.setAttribute('aria-pressed',String(selected));
+  }
   const b=$('#sh [data-a=budget-apply]');if(b&&e.target.value!==sheet.value){b.dataset.a='budget-run';b.textContent='Preview meals'}
  }
  const field=e.target.dataset.scan;
