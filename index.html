@@ -562,7 +562,10 @@ html[data-edge=hydro]{background:#cfecfa}:root[data-theme=dark][data-edge=hydro]
 #drink-guide{flex:none;margin-top:6px}
 #drink-guide .guide{background:var(--card)}
 #drink-guide .guide h2{font-size:20px}
-.hy-home>.v:has(#drink-guide){height:auto;min-height:min-content}
+.hy-home>.v:has(#drink-guide){flex:none;height:auto;min-height:0}
+/* The first screen is the number, bottle and cups. The suggestion sits just below it. */
+.hy-first{flex:none;display:flex;flex-direction:column;height:calc(var(--full) - 154px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:430px}
+.app.hy-home:has(#drink-guide){padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 
 </style>
 <style>
@@ -1069,23 +1072,33 @@ const score=(c,T,b)=>{let x=Math.min(c.p/T.pro,1.15)*50+(1-Math.min(1,Math.abs(c
 /* Rules used for a plan. Plans saved before the numbers were tidied up (R33-R97) are 26 higher. */
 function usedRules(pl){const t=pl?.tr;if(!t?.rules)return[];const P=pl.P||S.P,has=(a,x)=>(a||[]).some(v=>!x.includes(v));
  return[has(P.al,['none'])?'R1':'',P.diet&&P.diet!=='omni'?'R2':'',P.dl?.length?'R3':'','R4','R5','R6',...t.rules.filter(Boolean).map(r=>t.rv?r:'R'+(r.slice(1)-26))].filter(Boolean)}
-function build(P,past={}){const a=analyse(P);const rj={};Object.values(a.rej).forEach(r=>rj[r]=(rj[r]||0)+1);
+function build(P,past={},old=null){const a=analyse(P);const rj={};Object.values(a.rej).forEach(r=>rj[r]=(rj[r]||0)+1);
  const tr={rv:2,hc:1,rules:[...a.T.fr,TID[TIER(P.bud)]],all:ML.length,ok:a.out.length,rej:rj,T:a.T,n:a.n,minAny:a.minAny,minGoal:a.minGoal,minFull:a.minFull,sg:a.sg,maxK:a.maxK,maxP:a.maxP,fit:0};
  if(a.none)return{mode:'none',tr,why:'pool'};
  const cap=Math.round(P.bud*100),md=(a.T.kLo+a.T.kHi)/2,hc=(a.T.hn||[]).some(x=>x!=='meds'),near={good:true,score:true,lo:Math.min(Math.round(md*.99),a.T.kHi),hi:Math.min(a.T.kHi,Math.round(md*1.04))},rich=a.minFull!=null&&P.bud>=a.minFull-1e-9;let sr,pool=[],mode='full';
  /* Try the best kind of day first. With a health condition, days that pass the health check come before days that do not (R61 to R63). */
  const tries=(h)=>[...(rich?[{...near,macro:1,hc:h},{...near,hc:h}]:[]),{good:true,score:true,hc:h}];
- for(const o of [...(hc?[...tries(true),{good:false,score:true,hc:true,top:a.T.kHi*1.1},{good:false,score:true,hc:true}]:[]),...tries(false),{good:false,score:true,top:a.T.kHi*1.1},{good:false,score:true}]){sr=scan(a.p,a.T,P.bud,cap,o);pool=sr.cands;if(pool.length){tr.relaxedHealth=hc&&!o.hc;mode=o.good?'full':'partial';break}}
- tr.fit=sr.cnt;if(!pool.length)return{mode:'none',tr,why:'budget'};
+ const levels=[...(hc?[...tries(true),{good:false,score:true,hc:true,top:a.T.kHi*1.1},{good:false,score:true,hc:true}]:[]),...tries(false),{good:false,score:true,top:a.T.kHi*1.1},{good:false,score:true}];
+ /* For new meals (old = the plan being replaced), also look at the next group of days when the best group has too few different ones.
+    It never drops the health check or the calorie and protein targets to do this. */
+ const dayKey=ids=>[...ids].sort().join(),was=old?old.map(dayKey):[],wasSet=new Set(was),have=new Set();let first=null,lv=0,cnt=0;
+ for(const o of levels){if(first&&(o.good!==first.good||!!o.hc!==!!first.hc))break;
+  sr=scan(a.p,a.T,P.bud,cap,o);if(!sr.cands.length)continue;
+  if(!first){first=o;cnt=sr.cnt;tr.relaxedHealth=hc&&!o.hc;mode=o.good?'full':'partial'}else lv++;
+  if(!old){pool=sr.cands;break}
+  for(const c of sr.cands){c.key=dayKey(c.m.map(m=>m.id));if(have.has(c.key))continue;have.add(c.key);c.lv=lv;pool.push(c)}
+  const other=pool.filter(c=>!wasSet.has(c.key));if(other.length>=40&&new Set(other.flatMap(c=>c.m.slice(0,3).map(m=>m.id))).size>=10)break}
+ tr.fit=cnt;if(!pool.length)return{mode:'none',tr,why:'budget'};
  // Avoid choosing a substantially worse partial day just to avoid repeats.
  const shortfall=c=>Math.max(0,a.T.kLo-c.k,c.k-a.T.kHi)/a.T.kLo+Math.max(0,a.T.pro-c.p)/a.T.pro;
  if(mode==='partial'){
   const bestGap=pool.reduce((v,c)=>Math.min(v,shortfall(c)),Infinity);
-  pool=pool.filter(c=>shortfall(c)<=bestGap+.08);
+  pool=pool.filter(c=>shortfall(c)<=bestGap+(old?.2:.08));
  }
  const used={},days=[];let prev=new Set();for(let d=0;d<7;d++){let best,bs=-1e9;for(const c of pool){let s=score(c,a.T,P.bud);
    // In partial plans, avoid sacrificing large amounts of energy or protein for variety.
    if(mode==='partial')s-=360*shortfall(c);
+   if(old)s-=12*c.lv+(c.key===was[d]?1000:wasSet.has(c.key)?40:0);
    c.m.forEach(m=>{s-=14*(used[m.id]||0)+20*Math.min(past[m.id]||0,2);if(prev.has(m.id))s-=30;if((used[m.id]||0)>=2)s-=40});if(s>bs){bs=s;best=c}}
   best.m.forEach(m=>used[m.id]=(used[m.id]||0)+1);prev=new Set(best.m.map(m=>m.id));days.push(best.m.map(m=>m.id))}
  return{mode,days,tr,P:JSON.parse(JSON.stringify(P))}}
@@ -1253,13 +1266,22 @@ const thisWeek=()=>monOf(today());
 function pastMeals(pl){const o={};if(!pl?.days)return o;for(const [k,v] of Object.entries(pl.past||{}))if(v>=.6)o[k]=v/2;pl.days.flat().forEach(id=>o[id]=(o[id]||0)+1);return o}
 function replan(){const p=build(S.P,S.plan?.past);if(p.mode==='none'){gen();return false}p.wk=thisWeek();p.past=S.plan?.past||{};S.plan=PL=p;save();return true}
 /* Same rules and targets, but meals from recent plans score lower. In the same week, days that have passed (and today, once a meal is logged) stay. */
-function freshPlan(sameWeek){const old=S.plan,past=pastMeals(old),p=build(S.P,past);if(p.mode==='none')return null;
+function freshPlan(sameWeek){const old=S.plan,past=pastMeals(old),p=build(S.P,past,old.days);if(p.mode==='none')return null;
  const from=sameWeek?wd()+(S.logs.some(l=>l.d===today())?1:0):0,ok=new Set(elig(S.P).out.map(m=>m.id));if(from>6)return{late:true};
  for(let d=0;d<from;d++)if(old.days[d].every(id=>ok.has(id)))p.days[d]=[...old.days[d]];
  p.mode=p.days.every(ids=>goalGap(mealStats(ids),p.tr.T).every(g=>g===0))?'full':'partial';
  p.wk=thisWeek();p.past=past;p.prev=sameWeek?old.prev||null:{wk:old.wk,days:old.days};
+ if(p.days.every((x,d)=>d<from||[...x].sort().join()===[...old.days[d]].sort().join()))return{only:true};
  let all=0,same=0;for(let d=from;d<7;d++){const was=new Set(old.days.flat());p.days[d].forEach(id=>{all++;if(was.has(id))same++})}
  return{plan:p,from,repeats:all?same/all:0}}
+/* Everything the planner reads. If any of it changes, the week is made again. */
+const planInputs=P=>{try{const t=targets(P);return JSON.stringify([P.bud,t.kLo,t.kHi,t.pro,t.hn,elig(P).out.map(m=>m.id)])}catch(e){return''}};
+/* The app can raise the budget to make a plan possible. Remember the student's own number, and go back to it once it works again. */
+function raiseBudget(v){const own=S.budWas&&S.budWas.to===S.P.bud?S.budWas.from:S.P.bud;if(v>own)S.budWas={from:own,to:v,why:planInputs({...S.P,bud:0})};else delete S.budWas;S.P.bud=v;delete S.budBack}
+function ownBudget(){delete S.budBack;const w=S.budWas;if(!w)return;if(w.to!==S.P.bud){delete S.budWas;return}
+ if(w.why===planInputs({...S.P,bud:0}))return;
+ if(build({...S.P,bud:w.from}).mode==='full'){S.P.bud=w.from;S.budBack=1;delete S.budWas}}
+const budgetNote=()=>S.budBack?note(`Your budget is back to <b>${rm(S.P.bud)}</b> a day.`):S.budWas&&S.budWas.to===S.P.bud?note(`Your budget is now <b>${rm(S.P.bud)}</b>, up from ${rm(S.budWas.from)}. It goes back when your food choices allow it.`):'';
 /* A new week gets new meals by itself */
 function newWeek(){if(presenting||V!=='app'||!S.plan?.days||originalProfile)return;const w=thisWeek();if(!S.plan.wk){S.plan.wk=w;save();return}if(!(S.plan.wk<w))return;
  const n=freshPlan(false);if(!n?.plan){S.plan.wk=w;save();return}S.plan=PL=n.plan;save();return true}
@@ -1954,7 +1976,7 @@ const dayPills=()=>`<div class="days">${DAYS.map((l,i)=>`<button class="${i===da
 const mline=m=>`${rm(m.rm)} · ${nutritionNumber(m.k)} kcal`;
 function vRes(){const p=PL,P=S.P,t=p.tr,ce=Math.ceil((t.minAny||0)*2)/2;
  if(p.mode=='none')return`${headOf('plain-heading','Almost there','','empty',106)}${hero('','No full day found','','','t')}<section class="card"><p>${p.why=='pool'?'Too few meals match your food choices. Try removing a dislike.':`The cheapest breakfast, lunch and dinner cost ${rm(t.minAny)}.`}</p><p class="mut sm mt">Allergy rules are never relaxed.</p></section>${p.why=='budget'?`<button class="btn" data-a="setbudgen" data-v="${ce}">Use ${rm(ce)} a day</button>`:''}<button class="btn s" data-a="edit" data-v="4">Change budget</button><button class="btn s" data-a="edit" data-v="3">Change food choices</button>`;
- return`${headOf('plain-heading',p.mode=='partial'?'A plan that fits your budget':'Your meal plan is ready!','',p.mode=='partial'?'budget':'celebrate',106)}${hero(DAYL[day],rm(tot(p.days[day])),`of ${r2(P.bud)}`,dayPills())}${warns(P)}${gapNote(p,P,day)}
+ return`${headOf('plain-heading',p.mode=='partial'?'A plan that fits your budget':'Your meal plan is ready!','',p.mode=='partial'?'budget':'celebrate',106)}${hero(DAYL[day],rm(tot(p.days[day])),`planned of ${rm(P.bud)} budget`,dayPills())}${budgetNote()}${warns(P)}${gapNote(p,P,day)}
  <section class="card list">${p.days[day].map((id,i)=>mrow(id,i,day,'swap')).join('')}</section>${planReason(p,day)}${dayCheck(p.days[day],P)}
  <button class="btn" data-a="done">Start</button><details class="card"><summary>Why this plan?${ic('next',18)}</summary>${ruleNotes(P)||''}<button class="lk" data-a="how">See the rules</button></details>${EST}`}
 
@@ -1972,7 +1994,7 @@ function vHome(){const P=S.P,pl=S.plan,d=wd(),ids=pl.days[d],logs=S.logs.filter(
  <section class="grp">${smallHead('Today’s meals','<button class="lk" data-a="view-logs">Meal History</button>')}<div class="card list">${ids.map((id,i)=>mrow(id,i,d,'log',i===next)).join('')}</div></section>`}
 /* ===== PLAN: look ahead and swap ===== */
 function vPlan(){const ids=S.plan.days[day],b=S.P.bud,p=tot(ids),sp=S.logs.filter(l=>l.d===weekDates()[day]).reduce((n,l)=>n+Math.round(l.rm*100),0)/100,o=p>b;
- return`${headOf('week-heading','Meal Plan','','plan',106)}${hero(DAYL[day]+(day===wd()?', today':''),rm(p),`planned of ${rm(b)}${sp?`<br>${rm(sp)} spent`:''}`,`<span class="stat ${o?'bad':''}">${ic(o?'alert':'ok',16)}${o?'Over budget':'Within budget'}</span>`+dayPills())}<section class="card list" aria-label="${DAYL[day]} meals">${ids.map((id,i)=>mrow(id,i,day,'swap')).join('')}</section><button class="btn s" data-a="newmeals">${ic('refresh',20)} New meals</button>${planReason(S.plan,day)}${dayCheck(ids,S.P)}${EST}`}
+ return`${headOf('week-heading','Meal Plan','','plan',106)}${hero(DAYL[day]+(day===wd()?', today':''),rm(p),`planned of ${rm(b)}${sp?`<br>${rm(sp)} spent`:''}`,`<span class="stat ${o?'bad':''}">${ic(o?'alert':'ok',16)}${o?'Over budget':'Within budget'}</span>`+dayPills())}<button class="btn s" data-a="newmeals">${ic('refresh',20)} New meals</button><section class="card list" aria-label="${DAYL[day]} meals">${ids.map((id,i)=>mrow(id,i,day,'swap')).join('')}</section>${planReason(S.plan,day)}${dayCheck(ids,S.P)}${EST}`}
 /* ===== EXPLORE ===== */
 let EXN=12;const foodSortLabels={asc:'Cheapest',desc:'Priciest',cal:'Fewest kcal',caldesc:'Most kcal',name:'A to Z'};
 /* Malay and English names for the same food, used only by the food search boxes */
@@ -2023,7 +2045,7 @@ function elist(){const tip=SEARCH_TIPS.find(([p])=>p.test(Q));if(tip)return`<sec
  return`<div class="cnt"><b>${o.length} ${o.length===1?'food':'foods'}</b><select id="food-sort" aria-label="Sort foods">${Object.entries(foodSortLabels).map(([v,l])=>`<option value="${v}" ${foodSort===v?'selected':''}>${l}</option>`).join('')}</select></div>${typed&&rs.note.length&&(fit.length||hid)?`<p class="food-read" role="status">${rs.note.join(' · ')}</p>`:''}${o.length?`<section class="card list food-results">${o.slice(0,EXN).map(row).join('')}</section>${o.length>EXN?'<button class="btn s" style="margin-top:10px" data-a="more">Show more</button>':''}`:fit.length?`<section class="card tc"><p>${fit.length} ${fit.length===1?'food':'foods'} under other filters.</p><button class="lk" data-a="exall">Show all</button></section>`:hid?'':'<section class="card tc"><p>No match. Try a food or ingredient.</p></section>'}${hid}`}
 const vExp=()=>`${headOf('explore-heading','Explore Foods','','empty',106)}${hero('','Find a food','',`<div class="srch">${ic('explore',20)}<input id="q" data-k="q" type="search" aria-label="Search foods" placeholder="Nasi, telur, roti…" value="${esc(Q)}"><button type="button" class="lk" data-a="clear-food-search" aria-label="Clear" ${Q?'':'hidden'}>${ic('x',18)}</button></div>`,'t')}
  <div class="chs scroll">${[['all','All','grid'],['b','Breakfast','sunrise'],['ld','Meals','bowl'],['s','Snacks','cup']].map(([v,l,i])=>`<button class="ch ${CF===v?'on':''}" data-a="cf" data-v="${v}" aria-pressed="${CF===v}">${l}</button>`).join('')}${HNa(S.P).length?`<button class="ch ${HF?'on':''}" data-a="hf" aria-pressed="${HF}">${ic('health',17)}Healthy for me</button>`:''}</div>
- <div id="elist">${elist()}</div><button class="lk" data-a="inspect-food">${ic('checklist',20)} Does a food fit my plan?</button><button class="lk" data-a="logown">${ic('pencil',20)} Type my own meal</button>${EST}`;
+ <div id="elist">${elist()}</div><button class="lk" data-a="inspect-food">${ic('checklist',20)} Does a food fit my plan?</button>${EST}`;
 
 /* ===== PROGRESS ===== */
 function achievementSheet(s){const b=achievements()[s.i],a=ACHS[s.i],one=b.th.length===1;
@@ -2441,12 +2463,12 @@ function movePlan(k){
 }
 function moveGuide(){
  const k=recType,{p,f,easy,usual,minutes,days,week,todayMin,prior,starter,distance}=movePlan(k);
- const label=k==='run'?(starter?'Run / walk':'Run'):k==='walk'?'Brisk walk':'Cycle';
+ const label=k==='run'?'Run':k==='walk'?'Brisk walk':'Cycle';
  const goal=currentGoal(p.goal),done=todayMin>=minutes,complete=week>=minutes*days;
  const low=goal==='light'&&p.h>0&&p.w>0&&p.w/((p.h/100)**2)<18.5;
  const plan={light:'For your weight goal, focus on a repeatable pace before adding distance.',gain:'Keep this session comfortable and leave energy for strength training.',muscle:'For your muscle goal, keep cardio easy between strength sessions.',maintain:'Choose a pace that leaves you able to talk.'};
  let title=label+' · '+minutes+' min',advice=plan[goal]||plan.maintain;
- if(starter)advice='Begin with walking. Add short, easy jogs only if comfortable. '+(plan[goal]||plan.maintain);
+ if(starter)advice='Start with an easy pace and slow down whenever you need. '+(plan[goal]||plan.maintain);
  if(todayMin>0)advice=todayMin+' min logged today. '+(done?'You’ve met your session target.':(minutes-todayMin)+' min left if you feel up to it.');
  if(complete)advice='You’ve reached your weekly target. Take a break or move for enjoyment.';
  if(low){title='Review your goal';advice='Your profile weight is low for your height. Review your weight goal with a clinician before aiming to lose weight.';}
@@ -2857,10 +2879,10 @@ const hyLast=()=>{const e=hyE(today()),x=e[e.length-1];return x?`<span>Last drin
 const hyLeftT=(ml,g)=>ml>=g?'Target reached':hyAmt(hyLeft(ml,g))+' remaining';
 function vHydro(){const s=H().set;if(!s.done)return vHySetup();const d=today(),ml=hySum(d),g=hyGoal(d);
  return`${hyTop(`${ic('drop',22)}Hydro`,FROM,`<button class="hy-b" data-a="go" data-v="hydrohist" aria-label="History">${ic('history',24)}</button><button class="hy-b" data-a="go" data-v="hydroset" aria-label="Hydro settings">${ic('cog',24)}</button>`)}
- <section class="hy-sum" aria-live="polite"><p class="hy-n"><b id="hy-n">${hyNum(ml)}</b> ${s.unit}</p><p>of <span id="hy-g">${hyAmt(g)}</span></p><p class="hy-r ${ml>=g?'ok':''}" id="hy-r">${hyLeftT(ml,g)}</p></section>
+ <div class="hy-first"><section class="hy-sum" aria-live="polite"><p class="hy-n"><b id="hy-n">${hyNum(ml)}</b> ${s.unit}</p><p>of <span id="hy-g">${hyAmt(g)}</span></p><p class="hy-r ${ml>=g?'ok':''}" id="hy-r">${hyLeftT(ml,g)}</p></section>
  <section class="hy-stage"><canvas class="hy-c" role="img" aria-label="Water bottle, ${Math.round(Math.min(100,hyPct(ml,g)))}% full"></canvas>${hyUbi()}<p class="hy-msg" id="hy-msg" role="status"></p></section>
  <section class="hy-quick" aria-label="Add water">${s.quick.map((q,i)=>`<button data-a="hy-add" data-v="${q}" class="${q===s.fav?'fav':''}" aria-label="Add ${hyAmt(q)}">${hyIc(q<200?'glass':q<400?'cup':'bottle')}<span>${hyAmt(q)}</span></button>`).join('')}<button data-a="hy-custom">${hyIc('plus')}<span>Custom</span></button></section>
- <div class="hy-last" id="hy-last">${hyLast()}</div><div id="drink-guide">${drinkGuide()}</div>`}
+ <div class="hy-last" id="hy-last">${hyLast()}</div></div><div id="drink-guide">${drinkGuide()}</div>`}
 const HY_G=[1500,2000,2500,3000];let hyDraft=null;
 const hyStep=(id,v,l)=>`<div class="hy-step"><button data-a="hy-step" data-k="${id}" data-v="-1" aria-label="Less">${ic('minus',22)}</button><label class="sr" for="${id}">${l}</label><input id="${id}" type="number" inputmode="numeric" value="${v}" min="1"><i>ml</i><button data-a="hy-step" data-k="${id}" data-v="1" aria-label="More">${ic('plus',22)}</button></div>`;
 const hyChips=(a,cur,l,vals,f=x=>x)=>`<div class="chs hy-ch" role="group" aria-label="${l}">${vals.map(v=>`<button class="ch ${v===cur?'on':''}" data-a="${a}" data-v="${v}" aria-pressed="${v===cur}">${f(v)}</button>`).join('')}</div>`;
@@ -3243,7 +3265,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  else if(a=='next'){
   errs=val(step,S.P);
   if(Object.keys(errs).length){R();$('#vw .er')?.scrollIntoView({block:'center'});return}
-  if(originalProfile&&step<4&&!oneEdit){step++;go('wiz')}else if(profileEdit){const was=originalProfile,food=!!S.plan&&!!was&&['al','diet','dl','hn'].some(x=>!sameJ(was[x],S.P[x]));if(!oneEdit)S.sample=false;originalProfile=null;profileEdit=false;oneEdit=false;save();if(food){gen();return}go('app','prof');toast('Saved')}
+  if(originalProfile&&step<4&&!oneEdit){step++;go('wiz')}else if(profileEdit){const was=originalProfile,food=!!S.plan&&!!was&&(['al','diet','dl','hn'].some(x=>!sameJ(was[x],S.P[x]))||planInputs(was)!==planInputs(S.P));if(!oneEdit)S.sample=false;originalProfile=null;profileEdit=false;oneEdit=false;if(food)ownBudget();save();if(food){gen();return}go('app','prof');toast('Saved')}
   else if(reviewEdit){reviewEdit=false;save();go('rev')}
   else if(step<4){step++;S.setupStep=step;save();go('wiz')}
   else{S.setupStep=step;save();go('rev')}
@@ -3252,13 +3274,13 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  else if(a==='edit-all'){originalProfile=S.P;S.P=JSON.parse(JSON.stringify(originalProfile));profileEdit=true;reviewEdit=false;step=0;errs={};go('wiz')}
  else if(a=='profileedit'){sheet=null;originalProfile=S.P;S.P=JSON.parse(JSON.stringify(originalProfile));oneEdit=true;profileEdit=true;reviewEdit=false;step=+v;errs={};go('wiz')}
  else if(a=='edit'){sheet=null;reviewEdit=V=='rev'||V=='res';step=+v;errs={};go('wiz')}
- else if(a=='gen'){sheet=null;const m=missing();if(!m.length)gen();else{originalProfile=S.P;S.P=JSON.parse(JSON.stringify(originalProfile));oneEdit=true;profileEdit=true;reviewEdit=false;step=m[0];errs=val(step,S.P);go('wiz')}}
- else if(a=='setbudgen'){sheet=null;S.P.bud=+v;gen()}
+ else if(a=='gen'){sheet=null;const m=missing();if(!m.length){ownBudget();gen()}else{originalProfile=S.P;S.P=JSON.parse(JSON.stringify(originalProfile));oneEdit=true;profileEdit=true;reviewEdit=false;step=m[0];errs=val(step,S.P);go('wiz')}}
+ else if(a=='setbudgen'){sheet=null;raiseBudget(+v);gen()}
  else if(a=='goalbal'){S.P.goal='maintain';gen()}
- else if(a=='done'){day=wd();go('app','home')}
+ else if(a=='done'){if(S.budBack){delete S.budBack;save()}day=wd();go('app','home')}
  else if(a==='gap'){sheet={t:'gap',d:D};R()}
  else if(a==='data'){sheet={t:'data'};R()}
- else if(a==='newmeals'){const old=S.plan,n=freshPlan(true);if(!n)return toast('No other meals fit your budget and food rules.','empty');if(n.late)return toast('You get new meals tomorrow.','plan');
+ else if(a==='newmeals'){const old=S.plan,n=freshPlan(true);if(!n)return toast('No other meals fit your budget and food rules.','empty');if(n.late)return toast('You get new meals tomorrow.','plan');if(n.only)return toast('Only these meals fit your budget and food rules.','empty');
   S.plan=PL=n.plan;if(day<n.from)day=n.from;save();R();toast(n.repeats>.5?'Few foods fit your choices, so some repeat.':n.from>wd()?'New meals from tomorrow.':'New meals ready.','plan',()=>{S.plan=PL=old})}
  else if(a==='addmeal'){sheet={t:'add',q:''};R()}
  else if(a==='swapday'){day=wd();go('app','plan')}
@@ -3294,7 +3316,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
   if($('#whatif-budget').value!==sheet.value)return;
   const result=makeBudgetPreview(sheet.value);
   if(!result.plan?.days){sheet.preview=result;R();return}
-  S.P.bud=result.profile.bud;S.plan=result.plan;PL=result.plan;day=wd();save();go('app','plan');toast('Plan updated','plan');
+  S.P.bud=result.profile.bud;delete S.budWas;delete S.budBack;S.plan=result.plan;PL=result.plan;day=wd();save();go('app','plan');toast('Plan updated','plan');
  }
  else if(a==='scanopen'&&scanConfigured()){sheet={t:'scan',slot:1,cost:'',name:'',estimate:null,busy:false};R()}
  else if((a==='take63'||a==='gallery63')&&sheet?.t==='scan'&&!sheet.busy){$(a==='take63'?'#scan-file':'#scan-upload').click()}
