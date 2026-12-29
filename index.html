@@ -1786,33 +1786,6 @@ function makeBudgetPreview(value){
  const profile={...S.P,bud:budget};
  return {profile,plan:build(profile)};
 }
-function weeklyReview(logs,now=new Date()){
- const recent=Array.from({length:8},(_,i)=>{
-  const date=new Date(now);date.setDate(date.getDate()-i);
-  return {key:date.toLocaleDateString('en-CA'),day:(date.getDay()+6)%7};
- });
- const budget=Math.round(S.P.bud*100), complete=[];
- for(const date of recent){
-  const dayLogs=logs.filter(log=>log.d===date.key);
-  if(![0,1,2].every(slot=>dayLogs.some(log=>log.s===slot)))continue;
-  const logged=dayLogs.reduce((sum,log)=>sum+Math.round(log.rm*100),0);
-  const planned=mealStats((date.key<S.plan.wk&&S.plan.prev?.days||S.plan.days)[date.day]).cents;
-  complete.push({...date,logged,planned});
- }
- const over=complete.filter(item=>item.logged>budget);
- const advice=[];
- if(over.length){ /* only days still to come: the plan changes every Monday */
-  const seen=new Set(),day0=wd();
-  for(let day=day0;day<7;day++){let best=null;
-   for(const [i,id] of S.plan.days[day].entries()){if(day===day0&&isLg(i,id))continue;
-    const base=mealStats(S.plan.days[day]).cents;
-    for(const option of swapOptions({d:day,i})){const saving=(base-option.stats.cents)/100;
-     if(saving<.5||seen.has(option.meal.id)||(best&&best.saving>=saving))continue;
-     best={day,i,old:MB[id].n,meal:option.meal,saving}}}
-   if(best){seen.add(best.meal.id);advice.push(best)}}
- }
- return {complete,over,advice:advice.sort((a,b)=>b.saving-a.saving).slice(0,3)};
-}
 function updateLogEstimate(updateCost=false){
  const meal=MB[$('#lm').value],servings=Number($('#lqty').value);
  $('#log-portions').hidden=!meal;
@@ -2070,9 +2043,6 @@ const vExp=()=>`${headOf('explore-heading','Explore Foods','','empty',106)}${her
 /* ===== PROGRESS ===== */
 function achievementSheet(s){const b=achievements()[s.i],a=ACHS[s.i],one=b.th.length===1;
  return shead(b.name)+`<div class="row">${achievementEmblem(b.icon,'',b.l?(one?3:b.l):0)}<p>${b.desc}</p></div>${b.next&&!one?`<div><p class="mut sm">${Math.min(b.v,b.next)} of ${b.next}</p>${bar(b.v,b.next)}</div>`:''}<ul class="ach-tiers">${b.th.map((n,j)=>`<li class="ach-tier" data-on="${b.l>j}">${b.l>j?ic('ok',20):authIcon('lock',20)}<span><b>${one?(b.l?'Unlocked':'Locked'):achTier(a,j+1)}</b>${one?'':' · '+n+(b.unit?' '+achU(b.unit,n):'')}${b.l>j&&fmtD(b.rec.d&&b.rec.d[j+1])?' · '+esc(fmtD(b.rec.d[j+1])):''}</span></li>`).join('')}</ul>`}
-function weeklyReviewCard(){const {complete:c,over:o,advice:a}=weeklyReview(S.logs);
- const sum=c.reduce((n,x)=>n+x.logged,0)/100,own=c.length*S.P.bud,d=Math.round((own-sum)*100)/100;
- return`<details class="card"><summary>${ic('wallet',22)} Save money${ic('next',18)}</summary>${!c.length?'<p>Log breakfast, lunch and dinner for one day to see how your spending went.</p>':`<p><b>${d>=0?rm(d)+' under budget':rm(-d)+' over budget'}</b> in ${c.length===1?'your last full day':'your last '+c.length+' full days'}.</p>${o.length?(a.length?'<h3 class="mt">Cheaper meals this week</h3>'+a.map(x=>`<div class="li"><div class="li-b"><span><b>${esc(x.meal.n)}</b><small>${x.day===wd()?'Today':DAYL[x.day]}, instead of ${esc(x.old)}</small><small>Save ${rm(x.saving)}</small></span></div><button class="go" data-a="swap" data-d="${x.day}" data-i="${x.i}" data-v="${x.meal.id}">Swap</button></div>`).join(''):'<p class="mut mt">No cheaper swap fits your choices this week.</p>'):'<p class="mut mt">You are on track. No changes needed.</p>'}`}</details>`}
 /* ===== PROFILE ===== */
 function prefRows(P,act,mi=[]){const L=a=>(a||[]).filter(x=>x!='none').map(x=>LB[x]||x).join(', ')||'None';
  return[['prof','About me',[P.age&&P.age+' years',P.w&&P.w+' kg',P.h&&P.h+' cm',P.gen&&LB[P.gen],GN()].filter(Boolean).join(' · ')],['activity','My day',[LB[P.act],P.ex&&({strength:'Strength',cardio:'Cardio',sports:'Sports',walk:'Walking',other:'Other exercise',none:'No exercise'})[P.ex],P.exf&&P.exf!='0'&&P.exf+' days a week',P.sleep&&P.sleep.replace('<6','under 6')+' h sleep'].filter(Boolean).join(' · ')],['health','Allergies and health',L([...(P.al||[]),...(P.hn||[])])],['fork','Food',LB[P.diet]+(P.dl.length?' · No '+P.dl.map(x=>LB[x].toLowerCase()).join(', '):'')],['wallet','Budget',P.bud>0?rm(P.bud)+' a day':'']].map(([i,t,v],n)=>`<div class="li"><button class="li-b" data-a="${act}" data-v="${n}">${tile(i)}<span style="flex:1"><b>${t}</b><small class="val ${mi.includes(n)?'er':''}">${mi.includes(n)?'Missing':esc(v)}</small></span><span class="chev">${ic('next',18)}</span></button></div>`).join('')}
@@ -2213,7 +2183,6 @@ function vProg(){
  <section class="card spend-chart" aria-label="Spending by day">${days.map(({i,logged,spent})=>`<div class="spend-row ${i===wd()?'today':''} ${spent>budget?'over':''}" ${i===wd()?'aria-current="date"':''}>
  <span>${DAYS[i]}</span><div class="pb" aria-hidden="true"><i style="width:${spent/max*100}%;${spent>budget?'background:var(--err);':''}"></i></div>
  <span aria-label="${logged.length?rm(spent):'No meals logged'}">${rm(spent)}${spent>budget?`<small style="display:block">${rm(spent-budget)} over</small>`:''}</span></div>`).join('')}</section>
- ${weeklyReviewCard()}
  ${weightCard()}
  ${weeklyChallengesCard()}
  <section class="card progress-achievements" aria-labelledby="achievements-title"><div class="row sp"><h3 id="achievements-title">${ic('trophy',23)} Achievements</h3><span class="achievement-count">${unlockedCount} / ${totalTiers} earned</span></div>
