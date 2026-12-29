@@ -36,7 +36,8 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   // Both collaborators upload index.html. Reject known incomplete versions before Pages deployment.
   // Update these markers alongside intentional feature renames or removals.
   const required = ['function presentationAccess(', 'function moveGuide(', 'function nightGuide(',
-   'function drinkGuide(', 'function budgetChoices(', 'const FOOD_WORDS=', "['nuts','Tree nuts']"];
+   'function drinkGuide(', 'function budgetChoices(', 'const FOOD_WORDS=', "['nuts','Tree nuts']",
+   'function foodEvidence(', 'function targetGuide(', 'function planReason(', 'function allergyInfo(', 'const foodBasis='];
   const missing = required.filter(marker => !html.includes(marker));
   if(missing.length) throw Error('Possible outdated index.html. Merge your edits with the latest working version before publishing. Missing: '+missing.join(', '));
   const n=Number(process.env.GITHUB_RUN_NUMBER)+28;

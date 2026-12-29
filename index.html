@@ -566,6 +566,13 @@ html[data-edge=hydro]{background:#cfecfa}:root[data-theme=dark][data-edge=hydro]
 <style>
 .demo-strip{text-align:center;padding:5px 10px;color:var(--mut);font-size:12px;font-weight:600}
 .hy-home .demo-strip{flex-shrink:0}
+</style><style>
+.sd-why,.sd-reason p{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.sd-why summary{cursor:pointer;color:var(--pri);font-size:15px;font-weight:750;min-height:44px;line-height:1.4;padding:11px 0}
+.sd-why p,.sd-reason p{margin:0 0 10px;text-align:left}
+.sd-why a{color:var(--pri);text-decoration:underline}
+.sd-reason{padding:12px 16px 4px}
+.sd-reason p+details,.nutrition-card .sd-why{border-top:1px solid var(--bd);margin-top:12px}
 </style></head><body>
 <div id="update-slot" class="update-slot" hidden>
  <section class="update-card" aria-labelledby="update-title">
@@ -731,15 +738,102 @@ const MEALS=[['oat','Oats & banana','b',2.5,300,10,55,6,'gluten',0,'oats banana'
 ["sc-lowfat-yogurt", "Low-fat plain yogurt (1 cup)", "s", 3, 95, 7.9, 10.6, 2.3, "dairy", 1, "yogurt", "150 g cup", "", "Estimate (calculated from typical portions)"],
 ["sc-chickpea-tofu-cup", "Chickpeas & tofu cup", "s", 2.5, 191, 14.3, 21.1, 6.6, "soy", 0, "chickpea tofu", "70 g chickpeas, 100 g tofu", "", "Estimate (calculated from typical portions)"]
 ];
+// MyFCD 1997 food ID, edible weight basis per 100 g, kcal, protein, carbohydrate, fat, allergen tags.
+// Cost assumptions are for a student splitting groceries across batches, in RM per 100 g.
+const foodBasis={
+ rice:['Cooked rice','101014',130,2.3,30,.1,'',.35],
+ oats:['Dry rolled oats','101012',372,10.1,74.4,3.8,'gluten',1.2],
+ banana:['Pisang mas','106010',99,1.4,22.9,.3,'',.8],
+ tempeh:['Tempeh','103015',158,15.9,6.8,7.5,'soy',1.2],
+ tofu:['Fried tau-kua','103017',220,17,3.7,15.2,'soy',1.25],
+ lentil:['Dry lentils','103010',317,19.3,59.4,.2,'',1.4],
+ cabbage:['Cabbage','105017',22,1.6,3.4,.2,'',.5],
+ papaya:['Papaya','106066',35,1.5,7.1,.1,''],
+ watermelon:['Watermelon','106093',28,.6,6,.2,''],
+ cashew:['Plain cashews','104005',579,21.2,18.5,46.7,'nuts']
+};
+const recipes={
+ 'batch-oats':['Banana porridge','b',{oats:90,banana:100}],
+ 'batch-congee':['Lentil & rice porridge','b',{rice:160,lentil:70,cabbage:60}],
+ 'batch-tempeh':['Steamed tempeh & rice','ld',{rice:220,tempeh:150,cabbage:80}],
+ 'batch-tofu':['Tau-kua & cabbage rice','ld',{rice:200,tofu:150,cabbage:80}],
+ 'batch-dhal':['Red lentils & rice','ld',{rice:180,lentil:100,cabbage:100}],
+ 'batch-stew':['Lentil & cabbage stew','ld',{lentil:120,cabbage:120}],
+ 'batch-duo':['Tempeh & lentil bowl','ld',{tempeh:120,lentil:80,cabbage:80}]
+};
+const measures={oat:{oats:60,banana:80},ban:{banana:100},'fm-papaya':{papaya:140},'fm-watermelon':{watermelon:200},'cf-cashew-handful':{cashew:40},'cf-extra-rice-large':{rice:300}};
+for(const [id,[title,slot,parts]] of Object.entries(recipes)){
+ measures[id]=parts;
+ const cost=Object.entries(parts).reduce((sum,[k,g])=>sum+Math.round(foodBasis[k][7]*g),0);
+ MEALS.push([id,title+' (self-cooked)',slot,Math.ceil(cost/10)/10,0,0,0,0,'',0,'']);
+}
+for(const row of MEALS.filter(Boolean)){
+ const parts=measures[row[0]];
+ if(!parts)continue;
+ const keys=Object.keys(parts);
+ for(let j=0;j<4;j++)row[4+j]=+(keys.reduce((n,k)=>n+parts[k]*foodBasis[k][2+j],0)/100).toFixed(j?1:0);
+ row[8]=[...new Set(keys.map(k=>foodBasis[k][6]).filter(Boolean))].join(' ');
+ row[10]=keys.join(' ');
+ row[11]=keys.map(k=>parts[k]+' g '+foodBasis[k][0].toLowerCase()).join(', ');
+ row[12]='';row[13]='MyFCD 1997 · scaled by ingredient weight';
+ if(row[0]==='cf-cashew-handful')row[1]='Plain cashews (40 g)';
+}
 const MB={};MEALS.forEach(a=>MB[a[0]]={id:a[0],n:a[1],c:a[2],rm:a[3],k:a[4],p:a[5],cb:a[6],f:a[7],al:a[8].split(' ').filter(x=>x&&x!='unknown'),unk:a[8].includes('unknown'),lv:a[9],ing:a[10].split(' '),portion:a[11],source:a[12],trust:a[13]});
 const ML=Object.values(MB);
+// A seller's recipe and shared equipment cannot be inferred from a meal name.
+function checkIngredients(m){
+ const prompts=[
+ [/nasi-lemak|nasi-kerabu/,'Check sambal, anchovies, shrimp paste and peanut toppings.'],
+ [/laksa|ikan-bakar|rendang|nasi-kandar|gado-gado/,'Check the spice paste, stock, sauce and nut garnishes.'],
+ [/roti|capati|tosai/,'Check the dough or batter, ghee, egg and accompanying curry.'],
+ [/bandung|teh-o|milo/,'Check milk, malt, premixes and shared drink utensils.'],
+ [/goreng|fried/,'Check batter, seasoning, sauces and shared frying oil.'],
+ [/bubur|chicken-breast/,'Check the stock, marinade and toppings.']
+ ];
+ return prompts.find(([re])=>re.test(m.id))?.[1]||'Check side dishes, stock, sauces and cooking oil.';
+}
+for(const m of ML){
+ if(['fm-milo-ais','cf-roti-telur-dhal','fm-nasi-campur'].includes(m.id))m.unk=true;
+ if(m.id==='fm-milo-ais')m.al.push('gluten');
+ if(m.id==='cf-soy-milk-500')m.ing=['soy'];
+ if(m.id==='cf-dhal-extra-bowl')m.ing=['pulses'];
+ if(m.id==='fm-stir-fried-vegetables')m.ing=['vegetables','oil'];
+ if(m.id==='fm-karipap-curry-puff'){m.ing=['pastry','curry filling'];m.unk=true}
+ if(m.id==='fm-teh-o-kosong')m.ing=['tea','water'];
+ if(['fm-sirap-bandung','fm-teh-tarik','fm-milo-ais','cf-milk-500'].includes(m.id))m.ing=['milk'];
+ if(m.id==='fm-capati-with-dhal')m.ing=['wheat'];
+ m.review=m.unk?checkIngredients(m):'';
+ m.origin=measures[m.id]?'recipe':m.source?'reference':'estimate';
+}
+// Immutable record of legacy estimates. A catalogue row does not validate the nutrients.
+const legacyLines={"oat":604,"eggt":604,"nlk":604,"eggs":604,"tuns":604,"tofs":604,"pbt":604,"gyo":604,"rcd":604,"chr":605,"gcr":605,"tem":605,"efr":605,"dal":605,"fsh":605,"bef":605,"cwr":605,"chk":605,"sup":605,"tfs":605,"etn":605,"tbe":605,"ikk":605,"nc":605,"bge":606,"soy":606,"ban":606,"pnt":606,"ygt":606,"kcp":606,"mlk":606,"pl-nasi-putih":607,"pl-ayam-goreng":608,"pl-telur-goreng":609,"pl-telur-rebus":610,"pl-chicken-breast":611,"pl-roti-canai":612,"pl-nasi-lemak":613,"pl-mee-goreng":614,"pl-nasi-goreng":615,"fm-chicken-rice-nasi-ayam":617,"fm-nasi-campur":618,"fm-nasi-kandar":619,"fm-nasi-goreng-kampung":620,"fm-nasi-goreng-pattaya":621,"fm-nasi-kerabu-no-meat-or-fish":622,"fm-nasi-dagang":623,"fm-bubur-ayam-chicken-porridge":624,"fm-mee-goreng-mamak":625,"fm-maggi-goreng":626,"fm-bihun-goreng":627,"fm-char-kway-teow":628,"fm-curry-laksa":629,"fm-assam-laksa":630,"fm-sarawak-laksa":631,"fm-mee-rebus":632,"fm-penang-prawn-mee":633,"fm-chicken-hor-fun-soup":634,"fm-roti-telur":635,"fm-capati-with-dhal":636,"fm-tosai-with-dhal":637,"fm-roti-john":638,"fm-murtabak-chicken-or-beef":639,"fm-fried-fish-ikan-goreng":640,"fm-fried-tempeh":641,"fm-fried-tofu":642,"fm-stir-fried-vegetables":643,"fm-yong-tau-foo":644,"fm-chicken-satay":645,"fm-karipap-curry-puff":646,"fm-pisang-goreng":647,"fm-popiah":648,"fm-kuih-lapis":649,"fm-keropok-lekor":650,"fm-papaya":651,"fm-watermelon":652,"fm-teh-o-kosong":653,"fm-teh-tarik":654,"fm-milo-ais":655,"fm-sirap-bandung":656,"cf-nasi-lemak-egg-tempeh":659,"cf-scrambled-egg-tempeh-toast":660,"cf-tofu-scramble-tempeh-toast":661,"cf-oats-pb-banana-soy":662,"cf-roti-telur-dhal":663,"cf-nasi-lemak-ayam-large":664,"cf-tuna-egg-sandwich-large":665,"cf-greek-yogurt-oats-bowl":666,"cf-thosai-sambar-breakfast":667,"cf-nasi-lemak-tempeh-large":668,"cf-bihun-goreng-tofu-tempeh-large":669,"cf-tempeh-tofu-rice-large":670,"cf-chicken-breast-egg-rice-large":671,"cf-grilled-fish-egg-rice-large":672,"cf-egg-tofu-fried-rice-large":673,"cf-chapati-dhal-chickpea":674,"cf-thosai-masala-sambar":675,"cf-prawn-egg-fried-rice-large":676,"cf-mee-goreng-tofu-egg-large":677,"cf-chicken-thigh-rice-large":678,"cf-nasi-kandar-sayur":679,"cf-chickpea-lentil-rice-bowl":680,"cf-tuna-egg-rice-large":681,"cf-soy-pb-banana-shake":682,"cf-greek-yogurt-peanuts":683,"cf-boiled-eggs-3":684,"cf-extra-rice-large":685,"cf-tempeh-tofu-plate":686,"cf-chicken-breast-200":687,"cf-soy-milk-500":688,"cf-tuna-sandwich-snack":689,"cf-pb-toast-3":690,"cf-milk-500":691,"cf-dhal-extra-bowl":692,"cf-nasi-lemak-vegan-xl":695,"cf-oats-pb-banana-soy-xl":696,"cf-avocado-tempeh-toast":697,"cf-coconut-oats-peanut-bowl":698,"cf-egg-cheese-sandwich-large":699,"cf-tempeh-coconut-curry-rice":700,"cf-gado-gado-vegan-large":701,"cf-lentil-coconut-dhal-rice":702,"cf-peanut-tofu-tempeh-noodle-xl":703,"cf-chicken-satay-peanut-sauce":704,"cf-satay-ketupat-large":705,"cf-ikan-bakar-coconut-rice":706,"cf-beef-rendang-rice":707,"cf-ikan-kembung-goreng-rice-large":708,"cf-roasted-peanuts-50":709,"cf-avocado-banana-soy-shake":710,"cf-tempeh-peanut-snack":711,"cf-banana-pb-sandwich-large":712,"cf-coconut-rice-extra":713,"cf-cashew-handful":714,"sc-eggs-toast":716,"sc-tempeh-toast":717,"sc-rice-egg-greens":718,"sc-rice-tofu-greens":719,"sc-rice-tempeh-greens":720,"sc-chicken-sandwich":721,"sc-sardine-toast":722,"sc-tofu-tomato-toast":723,"sc-tempeh-toast-large":724,"sc-chicken-rice-greens":725,"sc-chicken-tofu-soup":726,"sc-ikan-bakar-greens":727,"sc-tempeh-chickpea-bowl":728,"sc-tofu-tempeh-rice":729,"sc-lowfat-milk":730,"sc-lowfat-yogurt":731,"sc-chickpea-tofu-cup":732};
+function foodEvidence(m){
+ const parts=measures[m.id],batch=recipes[m.id];
+ const record=legacyLines[m.id];
+ const catalogue=record&&m.origin==='estimate'?'<p><a href="https://github.com/Afiq122/SiswaDiet/blob/63dde9b6a5b0c391b602450a2bc9a2aab51241c1/index.html#L'+record+'" target="_blank" rel="noopener">Original SiswaDiet entry · '+esc(m.id)+'</a></p>':'';
+ const references=parts?Object.entries(parts).map(([k,g])=>{
+  const [label,id,kcal,p,c,f,,cost]=foodBasis[k];
+  return '<li><b>'+label+' · '+g+' g</b><br><a target="_blank" rel="noopener" href="https://myfcd.moh.gov.my/myfcd97/index.php/site/detail_product/'+id+'/0/10/-1/0/0/">MyFCD '+id+'</a> per 100 g · '+kcal+' kcal, '+p+' g protein, '+c+' g carbs, '+f+' g fat'+(batch?' · '+rm(cost)+' estimated':'')+'</li>'
+ }).join(''):'';
+ const text=parts?'Calculated from Malaysian Food Composition Database (1997) values. Each value is multiplied by grams ÷ 100, then summed before rounding.':m.source?'The linked reference covers the food or base ingredient. Serving and preparation values are estimates.':'SiswaDiet catalogue estimate. No original nutrient reference is recorded for this item. Check the package or seller for exact quantities.';
+ return '<details class="sd-why"><summary>Nutrition sources & portions</summary><p>'+text+'</p>'+catalogue+(references?'<ul class="tips sm">'+references+'</ul>':'')+
+ (m.source?'<a href="'+m.source+'" target="_blank" rel="noopener">Open '+(m.source.includes('usda.gov')?'USDA':'MyFCD')+' reference</a>':'')+
+ '<p>'+(batch?'Cook with water, without extra oil or sauces. Weights are edible portions. Lentils and oats are weighed dry before cooking. Grocery costs assume shared batches, rounded up to 10 sen per meal. Fuel is excluded.':'Prices are estimates. Enter what you paid when logging.')+'</p></details>';
+}
+function allergyInfo(m){
+ const tags=m.al.map(a=>LB[a]).join(', ');
+ return '<p class="sm"><b>Listed allergens</b> · '+(tags||'None recorded')+'</p>'+
+ (m.unk?note('<b>Incomplete ingredients.</b> '+m.review):'')+
+ '<p class="sm mut">Checks cover seven groups. Confirm labels, recipe changes and shared equipment before eating.</p>';
+}
+
 Object.entries({"fm-boiled-egg": "pl-telur-rebus", "fm-white-rice": "pl-nasi-putih", "fm-soy-milk": "soy", "fm-fried-chicken-ayam-goreng": "pl-ayam-goreng", "fm-nasi-lemak-basic": "nlk"}).forEach(([a,b])=>{MB[a]=MB[b]});/* old ids kept readable for saved plans */
 /* Estimated sodium level per meal (low / med / high). Estimates, not lab values. */
 const NA={oat:'low',eggt:'med',nlk:'high',eggs:'med',tuns:'med',tofs:'med',pbt:'med',gyo:'low',rcd:'high',chr:'med',gcr:'med',tem:'med',efr:'high',dal:'med',fsh:'low',bef:'high',cwr:'med',chk:'low',sup:'high',tfs:'med',etn:'med',tbe:'med',ikk:'med',nc:'high',bge:'low',soy:'low',ban:'low',pnt:'low',ygt:'low',kcp:'low',mlk:'low','pl-nasi-putih':'low','pl-ayam-goreng':'med','pl-telur-goreng':'med','pl-telur-rebus':'low','pl-chicken-breast':'low','pl-roti-canai':'high','pl-nasi-lemak':'high','pl-mee-goreng':'high','pl-nasi-goreng':'high'};
 Object.assign(NA,{'sc-eggs-toast':'low','sc-tempeh-toast':'med','sc-rice-egg-greens':'med','sc-rice-tofu-greens':'med','sc-rice-tempeh-greens':'med','sc-chicken-sandwich':'med','sc-sardine-toast':'med','sc-tofu-tomato-toast':'med','sc-tempeh-toast-large':'med','sc-chicken-rice-greens':'med','sc-chicken-tofu-soup':'med','sc-ikan-bakar-greens':'med','sc-tempeh-chickpea-bowl':'low','sc-tofu-tempeh-rice':'med','sc-lowfat-milk':'low','sc-lowfat-yogurt':'low','sc-chickpea-tofu-cup':'low','fm-nasi-lemak-basic':'high','fm-chicken-rice-nasi-ayam':'med','fm-nasi-campur':'high','fm-nasi-kandar':'high','fm-nasi-goreng-kampung':'high','fm-nasi-goreng-pattaya':'high','fm-nasi-kerabu-no-meat-or-fish':'med','fm-nasi-dagang':'med','fm-bubur-ayam-chicken-porridge':'med','fm-mee-goreng-mamak':'high','fm-maggi-goreng':'high','fm-bihun-goreng':'med','fm-char-kway-teow':'high','fm-curry-laksa':'high','fm-assam-laksa':'high','fm-sarawak-laksa':'high','fm-mee-rebus':'high','fm-penang-prawn-mee':'high','fm-chicken-hor-fun-soup':'med','fm-roti-telur':'med','fm-capati-with-dhal':'med','fm-tosai-with-dhal':'med','fm-roti-john':'med','fm-murtabak-chicken-or-beef':'med','fm-white-rice':'low','fm-fried-chicken-ayam-goreng':'med','fm-fried-fish-ikan-goreng':'med','fm-boiled-egg':'low','fm-fried-tempeh':'low','fm-fried-tofu':'low','fm-stir-fried-vegetables':'med','fm-yong-tau-foo':'med','fm-chicken-satay':'med','fm-karipap-curry-puff':'med','fm-pisang-goreng':'low','fm-popiah':'med','fm-kuih-lapis':'low','fm-keropok-lekor':'med','fm-papaya':'low','fm-watermelon':'low','fm-teh-o-kosong':'low','fm-teh-tarik':'low','fm-milo-ais':'low','fm-sirap-bandung':'low','fm-soy-milk':'low'});
 Object.assign(NA,{'cf-nasi-lemak-egg-tempeh':'high','cf-scrambled-egg-tempeh-toast':'med','cf-tofu-scramble-tempeh-toast':'med','cf-oats-pb-banana-soy':'low','cf-roti-telur-dhal':'med','cf-nasi-lemak-ayam-large':'high','cf-tuna-egg-sandwich-large':'med','cf-greek-yogurt-oats-bowl':'low','cf-thosai-sambar-breakfast':'med','cf-nasi-lemak-tempeh-large':'high','cf-bihun-goreng-tofu-tempeh-large':'high','cf-tempeh-tofu-rice-large':'med','cf-chicken-breast-egg-rice-large':'med','cf-grilled-fish-egg-rice-large':'med','cf-egg-tofu-fried-rice-large':'high','cf-chapati-dhal-chickpea':'med','cf-thosai-masala-sambar':'med','cf-prawn-egg-fried-rice-large':'high','cf-mee-goreng-tofu-egg-large':'high','cf-chicken-thigh-rice-large':'med','cf-nasi-kandar-sayur':'high','cf-chickpea-lentil-rice-bowl':'low','cf-tuna-egg-rice-large':'med','cf-soy-pb-banana-shake':'low','cf-greek-yogurt-peanuts':'low','cf-boiled-eggs-3':'low','cf-extra-rice-large':'low','cf-tempeh-tofu-plate':'low','cf-chicken-breast-200':'low','cf-soy-milk-500':'low','cf-tuna-sandwich-snack':'med','cf-pb-toast-3':'med','cf-milk-500':'low','cf-dhal-extra-bowl':'med'});
 Object.assign(NA,{'cf-nasi-lemak-vegan-xl':'high','cf-oats-pb-banana-soy-xl':'low','cf-avocado-tempeh-toast':'med','cf-coconut-oats-peanut-bowl':'low','cf-egg-cheese-sandwich-large':'med','cf-tempeh-coconut-curry-rice':'med','cf-gado-gado-vegan-large':'med','cf-lentil-coconut-dhal-rice':'med','cf-peanut-tofu-tempeh-noodle-xl':'high','cf-chicken-satay-peanut-sauce':'med','cf-satay-ketupat-large':'med','cf-ikan-bakar-coconut-rice':'med','cf-beef-rendang-rice':'high','cf-ikan-kembung-goreng-rice-large':'med','cf-roasted-peanuts-50':'low','cf-avocado-banana-soy-shake':'low','cf-tempeh-peanut-snack':'low','cf-banana-pb-sandwich-large':'med','cf-coconut-rice-extra':'low','cf-cashew-handful':'low'});
-ML.forEach(m=>{m.na=NA[m.id]||'med'});
+ML.forEach(m=>{m.na=recipes[m.id]?'low':NA[m.id]||'med'});
 const FAM={"bge":"egg","pl-telur-rebus":"egg","cf-boiled-eggs-3":"egg","pl-nasi-putih":"rice","cf-extra-rice-large":"rice","soy":"soymilk","cf-soy-milk-500":"soymilk","mlk":"milk","cf-milk-500":"milk","pl-chicken-breast":"chbreast","cf-chicken-breast-200":"chbreast","ygt":"yogurt","cf-greek-yogurt-peanuts":"yogurt"};ML.forEach(m=>{m.fam=FAM[m.id]||''});
 
 /* ===== EXPERT SYSTEM: knowledge base above, inference below ===== */
@@ -956,9 +1050,9 @@ function scan(p,T,b,cap,o){
  return{cands,cnt,n:Bm.length*(Lm.length*(Lm.length-1)/2)*NS}}
 let _ac={k:'',v:null};
 function analyse(P){const{out,rej}=elig(P),T=targets(P),p={b:out.filter(m=>m.c=='b'),ld:out.filter(m=>m.c=='ld'),s:out.filter(m=>m.c=='s')};
- if(!p.b.length||p.ld.length<2)return{out,rej,T,none:1,cs:[],good:[],n:0};
+ if(!p.b.length||p.ld.length<2)return{out,rej,T,none:1,minAny:null,cs:[],good:[],n:0};
  const hc=(T.hn||[]).some(x=>x!=='meds'),key=out.map(m=>m.id).join(',')+'|'+T.kLo+'|'+T.kHi+'|'+T.pro+'|'+(T.hn||[]);let st=_ac.k===key?_ac.v:null;
- if(!st){let safe=hc,r=scan(p,T,P.bud,Infinity,{good:true,score:false,hc});if(hc&&!r.cands.length){safe=false;r=scan(p,T,P.bud,Infinity,{good:true,score:false})}const c5=x=>Math.ceil(x*2)/2,gs=r.cands.sort((a,b)=>a.rm-b.rm),seen=new Set();let rec=null;
+ if(!st){const safe=hc,r=scan(p,T,P.bud,Infinity,{good:true,score:false,hc});const c5=x=>Math.ceil(x*2)/2,gs=r.cands.sort((a,b)=>a.rm-b.rm),seen=new Set();let rec=null;
   for(const c of gs){c.m.forEach(m=>seen.add(m.id));if(seen.size>=12){rec=c.rm;break}}
   const bs=[...p.b].sort((a,b)=>a.rm-b.rm),ls=[...p.ld].sort((a,b)=>a.rm-b.rm);
   const top=(l,f,n)=>[...l].sort((x,y)=>f(y)-f(x)).slice(0,n).reduce((t,m)=>t+f(m),0),mk=m=>m.k,mp=m=>m.p;
@@ -977,9 +1071,18 @@ function build(P){const a=analyse(P);const rj={};Object.values(a.rej).forEach(r=
  const cap=Math.round(P.bud*100),md=(a.T.kLo+a.T.kHi)/2,hc=(a.T.hn||[]).some(x=>x!=='meds'),near={good:true,score:true,lo:Math.min(Math.round(md*.99),a.T.kHi),hi:Math.min(a.T.kHi,Math.round(md*1.04))},rich=a.minFull!=null&&P.bud>=a.minFull-1e-9;let sr,pool=[],mode='full';
  /* Try the best kind of day first. With a health condition, days that pass the health check come before days that do not (R61 to R63). */
  const tries=(h)=>[...(rich?[{...near,macro:1,hc:h},{...near,hc:h}]:[]),{good:true,score:true,hc:h}];
- for(const o of [...(hc?tries(true):[]),...tries(false),...(hc?[{good:false,score:true,hc:true,top:a.T.kHi*1.1}]:[]),{good:false,score:true,top:a.T.kHi*1.1},{good:false,score:true}]){sr=scan(a.p,a.T,P.bud,cap,o);pool=sr.cands;if(pool.length){mode=o.good?'full':'partial';break}}
+ for(const o of [...(hc?[...tries(true),{good:false,score:true,hc:true,top:a.T.kHi*1.1},{good:false,score:true,hc:true}]:[]),...tries(false),{good:false,score:true,top:a.T.kHi*1.1},{good:false,score:true}]){sr=scan(a.p,a.T,P.bud,cap,o);pool=sr.cands;if(pool.length){tr.relaxedHealth=hc&&!o.hc;mode=o.good?'full':'partial';break}}
  tr.fit=sr.cnt;if(!pool.length)return{mode:'none',tr,why:'budget'};
- const used={},days=[];let prev=new Set();for(let d=0;d<7;d++){let best,bs=-1e9;for(const c of pool){let s=score(c,a.T,P.bud);c.m.forEach(m=>{s-=14*(used[m.id]||0);if(prev.has(m.id))s-=30;if((used[m.id]||0)>=2)s-=40});if(s>bs){bs=s;best=c}}
+ // Avoid choosing a substantially worse partial day just to avoid repeats.
+ const shortfall=c=>Math.max(0,a.T.kLo-c.k,c.k-a.T.kHi)/a.T.kLo+Math.max(0,a.T.pro-c.p)/a.T.pro;
+ if(mode==='partial'){
+  const bestGap=pool.reduce((v,c)=>Math.min(v,shortfall(c)),Infinity);
+  pool=pool.filter(c=>shortfall(c)<=bestGap+.08);
+ }
+ const used={},days=[];let prev=new Set();for(let d=0;d<7;d++){let best,bs=-1e9;for(const c of pool){let s=score(c,a.T,P.bud);
+   // In partial plans, avoid sacrificing large amounts of energy or protein for variety.
+   if(mode==='partial')s-=360*shortfall(c);
+   c.m.forEach(m=>{s-=14*(used[m.id]||0);if(prev.has(m.id))s-=30;if((used[m.id]||0)>=2)s-=40});if(s>bs){bs=s;best=c}}
   best.m.forEach(m=>used[m.id]=(used[m.id]||0)+1);prev=new Set(best.m.map(m=>m.id));days.push(best.m.map(m=>m.id))}
  return{mode,days,tr,P:JSON.parse(JSON.stringify(P))}}
 function val(s,P){const e={};
@@ -1411,7 +1514,7 @@ function tog(k,v){let a=S.P[k];const ex=['none','skip'];a=a.includes(v)?a.filter
 const tier=b=>!(b>0)?null:b<A.minAny?'none':!A.good.some(c=>c.rm<=b)?'part':new Set(A.good.filter(c=>c.rm<=b).flatMap(c=>c.m.map(m=>m.id))).size<12?'tight':'good';
 const missing=()=>[0,1,2,3,4].filter(s=>Object.keys(val(s,S.P)).length);
 function run(){const pl=build(S.P),t=pl.tr,rj=Object.values(t.rej).reduce((a,b)=>a+b,0);PL=pl;if(pl.mode!='none')S.plan=pl;day=wd();save();
- STP=[`${t.all} meals checked`,`${rj} removed for your food rules`,`${nutritionNumber(t.fit)} day options fit ${rm(S.P.bud)}`,pl.mode=='none'?'No full day found':'Week built'];
+ STP=[`${t.all} meals checked`,`${rj} removed for your food rules`,`${nutritionNumber(t.fit)} options passed the selected checks at ${rm(S.P.bud)}`,pl.mode=='none'?'No full day found':'Week built'];
  const f=matchMedia('(prefers-reduced-motion:reduce)').matches,tk=()=>{if(V!='ana')return;anaN++;R();anaN<4?setTimeout(tk,f?0:600):setTimeout(()=>{V='res';foc=1;R()},f?0:700)};setTimeout(tk,f?0:400)}
 function gen(){V='ana';anaN=0;STP=[];R();setTimeout(run,40)}
 function goalBudgetReason(budget,minimum,info){
@@ -1819,22 +1922,22 @@ function vRev(){const P=S.P,mi=missing(),L=a=>a.length?a.map(x=>LB[x]).join(', '
 function vAna(){return`<div class="full">${sisi('thinking','big')}<h1 role="status">Making your plan</h1><ul class="steps">${STP.map((t,i)=>`<li class="${i<anaN?'y':''}">${ic('ok',18)} ${t}</li>`).join('')}</ul></div>`}
 
 /* ===== PLAN GAPS: one short line on the page, numbers in a sheet ===== */
-function gap(plan,P,d){const T=plan.tr.T,s=mealStats(plan.days[d]),[p,k]=goalGap(s,T);
- if(plan.mode==='partial')return p>0?'Low in protein for your goal':k>0?(s.k<T.kLo?'Low in calories for your goal':'High in calories for your goal'):'Some days miss your goal';
+function gap(plan,P,d){const T=plan.tr.T||targets(P),s=mealStats(plan.days[d]),[p,k]=goalGap(s,T);
+ if(plan.mode==='partial'&&(p||k))return [k?nutritionNumber(k)+' kcal '+(s.k<T.kLo?'below':'above')+' range':'',p?nutritionNumber(p)+' g short of protein':''].filter(Boolean).join(' · ');
  return budgetShort(plan,P)?'Budget is a little low for your goal':''}
 const gapNote=(plan,P,d)=>{const g=gap(plan,P,d);return g?note(g,`<button class="pill" data-a="gap" data-d="${d}">Fix</button>`):''};
 function gapSheet(s){const t=S.plan.tr,T=t.T,ids=S.plan.days[s.d],x=nutritionTotals(ids.map(id=>({id}))),need=Math.max(t.minGoal||0,t.minFull||0),up=need>S.P.bud?Math.ceil(need*2)/2:0,md=(T.kLo+T.kHi)/2;
  const ln=(n,a,m,u)=>`<div><div class="row sp-b"><b>${n}</b><span class="mut">${nutritionNumber(a)} of ${nutritionNumber(m)} ${u}</span></div>${bar(a,m)}</div>`;
- return shead(DAYL[s.d]+'’s plan')+ln('Calories',x.k,Math.round(md),'kcal')+ln('Protein',x.p,T.pro,'g')+ln('Carbs',x.cb,Math.round(md*aim(HNa(S.P))[0]/4),'g')+ln('Fat',x.f,Math.round(md*aim(HNa(S.P))[1]/9),'g')+(up?`<p>About ${rm(up)} a day would reach your targets.</p><button class="btn" data-a="${V==='res'?'setbudgen':'budget-preview'}" data-v="${up}">Try ${rm(up)}</button>`:t.minGoal==null?`<p>Your food choices allow at most ${nutritionNumber(t.maxK||0)} kcal and ${nutritionNumber(t.maxP||0)} g protein a day, so a bigger budget won’t fix this.</p>`:'<button class="btn" data-a="gen">Make a new plan</button>')+`<button class="btn s" data-a="${V==='res'?'edit':'profileedit'}" data-v="3">Change food choices</button>`}
+ return shead(DAYL[s.d]+'’s plan')+ln('Calories',x.k,Math.round(md),'kcal')+ln('Protein',x.p,T.pro,'g')+ln('Carbs',x.cb,Math.round(md*aim(HNa(S.P))[0]/4),'g')+ln('Fat',x.f,Math.round(md*aim(HNa(S.P))[1]/9),'g')+(up?`<p>A day closer to your targets was found at about ${rm(up)}. Check the preview before changing your budget.</p><button class="btn" data-a="${V==='res'?'setbudgen':'budget-preview'}" data-v="${up}">Try ${rm(up)}</button>`:t.minGoal==null?`<p>No combination met all current targets and checks, even without a price cap. Review your preferences while keeping your allergy restrictions.</p>`:'<button class="btn" data-a="gen">Make a new plan</button>')+`<button class="btn s" data-a="${V==='res'?'edit':'profileedit'}" data-v="3">Change food choices</button>`}
 const goalNote=g=>g.warn?note(esc(g.warn),g.keep?'<button class="pill" data-a="goalbal">Use Maintain</button>':''):'';
 function warns(P){return goalNote(goalWarn(P))+(HNa(P).includes('meds')?note('You take medicine. Ask your doctor or pharmacist before changing your diet.'):'')}
 const DAYL=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const dayPills=()=>`<div class="days">${DAYS.map((l,i)=>`<button class="${i===day?'on':''} ${i===wd()?'now':''}" data-a="day" data-v="${i}" aria-pressed="${i===day}" aria-label="${DAYL[i]}${i===wd()?', today':''}">${l}</button>`).join('')}</div>`;
 const mline=m=>`${rm(m.rm)} · ${nutritionNumber(m.k)} kcal`;
 function vRes(){const p=PL,P=S.P,t=p.tr,ce=Math.ceil((t.minAny||0)*2)/2;
- if(p.mode=='none')return`${headOf('plain-heading','Almost there','','empty',106)}${hero('','No full day found','','','t')}<section class="card"><p>${p.why=='pool'?'Too few meals match your food choices. Try removing a dislike.':`The cheapest full day for you is ${rm(t.minAny)}.`}</p><p class="mut sm mt">Allergy rules are never relaxed.</p></section>${p.why=='budget'?`<button class="btn" data-a="setbudgen" data-v="${ce}">Use ${rm(ce)} a day</button>`:''}<button class="btn s" data-a="edit" data-v="4">Change budget</button><button class="btn s" data-a="edit" data-v="3">Change food choices</button>`;
+ if(p.mode=='none')return`${headOf('plain-heading','Almost there','','empty',106)}${hero('','No full day found','','','t')}<section class="card"><p>${p.why=='pool'?'Too few meals match your food choices. Try removing a dislike.':`The cheapest breakfast, lunch and dinner cost ${rm(t.minAny)}.`}</p><p class="mut sm mt">Allergy rules are never relaxed.</p></section>${p.why=='budget'?`<button class="btn" data-a="setbudgen" data-v="${ce}">Use ${rm(ce)} a day</button>`:''}<button class="btn s" data-a="edit" data-v="4">Change budget</button><button class="btn s" data-a="edit" data-v="3">Change food choices</button>`;
  return`${headOf('plain-heading',p.mode=='partial'?'A plan that fits your budget':'Your meal plan is ready!','',p.mode=='partial'?'budget':'celebrate',106)}${hero(DAYL[day],rm(tot(p.days[day])),`of ${r2(P.bud)}`,dayPills())}${warns(P)}${gapNote(p,P,day)}
- <section class="card list">${p.days[day].map((id,i)=>mrow(id,i,day,'swap')).join('')}</section>${dayCheck(p.days[day],P)}
+ <section class="card list">${p.days[day].map((id,i)=>mrow(id,i,day,'swap')).join('')}</section>${planReason(p,day)}${dayCheck(p.days[day],P)}
  <button class="btn" data-a="done">Start</button><details class="card"><summary>Why this plan?${ic('next',18)}</summary>${ruleNotes(P)||''}<button class="lk" data-a="how">See the rules</button></details>${EST}`}
 
 /* ===== TODAY: eat and log ===== */
@@ -1851,7 +1954,7 @@ function vHome(){const P=S.P,pl=S.plan,d=wd(),ids=pl.days[d],logs=S.logs.filter(
  <section class="grp">${smallHead('Today’s meals','<button class="lk" data-a="view-logs">Meal History</button>')}<div class="card list">${ids.map((id,i)=>mrow(id,i,d,'log',i===next)).join('')}</div></section>`}
 /* ===== PLAN: look ahead and swap ===== */
 function vPlan(){const ids=S.plan.days[day],b=S.P.bud,p=tot(ids),sp=S.logs.filter(l=>l.d===weekDates()[day]).reduce((n,l)=>n+Math.round(l.rm*100),0)/100,o=p>b;
- return`${headOf('week-heading','Meal Plan','','plan',106)}${hero(DAYL[day]+(day===wd()?', today':''),rm(p),`planned of ${rm(b)}${sp?`<br>${rm(sp)} spent`:''}`,`<span class="stat ${o?'bad':''}">${ic(o?'alert':'ok',16)}${o?'Over budget':'Within budget'}</span>`+dayPills())}<section class="card list" aria-label="${DAYL[day]} meals">${ids.map((id,i)=>mrow(id,i,day,'swap')).join('')}</section>${dayCheck(ids,S.P)}${EST}`}
+ return`${headOf('week-heading','Meal Plan','','plan',106)}${hero(DAYL[day]+(day===wd()?', today':''),rm(p),`planned of ${rm(b)}${sp?`<br>${rm(sp)} spent`:''}`,`<span class="stat ${o?'bad':''}">${ic(o?'alert':'ok',16)}${o?'Over budget':'Within budget'}</span>`+dayPills())}<section class="card list" aria-label="${DAYL[day]} meals">${ids.map((id,i)=>mrow(id,i,day,'swap')).join('')}</section>${planReason(S.plan,day)}${dayCheck(ids,S.P)}${EST}`}
 /* ===== EXPLORE ===== */
 let EXN=12;const foodSortLabels={asc:'Cheapest',desc:'Priciest',cal:'Fewest kcal',caldesc:'Most kcal',name:'A to Z'};
 /* Malay and English names for the same food, used only by the food search boxes */
@@ -1929,10 +2032,43 @@ const vWel=()=>`<div class="full">${sisi('wave','big')}<section class="pc"><h1>E
 
 /* ===== FROM THE GITHUB VERSION: budget card, nutrition cards, health check, progress page ===== */
 function dayCheck(ids,P){const hn=HNa(P||{});if(!ids||!hn.length)return'';const ms=ids.map(i=>MB[i]).filter(Boolean),k=ms.reduce((a,m)=>a+m.k,0)||1,L=[];
- if(hn.includes('diabetes')){const v=Math.round(ms.reduce((a,m)=>a+m.cb*4,0)/k*100);L.push([v<=50,'Carbs',v+'% of calories',' (aim for 50% or less)'])}
- if(hn.includes('chol')){const v=Math.round(ms.reduce((a,m)=>a+m.f*9,0)/k*100);L.push([v<=35,'Fat',v+'% of calories',' (aim for 35% or less)'])}
+ if(hn.includes('diabetes')){const v=ms.reduce((a,m)=>a+m.cb*4,0)/k*100;L.push([v<=50,'Carbs',nutritionNumber(v)+'% of calories',' (aim for 50% or less)'])}
+ if(hn.includes('chol')){const v=ms.reduce((a,m)=>a+m.f*9,0)/k*100;L.push([v<=35,'Fat',nutritionNumber(v)+'% of calories',' (aim for 35% or less)'])}
  if(hn.includes('bp')){const n=ms.filter(m=>m.na=='high').length;L.push([n<=1,'Salty meals',String(n),' (aim for 1 or fewer)'])}
  const md=hn.includes('meds');return L.length||md?`<section class="card health-card"><h2>Health check</h2>${L.map(([ok,t,v,g])=>`<div class="row sp-b mt"><span><b>${t}</b><br><span class="sm mut">${v}${ok?'':g}</span></span><span class="tag ${ok?'':'r'}">${ok?'OK':'High'}</span></div>`).join('')}${md?'<p class="sm mut mt">We can’t check food and medicine interactions. Ask your pharmacist.</p>':''}</section>`:''}
+function targetGuide(P,T){
+ const mid=Math.round((T.kLo+T.kHi)/2),[c,f]=aim(HNa(P)),goal=currentGoal(P.goal);
+ const base=10*P.w+6.25*P.h-5*P.age+genderOff(P);
+ const protein=goal==='muscle'?1.44:goal==='maintain'?.81:.9;
+ const mult=(T.fr.includes('R23')?1.1:T.fr.includes('R24')?1.05:1)*(T.fr.includes('R31')?1.05:T.fr.includes('R32')?1.03:1);
+ return `<details class="sd-why"><summary>How are my targets calculated?</summary>
+ <p><b>${T.kLo}–${T.kHi} kcal</b> is your current planning range for ${esc(LB[goal]||goal)}. The calorie bar points to its middle, ${mid} kcal.</p>
+ <p>Age, weight, height and the profile offset give a resting estimate of ${nutritionNumber(base)} kcal. Your activity factor of ${ACT[P.act]||1.375} gives about ${T.tdee} kcal before goal and routine adjustments.</p>
+ <p><b>Protein · ${T.pro} g minimum</b><br>${P.w} kg × ${protein} g/kg${mult!==1?' × '+Number(mult.toFixed(4))+' for exercise or sleep':''}, rounded to grams.</p>
+ <p><b>Carbs and fat</b> use ${Math.round(c*100)}% and ${Math.round(f*100)}% of the midpoint, divided by 4 and 9 kcal per gram respectively. These are separate guides. Only calories and protein determine a full nutrition match.</p>
+ <p class="mut">These are SiswaDiet estimates. The same current targets are used when viewing yesterday.</p></details>`;
+}
+function planReason(pl,d){
+ const ids=pl.days[d],P=pl.P||S.P,T=pl.tr.T,s=mealStats(ids),[p,k]=goalGap(s,T),r=pl.tr.rej||{};
+ const repeats=ids.filter(id=>pl.days.slice(0,d).some(day=>day.includes(id))).length;
+ const home=ids.filter(id=>recipes[id]).length;
+ const foods=ids.map(id=>MB[id]),hn=T.hn||[],miss=[];
+ const sum=fn=>foods.reduce((a,m)=>a+fn(m),0);
+ if(hn.includes('diabetes')&&sum(m=>m.cb*4)>s.k*.5)miss.push('carbohydrate share');
+ if(hn.includes('chol')&&sum(m=>m.f*9)>s.k*.35)miss.push('fat share');
+ if(hn.includes('bp')&&sum(m=>Number(m.na==='high'))>1)miss.push('high-sodium meal count');
+ const gaps=[k?nutritionNumber(k)+' kcal '+(s.k<T.kLo?'below':'above')+' range':'',p?nutritionNumber(p)+' g short of protein':''].filter(Boolean);
+ return `<section class="card grp sd-reason">
+ ${miss.length?'<p role="status"><b>Health check missed</b> · '+miss.join(', ')+'. Review the flagged meals before choosing this day.</p>':''}
+ ${home?'<p><b>Self-cooking required</b> · '+home+' budget '+(home===1?'recipe':'recipes')+'. Prices assume shared groceries.</p>':''}
+ <details class="sd-why"><summary>Why these meals?</summary>
+ <p><b>R1–R3 · Food filters</b><br>When the plan was built, ${pl.tr.ok} of ${pl.tr.all} foods remained. Removed by first matching filter — diet ${r.diet||0}, allergens ${r.allergen||0}, incomplete labels ${r.unknown||0}, dislikes ${r.dislike||0}.</p>
+ <p><b>R4 · Budget</b><br>${ids.map(id=>rm(MB[id].rm)).join(' + ')} = ${rm(s.cents/100)}. ${rm(Math.abs(Math.round(S.P.bud*100)-s.cents)/100)} ${s.cents>Math.round(S.P.bud*100)?'over budget':'left in the daily budget'}.</p>
+ <p><b>R5 · Variety</b><br>${repeats} of ${ids.length} items appeared earlier this week. The planner lowers the score for repeats, especially on consecutive days. When targets are out of reach it gives extra weight to smaller calorie and protein gaps.</p>
+ <p><b>R6 · Planned nutrition</b><br>${nutritionNumber(s.k)} kcal against ${T.kLo}–${T.kHi} kcal and ${nutritionNumber(s.p)} g protein against ${T.pro} g. ${gaps.length?gaps.join(' · ')+'.':'Both targets met.'}</p>
+ <p>At generation, ${nutritionNumber(pl.tr.fit||0)} combinations passed the selected checks. The planner ranks options by protein, calorie fit, savings and nutrient balance. The figures above include any swaps.</p>
+ <button class="lk" data-a="how">See the rules</button></details></section>`;
+}
 function nutritionCards(logs,P){
  const totals=nutritionTotals(logs), T=targets(P);
  const energy=Math.max(1,Math.round((T.kLo+T.kHi)/2));
@@ -1958,7 +2094,7 @@ function nutritionCards(logs,P){
   ${macro('Carbs','grain',totals.cb,Math.max(1,Math.round(energy*aim(HNa(P))[0]/4)))}
   ${macro('Fat','drop',totals.f,Math.max(1,Math.round(energy*aim(HNa(P))[1]/9)))}
   ${macro('Protein','strength',totals.p,Math.max(1,T.pro),true)}
- </div>${totals.unknown?`<p class="mut sm nutrition-info">${ic('info',17)}<span>Meals you added without nutrition are not counted.</span></p>`:''}</div>
+ </div>${targetGuide(P,T)}${totals.unknown?`<p class="mut sm nutrition-info">${ic('info',17)}<span>Meals you added without nutrition are not counted.</span></p>`:''}</div>
  </section>`;
 }
 function todayBudgetCard(budget,planned,logs){
@@ -2027,8 +2163,8 @@ function vProg(){
 const shead=t=>`<div class="sh-h"><h2 id="sh-t">${t}</h2><button class="lk x" data-a="close" aria-label="Close">${ic('x',20)}</button></div>`;
 function mealSheet(s){const m=MB[s.id],ids=s.d!=null?S.plan.days[s.d]:null,td=V==='app'&&ids&&s.d===wd(),lg=td?isLg(s.i,ids[s.i]):null,tg=healthTags(m,S.P);
  return shead(esc(m.n))+`<p class="mprice"><b>${rm(m.rm)}</b> <span class="mut">${esc(m.portion||'1 serving')}</span></p><div class="four"><div><b>${nutritionNumber(m.k)}</b>kcal</div><div><b>${nutritionNumber(m.p)} g</b>protein</div><div><b>${nutritionNumber(m.cb)} g</b>carbs</div><div><b>${nutritionNumber(m.f)} g</b>fat</div></div>
- ${m.unk?note(`<b>Allergens not confirmed.</b> ${m.al.length?'Contains '+m.al.map(a=>LB[a].toLowerCase()).join(', ')+'. ':''}Ask the seller.`):`<p><b>Allergens:</b> ${m.al.length?m.al.map(a=>LB[a]).join(', '):'none listed'}. If unsure, ask the seller.</p>`}${tg.length?`<div class="opts">${tg.map(x=>`<p><span class="tag ${x[0]}">${x[1]}</span> <span class="sm">${x[2]} ${HT_NAME[x[0]]}.</span></p>`).join('')}</div>`:''}
- <details><summary>More details${ic('next',18)}</summary><ul class="tips sm"><li>${CN[m.c]}</li><li>Ingredients: ${m.ing.filter(Boolean).join(', ')||'not listed'}</li><li>Sodium: ${m.na} (estimate)</li>${ids?whyL(m,ids).map(x=>`<li>${x}</li>`).join(''):'<li>Matches your allergy, diet and dislike choices.</li>'}${m.trust?`<li>Nutrition data: ${m.trust}</li>`:''}${m.source?`<li><a href="${m.source}" target="_blank" rel="noopener">Nutrition reference</a></li>`:''}<li>Prices and nutrition are estimates.</li></ul></details>
+ ${allergyInfo(m)}${foodEvidence(m)}${tg.length?`<div class="opts">${tg.map(x=>`<p><span class="tag ${x[0]}">${x[1]}</span> <span class="sm">${x[2]} ${HT_NAME[x[0]]}.</span></p>`).join('')}</div>`:''}
+ <details><summary>More details${ic('next',18)}</summary><ul class="tips sm"><li>${CN[m.c]}</li><li>Recorded ingredients · ${m.ing.filter(Boolean).join(', ')||'not listed'}</li><li>Sodium: ${m.na} (estimate)</li>${ids?whyL(m,ids).map(x=>`<li>${x}</li>`).join(''):'<li>Checked against recorded tags only. Confirm ingredients with the seller.</li>'}<li>Prices and nutrition are estimates.</li></ul></details>
  <div class="sheet-foot">${lg?note(`${ic('ok',18)} Logged for ${rm(lg.rm)}`,`<button class="pill" data-a="unlog" data-v="${ids[s.i]}" data-i="${s.i}">Remove</button>`,'k'):td?`<button class="btn" data-a="quicklog" data-v="${m.id}" data-i="${s.i}">Log Meal, ${rm(m.rm)}</button>`:!ids?`<button class="btn" data-a="foodlog" data-v="${m.id}">Log Meal</button>`:''}${ids&&!lg?`<button class="btn ${td?'s':''}" data-a="swap" data-i="${s.i}" data-d="${s.d}">${ic('swap',20)} Swap Meal</button>`:''}${td&&!lg?`<button class="lk" data-a="log" data-v="${m.id}" data-i="${s.i}">I paid a different price</button>`:''}${ids&&!td&&V==='app'?`<button class="lk" data-a="foodlog" data-v="${m.id}">Log this for today</button>`:''}</div>`}
 function addSheet(s){return shead('Add Meal')+`<div class="srch in">${ic('explore',20)}<input id="add-q" type="search" aria-label="Search foods" placeholder="Nasi, telur, roti…" value="${esc(s.q||'')}"></div><div id="add-list" class="opts">${addList(s.q||'')}</div><button class="btn s" data-a="logown">${ic('pencil',19)} Type my own meal</button>`}
 function addList(q){const rs=readSearch(q),t=rs.t,o=elig(S.P).out.filter(rs.test).sort((a,b)=>a.n.localeCompare(b.n));return o.slice(0,t.length?30:8).map(m=>`<button class="opt" data-a="foodlog" data-v="${m.id}">${tile(CI[m.c])}<span><b>${esc(m.n)}</b><small>${mline(m)}</small></span>${ic('plus',20)}</button>`).join('')||'<p class="mut tc">No match. Type your own meal instead.</p>'}
@@ -2060,8 +2196,8 @@ function logSheet(s){const m=elig(S.P).out.find(x=>x.id===s.v),sl=s.i!=null?Math
  return shead(m?esc(m.n):'My own meal')+`<input type="hidden" id="lm" value="${m?m.id:''}"><div id="log-other" class="f"><label for="ln">What did you eat?</label><input id="ln" maxlength="40"></div>
  <div class="two"><div class="f"><label for="lsl">Meal</label><select id="lsl">${['Breakfast','Lunch','Dinner','Snack'].map((t,i)=>`<option value="${i}" ${i==sl?'selected':''}>${t}</option>`).join('')}</select></div><div class="f"><label for="lc">Price (RM)</label><input id="lc" type="number" inputmode="decimal" step="0.01" min="0" max="100" value="${m?m.rm:''}"></div></div>
  ${s.extra?`<div class="f"><label for="ld">Day</label><select id="ld"><option value="${today()}">Today</option><option value="${dayBack(1)}">Yesterday</option></select></div>`:''}<div id="log-portions" class="f"><label for="lqty">Servings</label><input id="lqty" type="number" inputmode="decimal" step="any" min="0.25" max="10" value="1"><p id="lportion" class="sm mut"></p></div><p id="lest" class="sm mut" aria-live="polite"></p>${m?'':`<p class="sm mut">Only the name is checked for allergens.</p>${scanConfigured()?'<button class="lk" data-a="scanopen">Need calories? Use Scan Meal</button>':''}`}<p id="le" class="er" role="alert"></p><div class="sheet-foot"><button class="btn" data-a="savelog">Log Meal</button></div>`}
-function howSheet(){const t=(S.plan||PL)?.tr,used=[...usedRules(S.plan||PL),...adviceIds()];return shead('How meals are chosen')+`<p>SiswaDiet follows fixed rules. Same answers, same plan.</p><ul class="tips"><li><b>R1 Allergies:</b> unsafe meals are removed</li><li><b>R2 Diet:</b> only what you eat</li><li><b>R3 Dislikes:</b> skipped</li><li><b>R4 Budget:</b> a day never goes over</li><li><b>R5 Variety:</b> fewer repeats</li><li><b>R6 Goal:</b> closest to your calories and protein</li></ul>${t?`<p class="note k"><span>${t.ok} of ${t.all} meals fit you</span></p>`:''}
- <details><summary>All ${XR.length} rules${ic('next',18)}</summary>${t?`<p class="sm mut">${t.ok} of ${t.all} meals kept. Removed: ${(t.rej||{}).allergen||0} for allergens, ${(t.rej||{}).unknown||0} with unclear allergens, ${(t.rej||{}).diet||0} for diet, ${(t.rej||{}).dislike||0} disliked. ${nutritionNumber(t.n||0)} day combinations checked, ${nutritionNumber(t.fit||0)} fit your budget. Target: ${t.T.pro} g protein, ${t.T.kLo}–${t.T.kHi} kcal.${t.minGoal!=null?` Cheapest day that reaches it: ${rm(t.minGoal)}.`:''} Rules in bold were used for you.</p>`:''}${[['Meals and guidance',1,65],['Badges and challenges',66,71],['Ask Ubi',72,79],['Active',80,87],['Sleep',88,94],['Weight',95,101]].map(([h,a,b])=>`<h3 class="mt">${h}</h3><ul class="tips sm">${XR.slice(a-1,b).map(([id,x])=>{const on=used.includes(id);return`<li>${on?'<b>':''}${id}: ${esc(x)}${on?'</b>':''}</li>`}).join('')}</ul>`).join('')}</details><p class="foot">Prices and nutrition are estimates. Ask a doctor or dietitian about health conditions.</p>`}
+function howSheet(){const activePlan=V==='res'?PL:S.plan||PL,t=activePlan?.tr,used=[...usedRules(activePlan),...adviceIds()];return shead('How meals are chosen')+`<p>SiswaDiet uses your profile, recent logs and the food catalogue to rank daily combinations.</p><ul class="tips"><li><b>R1 Allergies:</b> known matches and incomplete ingredient records are excluded when allergies are selected</li><li><b>R2 Diet:</b> only what you eat</li><li><b>R3 Dislikes:</b> skipped</li><li><b>R4 Budget:</b> a day never goes over</li><li><b>R5 Variety:</b> fewer repeats</li><li><b>R6 Goal:</b> closest to your calories and protein</li></ul>${t?`<p class="note k"><span>${t.ok} of ${t.all} meals fit you</span></p>`:''}
+ <details><summary>All ${XR.length} rules${ic('next',18)}</summary>${t?`<p class="sm mut">${t.ok} of ${t.all} meals kept. Removed: ${(t.rej||{}).allergen||0} for allergens, ${(t.rej||{}).unknown||0} with unclear allergens, ${(t.rej||{}).diet||0} for diet, ${(t.rej||{}).dislike||0} disliked. ${nutritionNumber(t.n||0)} possible combinations, ${nutritionNumber(t.fit||0)} passed the selected checks. Target: ${t.T.pro} g protein, ${t.T.kLo}–${t.T.kHi} kcal.${t.minGoal!=null?` Cheapest day that reaches it: ${rm(t.minGoal)}.`:''} Rules in bold were used for you.</p>`:''}${[['Meals and guidance',1,65],['Badges and challenges',66,71],['Ask Ubi',72,79],['Active',80,87],['Sleep',88,94],['Weight',95,101]].map(([h,a,b])=>`<h3 class="mt">${h}</h3><ul class="tips sm">${XR.slice(a-1,b).map(([id,x])=>{const on=used.includes(id);return`<li>${on?'<b>':''}${id}: ${esc(x)}${on?'</b>':''}</li>`}).join('')}</ul>`).join('')}</details><p class="foot">Prices and nutrition are estimates. Ask a doctor or dietitian about health conditions.</p>`}
 function scanSheet(s){const e=s.estimate,d=s.busy?'disabled':'';
  return shead('Scan Meal')+`<div class="fr">${s.preview?`<img src="${s.preview}" alt="Your meal">`:sisi('meal','big').replace('class="sisi','style="height:160px" class="sisi')}${s.busy?`<strong role="status"><i class="spin"></i>${esc(s.message)}</strong>`:''}</div><input hidden id="scan-file" data-scan="photo" type="file" accept="image/*" capture="environment" ${d}><input hidden id="scan-upload" data-scan="photo" type="file" accept="image/*" ${d}>
  ${s.preview?`<button class="btn ${e?'s':''}" data-a="scanrun" ${d}>${ic('scanframe',20)} ${e?'Scan again':'Identify this meal'}</button>`:''}<div class="two"><button class="btn ${s.preview?'s':''}" data-a="take63" ${d}>${ic('camera63',20)} Photo</button><button class="btn s" data-a="gallery63" ${d}>${ic('gallery63',20)} Gallery</button></div>
