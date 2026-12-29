@@ -564,9 +564,7 @@ html[data-edge=hydro]{background:#cfecfa}:root[data-theme=dark][data-edge=hydro]
 
 </style>
 <style>
-.demo-card{padding:16px;display:grid;gap:10px}
-.demo-strip{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:0 14px;border-radius:14px;min-height:44px;color:var(--pri);background:var(--lav);font-size:13px;font-weight:700}
-.demo-strip .lk{min-height:44px;font-size:14px;text-decoration:underline}
+.demo-strip{text-align:center;padding:5px 10px;color:var(--mut);font-size:12px;font-weight:600}
 .hy-home .demo-strip{flex-shrink:0}
 </style></head><body>
 <div id="update-slot" class="update-slot" hidden>
@@ -1017,55 +1015,33 @@ async function presentationAccess(u){
 }
 function clearPresentation(){try{sessionStorage.removeItem(demoFlag)}catch{}}
 function wantsPresentation(u){
- try{return canPresent&&sessionStorage.getItem(demoFlag)===u.uid+'|'+today()}catch{return false}
-}
-async function togglePresentation(button){
- if(!canPresent||!U||button.disabled)return;
- if(REC)return toast('Finish or discard your activity first.');
- if(presenting){clearPresentation();location.reload();return}
- if(!S.plan?.days?.length||!planOk())return toast('Finish setting up a valid meal plan first.');
- const user=U;button.disabled=true;
- try{
-  await flush();await syncing;
-  if(U!==user)return;
-  sessionStorage.setItem(demoFlag,user.uid+'|'+today());
-  location.reload();
- }catch{button.disabled=false;toast('Enable session storage and try again.')}
-}
-function presentationControl(){
- if(!canPresent)return '';
- return `<section class="card grp demo-card"><h2>Presentation mode</h2><p class="sm mut">${presenting?'Showing sample history. Changes here are temporary.':'Show four weeks of sample data using your current profile and meal plan. Your saved history stays separate.'}</p><button class="btn ${presenting?'s':''}" data-a="present">${presenting?'Exit demo and restore my view':'Start presentation'}</button></section>`;
+ return canPresent&&new URL(location.href).searchParams.get('history')==='3';
 }
 function presentationState(real){
  const data={...freshS(),P:structuredClone(real.P),plan:structuredClone(real.plan),theme:real.theme,guide:structuredClone(real.guide||{}),sleep:[],weights:[],acts:[],wk:{},ach:{},presentation:true};
  const settings={...HY_SET(),...(real.hydro?.set?structuredClone(real.hydro.set):{}),done:1};
  settings.rem={...HY_SET().rem,on:0};
  const goal=Number(settings.goal)||2000;
- data.hydro={v:1,set:settings,days:{},tg:[[dayBack(28),goal]],ach:{}};
- const movement=[['walk',24,1870],['run',19,2510],null,['gym',42,0],['walk',31,2440],null,['ride',37,8710],['walk',27,2160],null,['badminton',48,0],['run',23,3020],null,['walk',32,2710],['gym',36,0]];
- const sleepsMin=[440,416,467,405,487,452,429,461,437,398,482,466,431,450];
+ data.hydro={v:1,set:settings,days:{},tg:[[dayBack(2),goal]],ach:{}};
+ const runs=[[418,2190,959],[1083,3060,1291],[1066,2680,1168]];
+ const sleepsMin=[440,416,467];
  const times=[454,764,1130,952,1235];
  const now=hyMin();
- for(let i=28;i>=0;i--){
+ for(let i=2;i>=0;i--){
   const d=dayBack(i),dow=(wd()-i+35)%7;
   const at=m=>+new Date(d+'T00:00:00')+m*60000;
   const ids=data.plan.days[i?(dow+Math.floor(i/7)*2)%7:dow];
   ids.forEach((id,j)=>{
    const item=MB[id],min=(times[j]||1250)+(i*13+j*7)%26;
-   if(!item||(!i&&(j>=2||min>now))||(i&&j>=3&&(i+j)%4===0)||(i===11&&j===1))return;
+   if(!item||(!i&&(j>=2||min>now))||(i&&j>=3&&(i+j)%4===0))return;
    const cost=i?Math.max(0,item.rm+[0,0,-.5,0,.5,0,0][(i+j*3)%7]):item.rm;
    data.logs.push({d,s:Math.min(3,j),id,n:item.n,rm:+cost.toFixed(2),chk:!item.unk,t:at(min),servings:1,nutrition:scanTotals([{id,servings:1}])});
   });
-  const wake=410+(i*17)%49+(dow>=5?58:0),m=sleepsMin[i%14]+(i>14?10:0);
+  const wake=i?410+(i*17)%49+(dow>=5?58:0):365,m=sleepsMin[i];
   if(i||wake<=now)data.sleep.push({d,b:hyHM((wake-m+1440)%1440),w:hyHM(wake),m});
-  if([28,24,20,16,12,8,4,1].includes(i)){
-   const diff=({light:1,gain:-.6,muscle:-.4,maintain:0}[data.P.goal]||0)*(i-1)/27;
-   data.weights.push({d,w:+Math.max(25,Math.min(250,+data.P.w+diff+[0,0,.2,-.1,.1,-.2,0][i%7])).toFixed(1)});
-  }
-  const activity=movement[(i-1)%14];
-  if(i&&activity){
-   const [type,duration,distance]=activity,extra=i>14?2:0;
-   data.acts.push({id:'sample-'+d,d,type,t:at(1020+i%5*9),s:(duration+extra)*60,m:distance?distance+extra*85:0,man:true});
+  const [minute,meter,seconds]=runs[i];
+  if(i||minute<=now){
+   data.acts.push({id:'sample-'+d,d,type:'run',t:at(minute),s:seconds,m:meter,man:true,sample:true});
   }
   const e=[],vol=Math.round(goal*[.92,1,.83,1.03,.75,1,.88][i%7]/10)*10;
   const count=Math.max(5,Math.ceil(vol/300));
@@ -1084,7 +1060,7 @@ function presentationState(real){
 function demoBadges(){
  const logs=S.logs;
  S.logs=[];
- for(let i=28;i>=0;i--){
+ for(let i=2;i>=0;i--){
   const d=dayBack(i),daily=logs.filter(l=>l.d===d);
   S.logs.push(...daily);
   const start=monOf(d),week=S.logs.filter(l=>l.d>=start);
@@ -1101,8 +1077,8 @@ function demoBadges(){
    if(level>rec.l){rec.l=level;S.ach[a[0]]=rec}
   }
  }
- const days=Object.keys(H().days).sort(),hits=days.filter(d=>hySum(d)>=hyGoal(d));
- const earned={sip:days[0],three:days[2],seven:days[6],hero:hits[6],month:days[29]};
+ const days=Object.keys(H().days).sort();
+ const earned={sip:days[0],three:days[2]};
  for(const badge of HYB)if(earned[badge[0]])H().ach[badge[0]]=earned[badge[0]];
  achNew=[];hyNew=null;
 }
@@ -1938,10 +1914,10 @@ function prefRows(P,act,mi=[]){const L=a=>(a||[]).filter(x=>x!='none').map(x=>LB
  return[['prof','About me',[P.age&&P.age+' years',P.w&&P.w+' kg',P.h&&P.h+' cm',P.gen&&LB[P.gen],GN()].filter(Boolean).join(' · ')],['activity','My day',[LB[P.act],P.ex&&({strength:'Strength',cardio:'Cardio',sports:'Sports',walk:'Walking',other:'Other exercise',none:'No exercise'})[P.ex],P.exf&&P.exf!='0'&&P.exf+' days a week',P.sleep&&P.sleep.replace('<6','under 6')+' h sleep'].filter(Boolean).join(' · ')],['health','Allergies and health',L([...(P.al||[]),...(P.hn||[])])],['fork','Food',LB[P.diet]+(P.dl.length?' · No '+P.dl.map(x=>LB[x].toLowerCase()).join(', '):'')],['wallet','Budget',P.bud>0?rm(P.bud)+' a day':'']].map(([i,t,v],n)=>`<div class="li"><button class="li-b" data-a="${act}" data-v="${n}">${tile(i)}<span style="flex:1"><b>${t}</b><small class="val ${mi.includes(n)?'er':''}">${mi.includes(n)?'Missing':esc(v)}</small></span><span class="chev">${ic('next',18)}</span></button></div>`).join('')}
 const setRow=(i,t,a,x='')=>`<div class="li"><button class="li-b" data-a="${a}">${tile(i)}<span style="flex:1"><b>${t}</b></span>${x||`<span class="chev">${ic('next',18)}</span>`}</button></div>`;
 function vProf(){const P=S.P,dk=S.theme==='dark';
- return`${headOf('profile-heading','Profile','','wave',82).replace('<div class="">',`<div class="who"><button class="pback" data-back data-a="go" data-v="home" aria-label="Back to Today">${ic('back',26)}</button>`)}${hero(GN(),esc(P.name),`${S.logs.length} meals logged`)}${goalWarn(P).keep?goalNote(goalWarn(P)):''}${presentationControl()}<section class="grp">${smallHead('My details',`<button class="lk" data-a="edit-all">${ic('pencil',17)} Edit all</button>`)}<div class="card list">${prefRows(P,'profileedit')}</div></section>
+ return`${headOf('profile-heading','Profile','','wave',82).replace('<div class="">',`<div class="who"><button class="pback" data-back data-a="go" data-v="home" aria-label="Back to Today">${ic('back',26)}</button>`)}${hero(GN(),esc(P.name),`${S.logs.length} meals logged`)}${goalWarn(P).keep?goalNote(goalWarn(P)):''}<section class="grp">${smallHead('My details',`<button class="lk" data-a="edit-all">${ic('pencil',17)} Edit all</button>`)}<div class="card list">${prefRows(P,'profileedit')}</div></section>
  <section class="card list" aria-label="Settings"><div class="li"><button class="li-b" role="switch" aria-checked="${dk}" data-a="theme">${tile('moon')}<span style="flex:1"><b>Dark mode</b></span><span class="sw" aria-hidden="true"></span></button></div>${setRow('clock','Reminders','reminders')}${setRow('bulb','How meals are chosen','how')}${setRow('info','Privacy and data','data')}</section>
  <button class="lk er" data-a="exit">${ic('logout',20)} Log out</button><p class="foot">Signed in as ${esc(U?.email)}</p>`}
-function dataSheet(){if(presenting)return shead('Privacy and data')+'<p>Sample history stays in this view. Exit the demo to manage your saved account.</p>';return shead('Privacy and data')+`<ul class="tips"><li>Your profile, plan, logs, weight, sleep, water and activities are saved in Firebase and on this device. Activities include your route.</li><li>Only your profile is used to choose your meals.</li><li>If enabled, reminders store your account ID, push subscription, schedule and daily completion flags on Cloudflare. Turn off notifications to remove this device.</li><li>Scan Meal sends your photo or meal name to Google Gemini.</li><li>Typed questions to Ubi go to Google Gemini with your budget, plan, food rules and health notes.</li></ul><button class="btn s" data-a="export">${ic('download',20)} Export my data</button><button class="btn s" data-a="upd">${ic('refresh',20)} Check for updates</button><button class="lk er" data-a="reset">${ic('trash',20)} <span>Delete my data</span></button><p class="foot">Deleting removes your profile, plan and all logs. Your sign-in account stays.<br>Installed version: ${esc(new Date(document.lastModified).toLocaleString('en-MY'))}</p>`}
+function dataSheet(){if(presenting)return shead('Privacy and data')+'<p>Sample history stays in this view. Open the regular app to manage your saved account.</p>';return shead('Privacy and data')+`<ul class="tips"><li>Your profile, plan, logs, weight, sleep, water and activities are saved in Firebase and on this device. Activities include your route.</li><li>Only your profile is used to choose your meals.</li><li>If enabled, reminders store your account ID, push subscription, schedule and daily completion flags on Cloudflare. Turn off notifications to remove this device.</li><li>Scan Meal sends your photo or meal name to Google Gemini.</li><li>Typed questions to Ubi go to Google Gemini with your budget, plan, food rules and health notes.</li></ul><button class="btn s" data-a="export">${ic('download',20)} Export my data</button><button class="btn s" data-a="upd">${ic('refresh',20)} Check for updates</button><button class="lk er" data-a="reset">${ic('trash',20)} <span>Delete my data</span></button><p class="foot">Deleting removes your profile, plan and all logs. Your sign-in account stays.<br>Installed version: ${esc(new Date(document.lastModified).toLocaleString('en-MY'))}</p>`}
 
 /* ===== START ===== */
 /* The same screen as the one written in the page itself, so nothing changes while the app starts */
@@ -2104,7 +2080,7 @@ function R(){const root=document.documentElement,app=$('#app');
  if(V==='load'&&$('#boot')){$('#boot-t')?.removeAttribute('id');return} /* already on screen: leave it still */
  const chips=$('.scroll')?.scrollLeft||0,top=sheet?.seen?$('#sh .sheet')?.scrollTop||0:0;
  $('meta[name="theme-color"]').content=root.dataset.theme==='dark'?(sheet?'#160B25':'#1A0F28'):sheet?'#6C6279':'#F1E8FA';app.className=pageCls();root.classList.toggle('dashboard-view',V==='app');$('#update-slot').inert=!!sheet;
- app.innerHTML=`<div class="v${foc?' nv':''}" id="vw" tabindex="-1">${presenting&&V==='app'?'<div class="demo-strip"><span>Demo · Sample data</span><button class="lk" data-a="present">Exit demo</button></div>':''}${page()}</div>`;dock();if(chips&&$('.scroll'))$('.scroll').scrollLeft=chips;
+ app.innerHTML=`<div class="v${foc?' nv':''}" id="vw" tabindex="-1">${presenting&&V==='app'?'<div class="demo-strip">Sample history · Changes are temporary</div>':''}${page()}</div>`;dock();if(chips&&$('.scroll'))$('.scroll').scrollLeft=chips;
  $('#sh').innerHTML=sheet?shv():'';app.inert=!!sheet;if(sheet&&!sheet.seen)$('#toast').innerHTML='';syncSheetScroll(!!sheet);
  if(sheet){if(sheet.t==='log')updateLogEstimate();if(sheet.seen)$('#sh .sheet').scrollTop=top;else $('#sh .x')?.focus({preventScroll:true});sheet.seen=true}else if(foc){$('#vw').focus({preventScroll:true});scrollTo(0,0);foc=0}
  shownNow();recPaint();
@@ -2402,7 +2378,7 @@ let ACN=8;
 const finishSheet=()=>shead('Save activity?')+`<div class="four three"><div><b>${km(REC.d)}</b>km</div><div><b>${clock(recMs()/1000)}</b>time</div><div><b>${pace(recMs()/1000,REC.d)}</b>per km</div></div><div class="sheet-foot"><button class="btn" data-a="x-saverec">Save</button><button class="lk er" data-a="x-discard">${ic('trash',19)} Delete recording</button></div>`;
 const manualSheet=s=>shead('Add activity')+`<div class="chs">${Object.entries(TY).map(([k,x])=>`<button class="ch ${s.k===k?'on':''}" data-a="x-mtype" data-v="${k}" aria-pressed="${s.k===k}">${x[0]}</button>`).join('')}</div><div class="two"><div class="f"><label for="xam">Minutes</label><input id="xam" type="number" inputmode="numeric" min="1" max="1440" value="${esc(s.min||'')}"></div><div class="f"><label for="xak">Distance (km)</label><input id="xak" type="number" inputmode="decimal" step="0.01" min="0" max="500" placeholder="Optional" value="${esc(s.dist||'')}"></div></div><div class="f"><label for="xad">Date</label><input id="xad" type="date" max="${today()}" value="${s.date||today()}"></div><p class="er" id="xe" role="alert"></p><div class="sheet-foot"><button class="btn" data-a="x-savemanual">Save</button></div>`;
 function actSheet(s){const a=store('acts').find(x=>x.id===s.id);if(!a)return shead('Activity');const r=thick(a.r);
- return shead(TY[a.type][0])+`<p class="mut">${dayName(a.d)}</p>${r.length?`<active-route id="past-route" aria-label="Saved route"><div class="rmap in" style="width:100%">${routeSvg(r)}</div></active-route>`:''}<div class="four three">${a.m?`<div><b>${km(a.m)}</b>km</div>`:''}<div><b>${clock(a.s)}</b>time</div>${a.m?`<div><b>${a.type==='ride'?(a.m/a.s*3.6).toFixed(1):pace(a.s,a.m)}</b>${a.type==='ride'?'km/h':'per km'}</div>`:''}</div>${a.b1?`<p class="sm mut">Fastest 1 km ${clock(a.b1)}${a.b5?' · Fastest 5 km '+clock(a.b5):''}</p>`:''}<div class="sheet-foot"><button class="btn" data-a="x-share" data-v="${a.id}">${ic('share',20)} Share picture</button><button class="lk er" data-a="x-del" data-k="acts" data-v="${a.id}">${ic('trash',19)} Delete activity</button></div>`}
+ return shead(TY[a.type][0]+(a.sample?" · Sample":""))+`<p class="mut">${dayName(a.d)}</p>${r.length?`<active-route id="past-route" aria-label="Saved route"><div class="rmap in" style="width:100%">${routeSvg(r)}</div></active-route>`:''}<div class="four three">${a.m?`<div><b>${km(a.m)}</b>km</div>`:''}<div><b>${clock(a.s)}</b>time</div>${a.m?`<div><b>${a.type==='ride'?(a.m/a.s*3.6).toFixed(1):pace(a.s,a.m)}</b>${a.type==='ride'?'km/h':'per km'}</div>`:''}</div>${a.b1?`<p class="sm mut">Fastest 1 km ${clock(a.b1)}${a.b5?' · Fastest 5 km '+clock(a.b5):''}</p>`:''}<div class="sheet-foot">${presenting?"":`<button class="btn" data-a="x-share" data-v="${a.id}">${ic('share',20)} Share picture</button>`}<button class="lk er" data-a="x-del" data-k="acts" data-v="${a.id}">${ic('trash',19)} Delete activity</button></div>`}
 function addAct(a){store('acts').push({id:newId(),...a});acts().slice(40).forEach(x=>{delete x.r});save()}
 async function shareAct(id){const a=store('acts').find(x=>x.id===id);if(!a)return;const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,1080,1350);gr.addColorStop(0,'#7748ac');gr.addColorStop(1,'#422478');g.fillStyle=gr;g.fillRect(0,0,1080,1350);
  const F=(w,s)=>g.font=`${w} ${s}px "Plus Jakarta Sans",sans-serif`;g.fillStyle='#fff';F(800,84);g.fillText(TY[a.type][0],80,170);F(500,42);g.fillStyle='#F1E6FF';g.fillText(dayName(a.d)==='Today'?fmtD(a.d):dayName(a.d),80,236);
@@ -2910,7 +2886,7 @@ function remindersReady(){if(presenting)return;
  const url=new URL(location.href),k=url.searchParams.get('reminder');
  if(k){url.searchParams.delete('reminder');history.replaceState(history.state,'',url);openReminder(k)}
 }
-function remindersSheet(){if(presenting)return shead('Reminders')+'<p>Exit presentation mode to change your real notifications.</p>';
+function remindersSheet(){if(presenting)return shead('Reminders')+'<p>Open the regular app to change your notifications.</p>';
  const p=reminderPrefs(),r=H().set.rem,hint=supportHint(),on=hasPush();
  const toggle=(k,label,v)=>`<label class="pswitch"><input type="checkbox" role="switch" data-rem="${k}" ${v?'checked':''}><span class="sw"></span>${label}</label>`;
  const time=(k,l,v)=>`<input type="time" aria-label="${l}" data-rem="${k}" value="${esc(v)}">`;
@@ -3096,7 +3072,6 @@ const go=(v,t)=>{V=v;if(t)tab=t;sheet=null;foc=1;turn()};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=t.dataset.v,k=t.dataset.k,I=t.dataset.i!=null?+t.dataset.i:null,D=t.dataset.d!=null?+t.dataset.d:null;
  if(performance.now()<lock&&!['undo','go','close'].includes(a))return; /* ignore the second half of a double tap after logging */
  if(!sheet)opener={a,v,i:t.dataset.i,d:t.dataset.d};
- if(a==='present'){void togglePresentation(t);return}
  if(a=='bk'){if(e.target==t){closeSheet()}return}
  if(a=='hop'){t.classList.remove('hop');void t.offsetWidth;t.classList.add('hop');return}
  if(a=='start'){S.P=freshP();S.P.name=U?.displayName||'';S.sample=false;errs={};step=0;go('wiz')}
