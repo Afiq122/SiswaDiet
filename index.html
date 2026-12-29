@@ -383,6 +383,13 @@ body{min-height:var(--full);background:linear-gradient(#f1e8fa calc(env(safe-are
 .budget-breakdown dl{line-height:1.5}.health63 .row.sp{flex-wrap:nowrap}.today-tools button{line-height:1.2}
 @media(prefers-reduced-motion:no-preference){.nv .sp img{animation:up .35s ease-out}.sp.hop img{animation:hop .5s ease-out}}
 .budget-value{font-weight:800}.row.sp{justify-content:space-between}.progress-page .wch{margin-top:6px}.progress-page h2,.progress-page h3{line-height:1.5}
+.fr.pic{height:auto;min-height:160px;background:#20162e}.fr.pic>img{width:100%;height:auto;max-height:58vh;object-fit:contain;display:block}.fr .beam,.fr .cn{display:none}
+.fr.scanning .beam{display:block;position:absolute;left:0;right:0;top:0;height:100%;background:linear-gradient(to bottom,transparent 62%,#a879ff66 97%,#e6d6ff 98.5%,#fff 99%,#e6d6ff 100%);animation:beam 2.2s cubic-bezier(.45,0,.55,1) infinite alternate;pointer-events:none}
+.fr.scanning .cn{display:block;position:absolute;inset:14px;pointer-events:none;--c:#fff;background:linear-gradient(var(--c),var(--c)) 0 0/28px 4px,linear-gradient(var(--c),var(--c)) 0 0/4px 28px,linear-gradient(var(--c),var(--c)) 100% 0/28px 4px,linear-gradient(var(--c),var(--c)) 100% 0/4px 28px,linear-gradient(var(--c),var(--c)) 0 100%/28px 4px,linear-gradient(var(--c),var(--c)) 0 100%/4px 28px,linear-gradient(var(--c),var(--c)) 100% 100%/28px 4px,linear-gradient(var(--c),var(--c)) 100% 100%/4px 28px;background-repeat:no-repeat;animation:cn 1.1s ease-in-out infinite alternate}
+.fr.scanning>img{filter:brightness(.82)}@keyframes beam{from{transform:translateY(-100%)}to{transform:translateY(0)}}@keyframes cn{to{inset:22px}}
+@media(prefers-reduced-motion:reduce){.fr.scanning .beam,.fr.scanning .cn{animation:none}.fr.scanning .beam{transform:translateY(-45%)}}
+.bud-ask{display:grid;gap:10px;border:2px solid var(--pri)}.bud-ask h2{font-size:18px;display:flex;align-items:center;gap:8px}.bud-row{display:flex;align-items:center;gap:8px;font-size:17px}.bud-row s{color:var(--mut)}.bud-row b{font-size:24px;color:var(--pri)}.bud-ask .btn{margin:0}
+.rem-say{font-size:13.5px;color:var(--mut);margin:-4px 0 8px}.rem-say.no{color:var(--ink);font-weight:700}
 .food-read{font-size:14px;color:var(--mut);margin:0 4px 8px}.food-also{font-size:13px;font-weight:700;color:var(--mut);padding:12px 4px 4px}
 /* Purple cards on Plan, Explore, Profile and setup: the two purples and soft curves already used on Today and Progress */
 .pc{background:radial-gradient(ellipse at 90% -24%,#ffffff24 0 38%,transparent 38.6%),radial-gradient(ellipse at 6% 128%,#ffffff17 0 34%,transparent 34.6%),linear-gradient(140deg,#7748ac,#422478)}
@@ -654,7 +661,7 @@ const MEALS=[['oat','Oats & banana','b',2.5,300,10,55,6,'gluten',0,'oats banana'
 ["fm-fried-tofu", "Fried tofu", "s", 1.5, 150.0, 10.0, 5.0, 10.0, "soy unknown", 0, "tofu", "2 pieces", "", "Estimate (low confidence)"],
 ["fm-stir-fried-vegetables", "Stir-fried vegetables", "s", 2.0, 90.0, 3.0, 7.0, 6.0, "unknown", 0, "", "1 portion", "", "Estimate (low confidence)"],
 ["fm-yong-tau-foo", "Yong tau foo", "s", 7.0, 300.0, 20.0, 20.0, 16.0, "seafood soy gluten", 2, "fish tofu", "6 pieces in soup", "", "Third-party site (not verified)"],
-["fm-chicken-satay", "Chicken satay", "s", 10.0, 560.0, 42.0, 22.0, 34.0, "peanut soy gluten nuts", 3, "chicken peanut", "10 sticks with peanut sauce", "", "Third-party site (not verified)"],
+["wg-apam-balik", "Apam balik", "s", 2.5, 260, 6.0, 41.0, 8.0, "gluten egg peanut", 1, "wheat egg peanut", "1 piece with peanut and corn", "", "Estimate (calculated from typical portions)"],
 ["fm-karipap-curry-puff", "Karipap (curry puff)", "s", 1.0, 130.0, 2.0, 17.0, 6.0, "gluten", 3, "", "1 piece", "", "Third-party site (not verified)"],
 ["fm-pisang-goreng", "Pisang goreng", "s", 1.0, 130.0, 1.0, 24.0, 3.0, "gluten", 0, "banana", "1 piece", "", "Third-party site (not verified)"],
 ["fm-popiah", "Popiah", "s", 3.0, 200.0, 7.0, 27.0, 7.0, "egg gluten soy", 1, "egg", "1 roll", "", "Third-party site (not verified)"],
@@ -797,6 +804,10 @@ function checkIngredients(m){
  ];
  return prompts.find(([re])=>re.test(m.id))?.[1]||'Check side dishes, stock, sauces and cooking oil.';
 }
+/* Corrections after checking every meal: missing allergens, portions and two wrong values */
+for(const [id,x] of Object.entries({"fm-sarawak-laksa": {"addal": ["egg"]}, "cf-roti-telur-dhal": {"addal": ["dairy"]}, "fm-nasi-kerabu-no-meat-or-fish": {"n": "Nasi kerabu (with budu)", "addal": ["seafood"], "lv": 2}, "wg-lontong": {"n": "Lontong sayur lodeh", "addal": ["seafood"], "lv": 2}, "cf-nasi-lemak-ayam-large": {"addal": ["seafood"], "ing": ["rice", "chicken", "egg", "peanut", "anchovy"]}, "sup": {"unk": 1, "portion": "1 bowl of soup with rice"}, "fm-kuih-lapis": {"unk": 1}, "cwr": {"unk": 1, "portion": "1 wrap with salad"}, "fm-murtabak-chicken-or-beef": {"unk": 1}, "fm-roti-john": {"unk": 1}, "fm-mee-rebus": {"unk": 1}, "fm-nasi-kandar": {"unk": 1}, "rcd": {"unk": 1, "rm": 4, "k": 702, "p": 18.8, "cb": 104, "f": 23.5, "portion": "2 pieces with dhal"}, "fm-capati-with-dhal": {"portion": "2 pieces with dhal"}, "mlk": {"k": 123, "p": 6.4, "cb": 9.6, "f": 6.6, "portion": "1 glass (200 ml)"}, "eggt": {"portion": "2 eggs, 2 slices toast"}, "eggs": {"portion": "1 sandwich"}, "gyo": {"portion": "1 cup with fruit"}, "nlk": {"portion": "1 packet"}, "pbt": {"portion": "2 slices toast, 1 banana"}, "tofs": {"portion": "2 slices toast with tofu"}, "tuns": {"portion": "1 sandwich"}, "bef": {"portion": "1 plate"}, "dal": {"portion": "1 plate"}, "efr": {"portion": "1 plate"}, "gcr": {"portion": "1 plate"}, "fsh": {"portion": "1 plate"}, "ikk": {"portion": "1 plate"}, "nc": {"portion": "1 plate"}, "chr": {"portion": "1 plate"}, "tem": {"portion": "1 plate"}, "chk": {"portion": "1 bowl"}, "tbe": {"portion": "1 bowl"}, "etn": {"portion": "1 packet"}, "tfs": {"portion": "1 bowl of soup with rice"}, "kcp": {"portion": "1 cup (about 110 g)"}, "bge": {"portion": "2 eggs"}, "pnt": {"portion": "1 handful (about 35 g)"}, "ygt": {"portion": "1 cup"}, "soy": {"portion": "1 glass (250 ml)"}})){const m=MB[id],{addal,unk,...rest}=x;Object.assign(m,rest);if(addal)m.al=[...new Set([...m.al,...addal])];if(unk)m.unk=true}
+/* Eaten with a meal, not as a snack */
+const ADD_ON=new Set(['cf-extra-rice-large','pl-nasi-putih','cf-coconut-rice-extra','cf-dhal-extra-bowl','fm-stir-fried-vegetables','cf-chicken-breast-200','pl-chicken-breast','pl-ayam-goreng','fm-fried-fish-ikan-goreng','pl-telur-goreng']);
 for(const m of ML){
  if(['fm-milo-ais','cf-roti-telur-dhal','fm-nasi-campur'].includes(m.id))m.unk=true;
  if(m.id==='fm-milo-ais')m.al.push('gluten');
@@ -833,7 +844,7 @@ function allergyInfo(m){
 }
 
 Object.entries({"fm-boiled-egg": "pl-telur-rebus", "fm-white-rice": "pl-nasi-putih", "fm-soy-milk": "soy", "fm-fried-chicken-ayam-goreng": "pl-ayam-goreng", "fm-nasi-lemak-basic": "nlk"}).forEach(([a,b])=>{MB[a]=MB[b]});/* old ids kept readable for saved plans */
-Object.entries({"sc-eggs-toast": "wg-eggs-kaya", "sc-tempeh-toast": "wg-lontong", "batch-congee": "wg-idli", "batch-oats": "wg-kacang-hijau", "sc-rice-egg-greens": "wg-nasi-telur", "sc-rice-tofu-greens": "wg-nasi-tauhu", "sc-rice-tempeh-greens": "wg-nasi-tempeh", "batch-dhal": "wg-nasi-dhal", "batch-duo": "wg-nasi-ayam-bakar", "batch-tempeh": "wg-ayam-merah", "batch-tofu": "wg-soto", "batch-stew": "wg-bihun-sup"}).forEach(([a,b])=>{MB[a]=MB[b]});/* self-cooked meals that were replaced */
+Object.entries({"sc-eggs-toast": "wg-eggs-kaya", "sc-tempeh-toast": "wg-lontong", "batch-congee": "wg-idli", "batch-oats": "wg-kacang-hijau", "sc-rice-egg-greens": "wg-nasi-telur", "sc-rice-tofu-greens": "wg-nasi-tauhu", "sc-rice-tempeh-greens": "wg-nasi-tempeh", "batch-dhal": "wg-nasi-dhal", "batch-duo": "wg-nasi-ayam-bakar", "batch-tempeh": "wg-ayam-merah", "batch-tofu": "wg-soto", "batch-stew": "wg-bihun-sup", "fm-chicken-satay": "cf-chicken-satay-peanut-sauce"}).forEach(([a,b])=>{MB[a]=MB[b]});/* self-cooked meals that were replaced */
 /* Estimated sodium level per meal (low / med / high). Estimates, not lab values. */
 const NA={oat:'low',eggt:'med',nlk:'high',eggs:'med',tuns:'med',tofs:'med',pbt:'med',gyo:'low',rcd:'high',chr:'med',gcr:'med',tem:'med',efr:'high',dal:'med',fsh:'low',bef:'high',cwr:'med',chk:'low',sup:'high',tfs:'med',etn:'med',tbe:'med',ikk:'med',nc:'high',bge:'low',soy:'low',ban:'low',pnt:'low',ygt:'low',kcp:'low',mlk:'low','pl-nasi-putih':'low','pl-ayam-goreng':'med','pl-telur-goreng':'med','pl-telur-rebus':'low','pl-chicken-breast':'low','pl-roti-canai':'high','pl-nasi-lemak':'high','pl-mee-goreng':'high','pl-nasi-goreng':'high'};
 Object.assign(NA,{'sc-eggs-toast':'low','sc-tempeh-toast':'med','sc-rice-egg-greens':'med','sc-rice-tofu-greens':'med','sc-rice-tempeh-greens':'med','sc-chicken-sandwich':'med','sc-sardine-toast':'med','sc-tofu-tomato-toast':'med','sc-tempeh-toast-large':'med','sc-chicken-rice-greens':'med','sc-chicken-tofu-soup':'med','sc-ikan-bakar-greens':'med','sc-tempeh-chickpea-bowl':'low','sc-tofu-tempeh-rice':'med','sc-lowfat-milk':'low','sc-lowfat-yogurt':'low','sc-chickpea-tofu-cup':'low','fm-nasi-lemak-basic':'high','fm-chicken-rice-nasi-ayam':'med','fm-nasi-campur':'high','fm-nasi-kandar':'high','fm-nasi-goreng-kampung':'high','fm-nasi-goreng-pattaya':'high','fm-nasi-kerabu-no-meat-or-fish':'med','fm-nasi-dagang':'med','fm-bubur-ayam-chicken-porridge':'med','fm-mee-goreng-mamak':'high','fm-maggi-goreng':'high','fm-bihun-goreng':'med','fm-char-kway-teow':'high','fm-curry-laksa':'high','fm-assam-laksa':'high','fm-sarawak-laksa':'high','fm-mee-rebus':'high','fm-penang-prawn-mee':'high','fm-chicken-hor-fun-soup':'med','fm-roti-telur':'med','fm-capati-with-dhal':'med','fm-tosai-with-dhal':'med','fm-roti-john':'med','fm-murtabak-chicken-or-beef':'med','fm-white-rice':'low','fm-fried-chicken-ayam-goreng':'med','fm-fried-fish-ikan-goreng':'med','fm-boiled-egg':'low','fm-fried-tempeh':'low','fm-fried-tofu':'low','fm-stir-fried-vegetables':'med','fm-yong-tau-foo':'med','fm-chicken-satay':'med','fm-karipap-curry-puff':'med','fm-pisang-goreng':'low','fm-popiah':'med','fm-kuih-lapis':'low','fm-keropok-lekor':'med','fm-papaya':'low','fm-watermelon':'low','fm-teh-o-kosong':'low','fm-teh-tarik':'low','fm-milo-ais':'low','fm-sirap-bandung':'low','fm-soy-milk':'low'});
@@ -1280,8 +1291,15 @@ const planInputs=P=>{try{const t=targets(P);return JSON.stringify([P.bud,t.kLo,t
 function raiseBudget(v){const own=S.budWas&&S.budWas.to===S.P.bud?S.budWas.from:S.P.bud;if(v>own)S.budWas={from:own,to:v,why:planInputs({...S.P,bud:0})};else delete S.budWas;S.P.bud=v;delete S.budBack}
 function ownBudget(){delete S.budBack;const w=S.budWas;if(!w)return;if(w.to!==S.P.bud){delete S.budWas;return}
  if(w.why===planInputs({...S.P,bud:0}))return;
- if(build({...S.P,bud:w.from}).mode==='full'){S.P.bud=w.from;S.budBack=1;delete S.budWas}}
-const budgetNote=()=>S.budBack?note(`Your budget is back to <b>${rm(S.P.bud)}</b> a day.`):S.budWas&&S.budWas.to===S.P.bud?note(`Your budget is now <b>${rm(S.P.bud)}</b>, up from ${rm(S.budWas.from)}. It goes back when your food choices allow it.`):'';
+ if(build({...S.P,bud:w.from}).mode==='full')S.budBack=w.from}
+/* The budget never changes by itself: the card says why, shows both amounts and the student picks one. */
+const budCard=(title,from,to,why,act,keep)=>`<section class="card bud-ask" role="status"><h2>${ic('wallet',22)} ${title}</h2><p class="bud-row"><s>${rm(from)}</s>${ic('next',18)}<b>${rm(to)}</b> <span class="mut">a day</span></p><p class="sm">${why}</p><button class="btn" data-a="${act}" data-v="${to}">Use ${rm(to)}</button><button class="btn s" data-a="${keep}">Keep ${rm(from)}</button></section>`;
+const budBackOn=()=>S.budBack&&S.budWas&&S.budWas.to===S.P.bud;
+const budDown=()=>budBackOn()?budCard('You can lower your budget',S.P.bud,S.budBack,'Your food choices now fit your old budget again.','budback','budkeep'):'';
+const budNeed=p=>{const t=p.tr,n=Math.max(t.minGoal||0,t.minFull||0);return n>S.P.bud?Math.ceil(n*2)/2:0};
+let budSkip=null;
+const budUp=(p,g)=>{const up=budNeed(p);return g&&up&&budSkip!==S.P.bud?budCard('Your budget needs to go up',S.P.bud,up,(['al','hn','dl'].some(k=>(S.P[k]||[]).some(x=>x!=='none'&&x!=='skip'))||S.P.diet!=='omni'?'Your allergies, health or food choices leave fewer meals. ':'')+'This amount can reach your targets.','setbudgen','budskip')+'<button class="lk" data-a="gap" data-d="'+day+'">See what is missing</button>':''};
+const budgetNote=()=>S.budWas&&S.budWas.to===S.P.bud&&!budBackOn()?note(`Your budget is now <b>${rm(S.P.bud)}</b>. It was ${rm(S.budWas.from)}.`):'';
 /* A new week gets new meals by itself */
 function newWeek(){if(presenting||V!=='app'||!S.plan?.days||originalProfile)return;const w=thisWeek();if(!S.plan.wk){S.plan.wk=w;save();return}if(!(S.plan.wk<w))return;
  const n=freshPlan(false);if(!n?.plan){S.plan.wk=w;save();return}S.plan=PL=n.plan;save();return true}
@@ -1852,7 +1870,7 @@ async function analyzeScan(scan, byName=false){
  if(!scanConfigured()||!U||scan.busy||(!byName&&!scan.photo))return;
  const name=byName?scan.name.trim():'';scan.editName=byName;
  if(byName&&!name){scan.message='Enter the meal name first.';R();$('#scan-name')?.focus({preventScroll:true});return}
- scan.busy=true;scan.estimate=null;scan.message=byName?'Estimating from name…':'Scanning your meal…';R();
+ scan.busy=true;scan.estimate=null;scan.message=byName?'Estimating from name…':'Scanning your meal…';R();if(!byName)$('#sh .fr')?.scrollIntoView({block:'nearest'});
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),65000);
  try{
@@ -1976,20 +1994,20 @@ const dayPills=()=>`<div class="days">${DAYS.map((l,i)=>`<button class="${i===da
 const mline=m=>`${rm(m.rm)} · ${nutritionNumber(m.k)} kcal`;
 function vRes(){const p=PL,P=S.P,t=p.tr,ce=Math.ceil((t.minAny||0)*2)/2;
  if(p.mode=='none')return`${headOf('plain-heading','Almost there','','empty',106)}${hero('','No full day found','','','t')}<section class="card"><p>${p.why=='pool'?'Too few meals match your food choices. Try removing a dislike.':`The cheapest breakfast, lunch and dinner cost ${rm(t.minAny)}.`}</p><p class="mut sm mt">Allergy rules are never relaxed.</p></section>${p.why=='budget'?`<button class="btn" data-a="setbudgen" data-v="${ce}">Use ${rm(ce)} a day</button>`:''}<button class="btn s" data-a="edit" data-v="4">Change budget</button><button class="btn s" data-a="edit" data-v="3">Change food choices</button>`;
- return`${headOf('plain-heading',p.mode=='partial'?'A plan that fits your budget':'Your meal plan is ready!','',p.mode=='partial'?'budget':'celebrate',106)}${hero(DAYL[day],rm(tot(p.days[day])),`planned of ${rm(P.bud)} budget`,dayPills())}${budgetNote()}${warns(P)}${gapNote(p,P,day)}
+ return`${headOf('plain-heading',p.mode=='partial'?'A plan that fits your budget':'Your meal plan is ready!','',p.mode=='partial'?'budget':'celebrate',106)}${hero(DAYL[day],rm(tot(p.days[day])),`planned of ${rm(P.bud)} budget`,dayPills())}${budDown()||budUp(p,gap(p,P,day))||budgetNote()+gapNote(p,P,day)}${warns(P)}
  <section class="card list">${p.days[day].map((id,i)=>mrow(id,i,day,'swap')).join('')}</section>${planReason(p,day)}${dayCheck(p.days[day],P)}
  <button class="btn" data-a="done">Start</button><details class="card"><summary>Why this plan?${ic('next',18)}</summary>${ruleNotes(P)||''}<button class="lk" data-a="how">See the rules</button></details>${EST}`}
 
 /* ===== TODAY: eat and log ===== */
 const mrow=(id,i,d,mode,next)=>{const lg=V==='app'&&d===wd()?isLg(i,id):null,m=MB[lg&&lg.id]||MB[id],n=lg?lg.n:m.n,k=lg?(lg.nutrition?lg.nutrition.k:lg.id&&MB[lg.id]?MB[lg.id].k:null):m.k;
- return`<div class="li meal"><button class="li-b" data-a="meal" data-v="${m.id}" data-i="${i}" data-d="${d}">${tile(SLI[i])}<span class="tx"><small>${SL[i]}</small><b>${esc(n)}</b><span class="pr"><strong>${rm(lg?lg.rm:m.rm)}</strong>${k==null?'':` ${nutritionNumber(k)} kcal`}</span>${topTag(m,S.P)}</span><span class="chev">${ic('next',16)}</span></button>${lg?`<button class="go done" data-a="meal" data-v="${m.id}" data-i="${i}" data-d="${d}" aria-label="${esc(n)} logged. View or remove">${ic('ok',17)}<span>Logged</span></button>`:mode==='log'?`<button class="go ${next?'next':''}" data-a="quicklog" data-v="${id}" data-i="${i}" aria-label="Log ${esc(n)}, ${rm(m.rm)}">Log</button>`:`<button class="go rnd" data-a="swap" data-i="${i}" data-d="${d}" aria-label="Swap ${esc(n)}">${ic('swap',20)}</button>`}</div>`};
+ return`<div class="li meal"><button class="li-b" data-a="meal" data-v="${m.id}" data-i="${i}" data-d="${d}">${tile(SLI[i])}<span class="tx"><small>${i>2&&ADD_ON.has(m.id)?'Add-on':SL[i]}</small><b>${esc(n)}</b><span class="pr"><strong>${rm(lg?lg.rm:m.rm)}</strong>${k==null?'':` ${nutritionNumber(k)} kcal`}</span>${topTag(m,S.P)}</span><span class="chev">${ic('next',16)}</span></button>${lg?`<button class="go done" data-a="meal" data-v="${m.id}" data-i="${i}" data-d="${d}" aria-label="${esc(n)} logged. View or remove">${ic('ok',17)}<span>Logged</span></button>`:mode==='log'?`<button class="go ${next?'next':''}" data-a="quicklog" data-v="${id}" data-i="${i}" aria-label="Log ${esc(n)}, ${rm(m.rm)}">Log</button>`:`<button class="go rnd" data-a="swap" data-i="${i}" data-d="${d}" aria-label="Swap ${esc(n)}">${ic('swap',20)}</button>`}</div>`};
 /* Order set by the owner: budget, calories, carbs fat protein, health check, scan and history, next meal, today's meals */
 function vHome(){const P=S.P,pl=S.plan,d=wd(),ids=pl.days[d],logs=S.logs.filter(l=>l.d==today());
  const next=ids.findIndex((id,i)=>!isLg(i,id)),changed=JSON.stringify(pl.P)!==JSON.stringify(P),nd=new Date();nd.setDate(nd.getDate()-nutritionDay);const ok=scanConfigured();
  return`${headOf('today-heading','Hi, '+esc(P.name),'','meal',122)}${todayBudgetCard(P.bud,tot(ids),logs)}
  ${nutritionCards(nutritionDay?S.logs.filter(l=>l.d===nd.toLocaleDateString('en-CA')):logs,P)}${dayCheck(ids,P)}
  <div class="today-tools one"><button type="button" data-a="scanopen" ${ok?'':'disabled aria-describedby="scan-access"'}>${ic('scanframe',20)} Scan Meal</button>${ok?'':'<p id="scan-access" class="mut sm">Scan Meal needs your own saved profile (18+).</p>'}</div>
- ${S.sample?note('This is a sample profile','<button class="pill" data-a="edit-all">Use mine</button>'):''}${changed?note('Your details changed','<button class="pill" data-a="gen">Update plan</button>'):gapNote(pl,P,d)}
+ ${S.sample?note('This is a sample profile','<button class="pill" data-a="edit-all">Use mine</button>'):''}${changed?note('Your details changed','<button class="pill" data-a="gen">Update plan</button>'):budDown()||gapNote(pl,P,d)}
  ${next>=0?`<section class="grp">${smallHead('Next meal to log')}<div class="card list">${mrow(ids[next],next,d,'log',true)}</div></section>`:''}
  <section class="grp">${smallHead('Today’s meals','<button class="lk" data-a="view-logs">Meal History</button>')}<div class="card list">${ids.map((id,i)=>mrow(id,i,d,'log',i===next)).join('')}</div></section>`}
 /* ===== PLAN: look ahead and swap ===== */
@@ -2239,7 +2257,7 @@ function logSheet(s){const m=elig(S.P).out.find(x=>x.id===s.v),sl=s.i!=null?Math
 function howSheet(){const activePlan=V==='res'?PL:S.plan||PL,t=activePlan?.tr,used=[...usedRules(activePlan),...adviceIds()];return shead('How meals are chosen')+`<p>SiswaDiet uses your profile, recent logs and the food catalogue to rank daily combinations.</p><ul class="tips"><li><b>R1 Allergies:</b> known matches and incomplete ingredient records are excluded when allergies are selected</li><li><b>R2 Diet:</b> only what you eat</li><li><b>R3 Dislikes:</b> skipped</li><li><b>R4 Budget:</b> a day never goes over</li><li><b>R5 Variety:</b> fewer repeats</li><li><b>R6 Goal:</b> closest to your calories and protein</li></ul>${t?`<p class="note k"><span>${t.ok} of ${t.all} meals fit you</span></p>`:''}
  <details><summary>All ${XR.length} rules${ic('next',18)}</summary>${t?`<p class="sm mut">${t.ok} of ${t.all} meals kept. Removed: ${(t.rej||{}).allergen||0} for allergens, ${(t.rej||{}).unknown||0} with unclear allergens, ${(t.rej||{}).diet||0} for diet, ${(t.rej||{}).dislike||0} disliked. ${nutritionNumber(t.n||0)} possible combinations, ${nutritionNumber(t.fit||0)} passed the selected checks. Target: ${t.T.pro} g protein, ${t.T.kLo}–${t.T.kHi} kcal.${t.minGoal!=null?` Cheapest day that reaches it: ${rm(t.minGoal)}.`:''} Rules in bold were used for you.</p>`:''}${[['Meals and guidance',1,65],['Badges and challenges',66,71],['Ask Ubi',72,79],['Active',80,87],['Sleep',88,94],['Weight',95,101]].map(([h,a,b])=>`<h3 class="mt">${h}</h3><ul class="tips sm">${XR.slice(a-1,b).map(([id,x])=>{const on=used.includes(id);return`<li>${on?'<b>':''}${id}: ${esc(x)}${on?'</b>':''}</li>`}).join('')}</ul>`).join('')}</details><p class="foot">Prices and nutrition are estimates. Ask a doctor or dietitian about health conditions.</p>`}
 function scanSheet(s){const e=s.estimate,d=s.busy?'disabled':'';
- return shead('Scan Meal')+`<div class="fr">${s.preview?`<img src="${s.preview}" alt="Your meal">`:sisi('meal','big').replace('class="sisi','style="height:160px" class="sisi')}${s.busy?`<strong role="status"><i class="spin"></i>${esc(s.message)}</strong>`:''}</div><input hidden id="scan-file" data-scan="photo" type="file" accept="image/*" capture="environment" ${d}><input hidden id="scan-upload" data-scan="photo" type="file" accept="image/*" ${d}>
+ return shead('Scan Meal')+`<div class="fr ${s.preview?'pic':''} ${s.busy&&s.preview&&!s.editName&&s.photo?'scanning':''}">${s.preview?`<img src="${s.preview}" alt="Your meal"><i class="beam" aria-hidden="true"></i><i class="cn" aria-hidden="true"></i>`:sisi('meal','big').replace('class="sisi','style="height:160px" class="sisi')}${s.busy?`<strong role="status"><i class="spin"></i>${esc(s.message)}</strong>`:''}</div><input hidden id="scan-file" data-scan="photo" type="file" accept="image/*" capture="environment" ${d}><input hidden id="scan-upload" data-scan="photo" type="file" accept="image/*" ${d}>
  ${s.preview?`<button class="btn ${e?'s':''}" data-a="scanrun" ${d}>${ic('scanframe',20)} ${e?'Scan again':'Identify this meal'}</button>`:''}<div class="two"><button class="btn ${s.preview?'s':''}" data-a="take63" ${d}>${ic('camera63',20)} Photo</button><button class="btn s" data-a="gallery63" ${d}>${ic('gallery63',20)} Gallery</button></div>
  <div class="f"><label for="scan-name">${e?'Wrong meal? Correct it':'Or type the meal'}</label><div class="row"><input id="scan-name" data-scan="name" maxlength="120" placeholder="Half plate nasi kerabu" value="${esc(s.name)}" ${d}><button class="go" data-a="scanestimate" ${d}>Check</button></div></div>${s.message&&!s.busy?`<p class="er" role="alert">${esc(s.message)}</p>`:''}
  <section id="scan-estimate" ${e?'':'hidden'}>${e?`<h2>${esc(e.name)}</h2><p class="sm mut">${esc(e.description)}</p><p class="sm"><b>Portion:</b> ${esc(e.portion)}</p><div class="four mt"><div><b>${nutritionNumber(e.kcal)}</b>kcal</div><div><b>${nutritionNumber(e.protein)} g</b>protein</div><div><b>${nutritionNumber(e.carbs)} g</b>carbs</div><div><b>${nutritionNumber(e.fat)} g</b>fat</div></div>`:''}</section>
@@ -2852,14 +2870,17 @@ const hyIc=k=>`<svg class="hy-ic" width="32" height="32" viewBox="0 0 32 32" ari
 const HY_SET=()=>({done:0,goal:2000,unit:'ml',quick:[150,250,500],fav:250,anim:'full',sound:0,hot:0,sug:0,told:0,rem:{on:0,every:120,from:'09:00',to:'21:00',quiet:0,q1:'13:00',q2:'14:00'}});
 function H(){let h=S.hydro;if(!h||typeof h!=='object'||!h.days)h=S.hydro={v:1,days:{},tg:[],ach:{},set:HY_SET()};const d=HY_SET();for(const k in d)if(h.set[k]===undefined)h.set[k]=d[k];for(const k in d.rem)if(h.set.rem[k]===undefined)h.set.rem[k]=d.rem[k];return h}
 const hyE=d=>H().days[d]?.e||[],hySum=d=>hyE(d).reduce((n,x)=>n+x[1],0);
-const hyGoal=d=>{const h=H();if(h.days[d]?.g)return h.days[d].g;const t=h.tg.filter(x=>x[0]<=d).pop()||h.tg[0];return t?t[1]:h.set.goal};
+const hyGoal=d=>Math.min(HYMAX,hyGoalRaw(d)),hyGoalRaw=d=>{const h=H();if(h.days[d]?.g)return h.days[d].g;const t=h.tg.filter(x=>x[0]<=d).pop()||h.tg[0];return t?t[1]:h.set.goal};
 const hyPct=(ml,g)=>g>0?ml/g*100:0,hyLeft=(ml,g)=>Math.max(0,g-ml);
 const hyNum=(ml,u=H().set.unit)=>u==='L'?String(+(ml/1000).toFixed(2)):Math.round(ml).toLocaleString('en-MY'),hyAmt=ml=>hyNum(ml)+' '+H().set.unit;
 const hyMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()},hyHM=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),hyT=m=>t12(hyHM(m)).toUpperCase(),hyToMin=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
 const hyDay=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toLocaleDateString('en-CA')};
-const HYMAX=10000,hyOK=ml=>Number.isInteger(ml)&&ml>=1&&ml<=3000;
+/* Daily lock. The National Academies' adequate intake is about 3 litres of drinks a day for men; 1 litre more is kept for heat and exercise.
+   HYHOUR: NIOSH advises no more than 48 oz (about 1.4 litres) in one hour. */
+const HYMAX=4000,HYHOUR=1400,hyOK=ml=>Number.isInteger(ml)&&ml>=1&&ml<=3000;
 /* One place adds, one edits, one removes. Each returns a way back for Undo. */
 const hySnap=()=>{const h=H(),a=JSON.stringify([h.days,h.ach]);return()=>{const x=JSON.parse(a);S.hydro.days=x[0];S.hydro.ach=x[1];save();hyRemind()}};
+const hyLastHour=()=>{const n=hyMin();return hyE(today()).filter(x=>x[2]>n-60&&x[2]<=n).reduce((t,x)=>t+x[1],0)};
 function hyAdd(ml,d=today(),m=hyMin()){if(!hyOK(ml)||hySum(d)+ml>HYMAX)return null;const back=hySnap(),h=H(),day=h.days[d]||(h.days[d]={g:hyGoal(d),e:[]});day.e.push([newId(),ml,m]);day.e.sort((a,b)=>a[2]-b[2]);hyBadges();save();hyRemind();return back}
 function hyRemove(d,id){const back=hySnap(),day=H().days[d];if(!day)return back;day.e=day.e.filter(x=>x[0]!==id);if(!day.e.length)delete H().days[d];save();hyRemind();return back}
 function hyEdit(d,id,ml,nd,m){const back=hySnap(),x=hyE(d).find(e=>e[0]===id);if(!x)return back;const h=H();h.days[d].e=h.days[d].e.filter(e=>e[0]!==id);if(!h.days[d].e.length&&d!==nd)delete h.days[d];const t=h.days[nd]||(h.days[nd]={g:hyGoal(nd),e:[]});t.e.push([id,ml,m,Date.now()]);t.e.sort((a,b)=>a[2]-b[2]);hyBadges();save();hyRemind();return back}
@@ -2944,6 +2965,16 @@ function supportHint(){
  if(!('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window))return 'Use a browser with Web Push support. iPhone requires iOS 16.4 or later.';
  return Notification.permission==='denied'?'Allow SiswaDiet notifications in your device settings, then reopen the app.':'';
 }
+/* Tells the student when the next alert is, or why there is none */
+function remSay(k){const p=reminderPrefs();if(!p[k]||!hasPush())return'';const m=hyToMin(p[k+'Time']);
+ if(p.quiet&&hyIn(m,hyToMin(p.start),hyToMin(p.end)))return`<p class="rem-say no">No alert: this time is in your quiet hours (${hyT(hyToMin(p.start))} to ${hyT(hyToMin(p.end))}).</p>`;
+ if(k==='weight')return'';const done=pushSchedule().done.includes(k),past=m<=hyMin();
+ return`<p class="rem-say ${done&&!past?'no':''}">${done&&!past?(k==='active'?'Activity done':'Already logged')+' today, so no alert today. Next: tomorrow, ':past?'Next: tomorrow, ':'Next: today, '}${hyT(m)}</p>`}
+/* Backup while SiswaDiet is open: if the server's alert has not arrived 20 seconds after the time, this device shows it. Same tag, so there is only one. */
+const REM_TEXT={breakfast:'Time for breakfast. Open your plan.',lunch:'Time for lunch. Open your plan.',dinner:'Time for dinner. Open your plan.',active:'Time to move a little.',sleep:'Time to get ready for bed.',weight:'Time to log your weight.',water:'Time for some water.'};
+let remTm=0,remSent='';
+function remLocal(){clearTimeout(remTm);if(!hasPush()||!S.P)return;const n=new Date(),sec=n.getHours()*3600+n.getMinutes()*60+n.getSeconds(),p=pushSchedule(),l=p.slots.filter(([k])=>k!=='weight'||n.getDay()===+p.weekday).map(([k,m])=>[k,m*60+20]).filter(x=>x[1]>sec&&!p.done.includes(x[0])).sort((a,b)=>a[1]-b[1])[0];if(!l)return;const u=U,key=today()+l[0]+l[1];
+ remTm=setTimeout(async()=>{try{if(U===u&&hasPush()&&remSent!==key&&!pushSchedule().done.includes(l[0])){remSent=key;const reg=await navigator.serviceWorker.getRegistration('./'),tag='sd-'+l[0],old=await reg?.getNotifications?.({tag})||[];if(reg&&!old.length)await reg.showNotification('SiswaDiet',{body:REM_TEXT[l[0]],icon:'icon-192.png',tag,data:{kind:l[0]}})}}catch(e){}remLocal()},Math.min(2e9,(l[1]-sec)*1000))}
 function pushSchedule(){
  const p=reminderPrefs(),slots=[],done=[],day=today(),r=H().set.rem;
  function add(k,m){if(!p.quiet||!hyIn(m,hyToMin(p.start),hyToMin(p.end)))slots.push([k,m])}
@@ -2989,7 +3020,7 @@ function syncPush(force=false){
  });
  return queue;
 }
-function scheduleSync(){if(presenting)return;
+function scheduleSync(){if(presenting)return;remLocal();
  clearTimeout(syncTimer);
  if(!hasPush())return;
  syncTimer=setTimeout(()=>syncPush().catch(()=>pushStatus('Changes saved here. Reconnect and retry to update alerts.')),250);
@@ -3033,7 +3064,7 @@ async function pushAction(action){
    }else pushNote=pushSchedule().slots.length?'Schedule saved.':'No alerts scheduled. Check your switches and quiet hours.';
   }
  }catch(e){pushNote=supportHint()||(/^(Wait|Could|Reminder|Notification)/.test(e.message)?e.message:'Could not update alerts. Check your connection and try again.')}
- finally{pushBusy=false;hyRemind();if(sheet?.t==='reminders')R()}
+ finally{pushBusy=false;hyRemind();remLocal();if(sheet?.t==='reminders')R()}
 }
 document.addEventListener('change',e=>{
  const i=e.target,k=i.dataset.rem;if(!k||!U)return;
@@ -3047,7 +3078,7 @@ document.addEventListener('change',e=>{
   p[k]=value;
   localStorage.setItem(reminderKey(),JSON.stringify(p));
  }
- pushNote='';
+ pushNote='';remLocal();
  if(hasPush()){
   pushNote='Saving…';
   syncPush().then(()=>pushStatus(pushSchedule().slots.length?'Schedule saved.':'No alerts scheduled. Check quiet hours.')).catch(()=>pushStatus('Could not sync. Tap Retry.'));
@@ -3077,13 +3108,13 @@ function remindersSheet(){if(presenting)return shead('Reminders')+'<p>Open the r
  return shead('Reminders')+`<div class="push-panel">
  <section><b>${on?'Notifications on':'Notifications off'} · This device</b>
  <p>${hint||'Choose alerts for your lock screen. Times use Malaysia time (GMT+8).'}</p>
- ${!hint&&!on?'<button class="btn" data-a="push" data-v="on">Enable notifications</button>':''}
+ ${!on?'<p><b>No alerts will come until you turn them on.</b></p>':''}${!hint&&!on?'<button class="btn" data-a="push" data-v="on">Enable notifications</button>':''}
  ${on?'<button class="btn s" data-a="push" data-v="test">Send test notification</button>':''}
  <div id="push-status" role="status">${esc(pushNote)}</div>
  ${on?'<div class="row sp"><button class="lk" data-a="push" data-v="retry">Retry sync</button><button class="lk er" data-a="push" data-v="off">Turn off</button></div>':''}
  </section>
  <h3>Your schedule</h3>
- ${Object.entries(reminderTypes).map(([k,[l]])=>`<div class="prow">${toggle(k,l,p[k])}${p[k]?time(k+'Time',l+' time',p[k+'Time']):''}</div>${k==='weight'&&p.weight?'<div class="prow">Repeat weekly '+select('weekday','Weight check day',p.weekday,['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((v,i)=>[i,v]))+'</div>':''}`).join('')}
+ ${Object.entries(reminderTypes).map(([k,[l]])=>`<div class="prow">${toggle(k,l,p[k])}${p[k]?time(k+'Time',l+' time',p[k+'Time']):''}</div>${remSay(k)}${k==='weight'&&p.weight?'<div class="prow">Repeat weekly '+select('weekday','Weight check day',p.weekday,['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((v,i)=>[i,v]))+'</div>':''}`).join('')}
  <div class="prow">${toggle('wateron','Water',r.on)}${r.on?select('waterevery','Drink interval',r.every,intervals.map(n=>[n,n%60?n+' min':n/60+' hr'])):''}</div>
  ${r.on?`<div class="two"><label>First drink${time('waterfrom','First drink',r.from)}</label><label>Last drink${time('waterto','Last drink',r.to)}</label></div>`:''}
  <p>Water settings are shared with Hydro. ${r.quiet?'Hydro’s extra quiet hours also apply.':''} Calendar alerts are separate.</p>
@@ -3202,7 +3233,7 @@ let hyShow='',hyBusy=0,hyMT=0,hyCheer='',hyUT=0;
 function hyReact(k,ms=1600){const u=$('#app #hy-ubi');if(!u)return;clearTimeout(hyUT);u.className='hy-ubi '+k;hyUT=setTimeout(()=>{const x=$('#app #hy-ubi');if(x)x.className='hy-ubi hold'},ms)}
 function hySay(t,ms=3200){const m=$('#app #hy-msg');if(!m)return;clearTimeout(hyMT);m.textContent=t;m.classList.add('on');hyMT=setTimeout(()=>{const x=$('#app #hy-msg');if(x)x.classList.remove('on')},ms)}
 function hyAfter(add,was){const card=$('#drink-guide');if(card)card.innerHTML=drinkGuide();const d=today(),l=$('#app #hy-last');if(l)l.innerHTML=hyLast();if($('#app #hy-g'))$('#app #hy-g').textContent=hyAmt(hyGoal(d));HB.change(add);const m=hySum(d),g=hyGoal(d);
- if(add>0){hySound();const hit=was<g&&m>=g&&hyCheer!==d;if(hit){hyCheer=d;if(H().set.anim!=='off'&&!calm())setTimeout(()=>{if(tab==='hydro')HB.party()},520);hyReact('cheer',3400);hySay('Target reached. Nice work!')}else hyReact('thumb');if(hyNew){const n=hyNew;hyNew=null;setTimeout(()=>hySay('Badge earned: '+n),hit?3500:300)}else if(m>=Math.max(4000,g*1.5))hySay('That is a lot today. Drink slowly.',5000)}hyNew=null}
+ if(add>0){hySound();const hit=was<g&&m>=g&&hyCheer!==d;if(hit){hyCheer=d;if(H().set.anim!=='off'&&!calm())setTimeout(()=>{if(tab==='hydro')HB.party()},520);hyReact('cheer',3400);hySay('Target reached. Nice work!')}else hyReact('thumb');if(hyNew){const n=hyNew;hyNew=null;setTimeout(()=>hySay('Badge earned: '+n),hit?3500:300)}if(add>0&&hyLastHour()>HYHOUR)hySay('That is a lot in one hour. Drink slowly.',5000);else if(add>0&&m>=Math.max(3000,g*1.25))hySay('That is plenty for today.',5000)}hyNew=null}
 /* A new day starts at local midnight, also when the app stays open or is reopened days later */
 let hyNight=0;function hyDawn(){clearTimeout(hyNight);if(V!=='app'||!tab.startsWith('hydro'))return;const n=new Date(),x=new Date(n);x.setHours(24,0,1,0);hyNight=setTimeout(hyCheck,Math.min(x-n,2147483000))}
 function hyCheck(){if(V==='app'&&tab.startsWith('hydro')&&hyShow&&hyShow!==today()){if(HH.d===hyShow)HH.d=today();if(!sheet)R();else hyShow='late'}hyDawn();hyRemind()}
@@ -3214,18 +3245,18 @@ function hyMounted(){if(V!=='app'){HH={v:'day',d:'',pick:''};hyCheer='';hyNew=nu
  if(tab==='hydro'&&V==='app'&&S.hydro?.set?.done&&!sheet){const s=S.hydro.set,x=hySug();if(s.sug&&s.goal===s.sug&&!x.ask&&x.ml!==s.sug&&s.told!==x.ml){s.told=x.ml;save();setTimeout(()=>hySay('New suggested target in settings',4200),420)}}HB.mount();hyDawn();if(!hyTm)hyRemind()}
 
 /* ----- events ----- */
-const hyVal=id=>{const x=$('#'+id)?.value.trim();return/^\d+$/.test(x||'')?+x:NaN},hyGoalOK=g=>Number.isInteger(g)&&g>=250&&g<=10000,hyGE='Enter a target from 250 to 10,000 ml.';
+const hyVal=id=>{const x=$('#'+id)?.value.trim();return/^\d+$/.test(x||'')?+x:NaN},hyGoalOK=g=>Number.isInteger(g)&&g>=250&&g<=HYMAX,hyGE='Enter a target from 250 to 4,000 ml.';
 function hyFav(s,f){s.fav=f;if(!s.quick.includes(f)){const i=s.quick.reduce((b,q,j)=>Math.abs(q-f)<Math.abs(s.quick[b]-f)?j:b,0);s.quick[i]=f;s.quick.sort((a,b)=>a-b)}}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||!t.dataset.a.startsWith('hy-'))return;const a=t.dataset.a.slice(3),v=t.dataset.v,s=H().set;
- if(a==='add'){const n=performance.now();if(n<hyBusy)return;hyBusy=n+350;const was=hySum(today());if(!hyAdd(+v))return hySay('That is over the limit for one day.');hyAfter(+v,was)}
+ if(a==='add'){const n=performance.now();if(n<hyBusy)return;hyBusy=n+350;const was=hySum(today());if(!hyAdd(+v))return hySay(was>=HYMAX?'Daily limit reached. Stop for today.':'Too much. The daily limit is '+hyAmt(HYMAX)+'.',4500);hyAfter(+v,was)}
  else if(a==='undo'){const d=today(),x=hyE(d).at(-1);if(!x)return;hyRemove(d,x[0]);hyAfter(-x[1]);hySay('Removed '+hyAmt(x[1]),1800)}
  else if(a==='custom'){const d=t.dataset.d||today();open2(t,{t:'hywater',ml:s.fav,date:d,time:hyHM(hyMin())})}
  else if(a==='edit'){const x=hyE(t.dataset.d).find(x=>x[0]===v);if(x)open2(t,{t:'hywater',id:v,od:t.dataset.d,ml:x[1],date:t.dataset.d,time:hyHM(x[2])})}
  else if(a==='del'){const b=hyRemove(t.dataset.d,v);R();toast('Removed','',b)}
  else if(a==='pre'){$('#hy-ml').value=v;document.querySelectorAll('.sheet .hy-ch .ch').forEach(c=>c.classList.toggle('on',c===t))}
- else if(a==='step'){const i=$('#'+t.dataset.k),big=t.dataset.k==='hy-goal',n=Math.max(big?250:10,Math.min(big?10000:3000,Math.round((+i.value||0)/(big?100:10))*(big?100:10)+v*(big?100:50)));i.value=n;i.dispatchEvent(new Event('change',{bubbles:true}))}
+ else if(a==='step'){const i=$('#'+t.dataset.k),big=t.dataset.k==='hy-goal',n=Math.max(big?250:10,Math.min(big?HYMAX:3000,Math.round((+i.value||0)/(big?100:10))*(big?100:10)+v*(big?100:50)));i.value=n;i.dispatchEvent(new Event('change',{bubbles:true}))}
  else if(a==='save'){const ml=hyVal('hy-ml'),d=$('#hy-d').value,h=$('#hy-t').value;if(!hyOK(ml))return xe('Enter a whole amount from 1 to 3,000 ml.');if(!okDate(d))return xe('Choose today or a past date.');if(!h)return xe('Choose a time.');const m=hyToMin(h);if(d===today()&&m>hyMin())return xe('That time has not come yet.');const x=sheet,was=hySum(today());
-  if(x.id){const old=x.od===d?(hyE(d).find(e=>e[0]===x.id)||[])[1]||0:0;if(hySum(d)-old+ml>HYMAX)return xe('That is over the limit for one day.');hyEdit(x.od,x.id,ml,d,m)}else if(!hyAdd(ml,d,m))return xe('That is over the limit for one day.');sheet=null;R();const now=hySum(today());if(tab==='hydro'){if(d===today())hyAfter(ml,was);else{hyNew=null;hySay('Added to '+dayName(d))}}else{const n=hyNew;hyNew=null;toast(n?'Badge earned: '+n:'Water saved')}}
+  if(x.id){const old=x.od===d?(hyE(d).find(e=>e[0]===x.id)||[])[1]||0:0;if(ml>old&&hySum(d)-old+ml>HYMAX)return xe('The daily limit is '+hyAmt(HYMAX)+'.');hyEdit(x.od,x.id,ml,d,m)}else if(!hyAdd(ml,d,m))return xe('The daily limit is '+hyAmt(HYMAX)+'.');sheet=null;R();const now=hySum(today());if(tab==='hydro'){if(d===today())hyAfter(ml,was);else{hyNew=null;hySay('Added to '+dayName(d))}}else{const n=hyNew;hyNew=null;toast(n?'Badge earned: '+n:'Water saved')}}
  else if(a==='view'){HH.v=v;HH.pick='';R()}else if(a==='pick'){HH.pick=v;R();$(`[data-a=hy-pick][data-v="${v}"]`)?.focus({preventScroll:true})}else if(a==='open'){HH={v:'day',d:v,pick:''};R()}
  else if(a==='move'){const n=+v,d=HH.d;let x=HH.v==='day'?hyDay(d,n):HH.v==='week'?hyDay(d,7*n):(()=>{const q=new Date(+d.slice(0,4),+d.slice(5,7)-1+n,1,12);return q.toLocaleDateString('en-CA')})();HH.d=x>today()?today():x;HH.pick='';R();($(`[data-a=hy-move][data-v="${v}"]:not(:disabled)`)||$('#vw')).focus({preventScroll:true})}
  else if(a==='dgoal'){hyDraft.goal=+v;R()}else if(a==='dunit'){hyDraft.unit=v;R()}else if(a==='dfav'){hyDraft.fav=+v;R()}else if(a==='drem'){hyDraft.rem=hyDraft.rem?0:1;R()}
@@ -3265,7 +3296,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  else if(a=='next'){
   errs=val(step,S.P);
   if(Object.keys(errs).length){R();$('#vw .er')?.scrollIntoView({block:'center'});return}
-  if(originalProfile&&step<4&&!oneEdit){step++;go('wiz')}else if(profileEdit){const was=originalProfile,food=!!S.plan&&!!was&&(['al','diet','dl','hn'].some(x=>!sameJ(was[x],S.P[x]))||planInputs(was)!==planInputs(S.P));if(!oneEdit)S.sample=false;originalProfile=null;profileEdit=false;oneEdit=false;if(food)ownBudget();save();if(food){gen();return}go('app','prof');toast('Saved')}
+  if(originalProfile&&step<4&&!oneEdit){step++;go('wiz')}else if(profileEdit){const was=originalProfile,food=!!S.plan&&!!was&&(['al','diet','dl','hn'].some(x=>!sameJ(was[x],S.P[x]))||planInputs(was)!==planInputs(S.P));if(!oneEdit)S.sample=false;originalProfile=null;profileEdit=false;oneEdit=false;if(food){budSkip=null;ownBudget()}save();if(food){gen();return}go('app','prof');toast('Saved')}
   else if(reviewEdit){reviewEdit=false;save();go('rev')}
   else if(step<4){step++;S.setupStep=step;save();go('wiz')}
   else{S.setupStep=step;save();go('rev')}
@@ -3276,8 +3307,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  else if(a=='edit'){sheet=null;reviewEdit=V=='rev'||V=='res';step=+v;errs={};go('wiz')}
  else if(a=='gen'){sheet=null;const m=missing();if(!m.length){ownBudget();gen()}else{originalProfile=S.P;S.P=JSON.parse(JSON.stringify(originalProfile));oneEdit=true;profileEdit=true;reviewEdit=false;step=m[0];errs=val(step,S.P);go('wiz')}}
  else if(a=='setbudgen'){sheet=null;raiseBudget(+v);gen()}
+ else if(a==='budback'){S.P.bud=+v;delete S.budWas;delete S.budBack;gen()}
+ else if(a==='budkeep'){delete S.budWas;delete S.budBack;save();R();toast('Budget stays at '+rm(S.P.bud),'budget')}
+ else if(a==='budskip'){budSkip=S.P.bud;R();toast('Budget stays at '+rm(S.P.bud),'budget')}
  else if(a=='goalbal'){S.P.goal='maintain';gen()}
- else if(a=='done'){if(S.budBack){delete S.budBack;save()}day=wd();go('app','home')}
+ else if(a=='done'){day=wd();go('app','home')}
  else if(a==='gap'){sheet={t:'gap',d:D};R()}
  else if(a==='data'){sheet={t:'data'};R()}
  else if(a==='newmeals'){const old=S.plan,n=freshPlan(true);if(!n)return toast('No other meals fit your budget and food rules.','empty');if(n.late)return toast('You get new meals tomorrow.','plan');if(n.only)return toast('Only these meals fit your budget and food rules.','empty');
