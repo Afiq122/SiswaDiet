@@ -563,6 +563,7 @@ html[data-edge=hydro]{background:#cfecfa}:root[data-theme=dark][data-edge=hydro]
 .guide .g-caption{font-weight:700;color:var(--pri);font-size:14px}
 .guide p,.guide details p{margin:7px 0 0;font-size:14px;color:var(--ink);font-weight:500;text-align:left}
 .guide details p{margin:0 0 10px;color:var(--mut)}
+.g-prog{margin:12px 0 4px;display:grid;gap:6px}.g-prog b{font-size:14px}.guide>p{font-size:15px}
 .guide summary{display:flex;justify-content:space-between;align-items:center;min-height:44px;cursor:pointer;font-size:14px;font-weight:700;color:var(--pri);list-style:none}
 .guide summary::-webkit-details-marker{display:none}
 .guide summary:after{content:'+';font-size:20px}.guide details[open] summary:after{content:'−'}
@@ -2455,10 +2456,10 @@ const weekActs=()=>{const w=weekDates();return acts().filter(x=>w.includes(x.d))
 const actLine=a=>[a.m?km(a.m)+' km':'',hm(a.s/60),a.m&&a.type!=='ride'?pace(a.s,a.m)+' /km':''].filter(Boolean).join(' · ');
 let pickedProfile=null;
 /* Personal suggestions use the existing profile and saved records. */
-function guideBox(icon,label,title,caption,advice,why,edit,action=''){
+function guideBox(icon,label,title,caption,advice,why,edit,action='',prog=null){
  return `<section class="guide" aria-label="${esc(label)}"><div class="g-head">${ic(icon,18)}<b>${esc(label)}</b>${edit}</div>
- <h2>${esc(title)}</h2><div class="g-caption">${esc(caption)}</div>
- <p>${esc(advice)}</p>${action}
+ <h2>${esc(title)}</h2>${caption?`<div class="g-caption">${esc(caption)}</div>`:''}
+ <p>${esc(advice)}</p>${prog?`<div class="g-prog">${bar(prog.v,prog.max)}<b>${esc(prog.text)}</b></div>`:''}${action}
  <details><summary>Why this suggestion?</summary><p>${esc(why)}</p></details></section>`
 }
 const guideEdit=(k,l='Edit')=>`<button class="lk" data-a="g-edit" data-v="${k}">${l} ${ic('pencil',15)}</button>`;
@@ -2481,23 +2482,23 @@ function movePlan(k){
 }
 function moveGuide(){
  const k=recType,{p,f,easy,usual,minutes,days,week,todayMin,prior,starter,distance}=movePlan(k);
- const label=k==='run'?'Run':k==='walk'?'Brisk walk':'Cycle';
- const goal=currentGoal(p.goal),done=todayMin>=minutes,complete=week>=minutes*days;
+ const verb={run:'run',walk:'walk',ride:'cycle'}[k],Verb=verb[0].toUpperCase()+verb.slice(1),goal=currentGoal(p.goal);
  const low=goal==='light'&&p.h>0&&p.w>0&&p.w/((p.h/100)**2)<18.5;
- const plan={light:'For your weight goal, focus on a repeatable pace before adding distance.',gain:'Keep this session comfortable and leave energy for strength training.',muscle:'For your muscle goal, keep cardio easy between strength sessions.',maintain:'Choose a pace that leaves you able to talk.'};
- let title=label+' · '+minutes+' min',advice=plan[goal]||plan.maintain;
- if(starter)advice='Start with an easy pace and slow down whenever you need. '+(plan[goal]||plan.maintain);
- if(todayMin>0)advice=todayMin+' min logged today. '+(done?'You’ve met your session target.':(minutes-todayMin)+' min left if you feel up to it.');
- if(complete)advice='You’ve reached your weekly target. Take a break or move for enjoyment.';
- if(low){title='Review your goal';advice='Your profile weight is low for your height. Review your weight goal with a clinician before aiming to lose weight.';}
- if(easy){title=f.row>=3?'Rest day':'Take it easy';advice=f.row>=3?'You logged three hard days in a row. Take a rest day before your next hard session.':'You logged '+hm(f.last)+' last night. Rest or try a short easy walk instead of a hard session.'}
- const metric=low?'Check your profile':easy?'Your usual target is unchanged':week+' / '+(minutes*days)+' min · '+days+(days===1?' day':' days')+' a week'+(distance?' · About '+distance.toFixed(1)+' km per session':'');
- const why=[LB[p.act]||'Activity level unspecified',GN()].join(' · ')+'. '+(S.guide?.[k]?.minutes?'You set this session length.':usual?'Based on '+prior.length+' recent sessions in the past four weeks.':'This is a starting estimate. Log two sessions of at least five minutes to tailor it.')+' '+minutes+' min × '+days+' days per week. '+(distance?'Distance uses your recorded pace. ':'')+'Your weight alone does not determine a safe pace. This tracks actual minutes for this activity, separate from overall weekly activity.';
- return guideBox(TY[k][1],easy?'Recovery':'Your weekly plan',title,metric,advice,why,guideEdit(k),easy&&k!=='walk'&&f.row<3?'<button class="lk" data-a="x-type" data-v="walk">Switch to walking</button>':'');
+ const tip={light:'Pick a pace you can keep every week.',gain:'Keep it comfortable. Save energy for strength training.',muscle:'Keep it easy. Save energy for strength training.',maintain:'Pick a pace where you can still talk.'};
+ let label='Your plan',title='Today: '+verb+' '+minutes+' minutes',caption='Do this '+days+(days===1?' day':' days')+' a week',advice=(starter?'Go slow and slow down whenever you need. ':'')+(tip[goal]||tip.maintain);
+ if(todayMin>0){caption='';title=Verb+' '+(minutes-todayMin)+' more '+(minutes-todayMin===1?'minute':'minutes');advice='You did '+todayMin+(todayMin===1?' minute':' minutes')+' today.'}
+ if(todayMin>=minutes){title='Done for today';advice='You did '+todayMin+' minutes. Nice work!'}
+ else if(f.min>=150){caption='';title='Weekly goal done';advice='Well done! Rest today, or move for fun.'}
+ else if(week>=minutes*days){caption='';title='Rest or move for fun';advice='You finished your '+({run:'runs',walk:'walks',ride:'rides'})[k]+' for this week. Well done!'}
+ if(low){label='Your goal';caption='';title='Review your goal';advice='Your weight is low for your height. Talk to a doctor before trying to lose weight.'}
+ if(easy){label='Recovery';caption='';if(f.row>=3){title='Rest today';advice='You trained hard for '+f.row+' days in a row.'}else{title='Take a short walk today';advice='You slept '+hm(f.last)+' last night, so keep it light.'}}
+ const name={run:'Running',walk:'Walking',ride:'Cycling'}[k];
+ const why=(easy?f.row>=3?'Rule 87: rest after 3 hard days in a row. ':'Rule 93: keep it light after less than 6 hours of sleep. ':'')+(S.guide?.[k]?.minutes?'You chose '+minutes+' minutes, '+days+' days a week. ':usual?minutes+' minutes comes from your last '+prior.length+' sessions. ':minutes+' minutes comes from your activity level in Profile. ')+name+' this week: '+week+' of '+minutes*days+' minutes. '+(distance?'About '+distance.toFixed(1)+' km each time. ':'')+'Rules 84 and 85: aim for 150 minutes a week from all activities.'+(f.hard?' Rule 83: your '+f.hard+' hard minutes count double.':' Running, swimming, futsal and fast cycling count double.')+' Gym counts as strength training.';
+ return guideBox(TY[k][1],label,title,caption,advice,why,guideEdit(k),easy&&k!=='walk'&&f.row<3?'<button class="lk" data-a="x-type" data-v="walk">Switch to walking</button>':'',{v:f.min,max:150,text:f.min+' of 150 minutes this week'+(f.hard?' · hard activity counts double':'')});
 }
 /* One line per goal. A weight-loss line is never shown to someone already underweight. */
-const GOAL_TIP={sleep:{light:'For your weight goal, enough sleep helps keep hunger steady.',gain:'For weight gain, good rest supports your appetite and training.',muscle:'For muscle, sleep is when your body recovers from training.',maintain:'A steady bedtime helps you keep your routine.'},
- water:{light:'For your weight goal, pick plain water over sweet drinks.',gain:'For weight gain, drink after meals so you have room for food.',muscle:'For muscle, drink some water before and after training.',maintain:'Have a glass with each meal to keep your routine.'}};
+const GOAL_TIP={sleep:{light:'Good sleep helps control hunger.',gain:'Good rest helps your appetite.',muscle:'Muscle recovers while you sleep.',maintain:'A steady bedtime keeps your routine.'},
+ water:{light:'Choose plain water, not sweet drinks.',gain:'Drink after meals, so you have room for food.',muscle:'Drink a little before and after training.',maintain:'Have a glass with each meal.'}};
 const goalTip=k=>{const g=currentGoal(S.P.goal),b=BMIc(S.P);return GOAL_TIP[k][g==='light'&&b&&b.v<18.5?'maintain':g]||GOAL_TIP[k].maintain};
 function nightPlan(){
  const age=Number(S.P.age),band=age>=65?'7–8 hours':age>=61?'7–9 hours':'at least 7 hours';
@@ -2508,35 +2509,31 @@ function nightPlan(){
  return {age,band,entries,wake,duration,bed};
 }
 function nightGuide(){
- const {age,band,entries,wake,duration,bed}=nightPlan(),f=facts(),pattern=S.P.sleep;
- const typical=({'<6':'under 6 hours',lt6:'under 6 hours','6-7':'6–7 hours','7-8':'7–8 hours','8+':'8+ hours',gt8:'8+ hours',irr:'an irregular schedule'})[pattern];
- const gap=duration-Math.round(f.avg);
- let advice=typical?'Your profile reports '+typical+'. ':'';
- advice+=['<6','lt6','6-7'].includes(pattern)?'Try going to bed 15 minutes earlier tonight.':'Log three nights this week for advice based on your routine.';
- if(f.n>=3){
-  const usual=bedAvg(entries),earlier=t12(hyHM((hyToMin(usual)+1425)%1440));
-  advice=gap>0?'Your '+f.n+'-night average is '+hm(gap)+' short of your target. Try '+earlier+' tonight, 15 minutes earlier than usual.':'You averaged '+hm(f.avg)+' over '+f.n+' nights. Keep your wake-up time consistent if you feel rested.';
-  if(f.avg>540)advice='You averaged '+hm(f.avg)+'. If you still feel tired, check in with a clinician.';
-  else if(f.spread>90)advice='Your bedtimes vary by '+hm(f.spread)+'. Start by keeping your wake-up time close to '+t12(wake)+' each day.';
-  if(f.short3)advice='You logged three nights under six hours. Make time for rest tonight. If this continues, speak to your campus clinic.';
- }
- if(!f.short3&&!(f.n>=3&&f.avg>540))advice+=' '+goalTip('sleep');
- const why='Your goal is '+GN().toLowerCase()+'. At age '+age+', the CDC recommends '+band+' per night. '+(S.guide?.wake?'You chose this wake-up time.':entries.length>=3?'Wake time uses your recent average.':'7 am is an editable starting point.')+' The suggested bedtime counts back from wake time. Logged times estimate time in bed, not sleep quality.';
- return guideBox('moon','Tonight’s plan','Bed by '+t12(bed),'Wake at '+t12(wake)+' · '+hm(duration)+' in bed',advice,why,guideEdit('sleep'));
+ const {age,band,entries,wake,duration,bed}=nightPlan(),f=facts(),pattern=S.P.sleep,avg=hm(Math.round(f.avg));
+ const usually=({'<6':'under 6 hours',lt6:'under 6 hours','6-7':'6 to 7 hours'})[pattern];let advice,rule='',warn=false,title='Go to bed by '+t12(bed),caption='Wake up at '+t12(wake);
+ if(f.short3){rule='Rule 94';warn=true;advice='You slept under 6 hours for 3 nights. Rest early tonight. If this continues, visit your campus clinic.'}
+ else if(f.n>=3&&f.avg>540){rule='Rule 90';warn=true;advice='You sleep '+avg+' on average. If you still feel tired, talk to a doctor.'}
+ else if(f.n>=3&&f.avg<420){rule='Rule 88';advice='You sleep '+avg+' on average.';const u=hyToMin(bedAvg(entries)),late=(u-hyToMin(bed)+1440)%1440;if(late>15&&late<720){title='Go to bed by '+t12(hyHM((u+1425)%1440))+' tonight';caption='15 minutes earlier than usual. Work towards '+t12(bed)+'.'}else advice+=' Try to stay in bed a bit longer.'}
+ else if(f.spread>90){rule='Rule 92';advice='Your bedtime changes by up to '+hm(f.spread)+'. Try the same time each night.'}
+ else if(f.n>=3){rule='Rule 89';advice='You sleep '+avg+' on average. Well done!'}
+ else if(usually)advice='You usually sleep '+usually+'. Aim for 7 hours or more.';
+ else advice='Log '+(3-f.n)+' more '+(3-f.n===1?'night':'nights')+' to get advice about your own sleep.';
+ if(!warn)advice+=' '+goalTip('sleep');
+ const why=(rule?rule+' gave this advice. ':'')+'The CDC suggests '+band+' a night at age '+age+'. '+(S.guide?.wake?'You chose '+t12(wake)+' to wake up. ':entries.length>=3?t12(wake)+' is your usual wake-up time. ':'7:00 am is a starting time. Tap Edit to change it. ')+'Your bedtime is '+hm(duration)+' before that. Your goal, '+GN().toLowerCase()+', changes the last tip.';
+ return guideBox('moon','Tonight',title,caption,advice,why,guideEdit('sleep'),'',f.n?{v:f.avg,max:420,text:'Average '+avg+' · aim for 7 hours or more'}:null);
 }
 function drinkGuide(){
- const h=H().set,d=today(),g=hyGoal(d),ml=hySum(d),left=Math.max(0,g-ml),x=hySug();
+ const h=H().set,d=today(),g=hyGoal(d),ml=hySum(d),left=Math.max(0,g-ml),x=hySug(),care=x.ask||x.care;
  const exercise=acts().filter(a=>a.d===d).reduce((n,a)=>n+a.s,0);
  const z=nightPlan(),late=(hyMin()-hyToMin(z.bed)+1500)%1440<60+z.duration;
- const portion=Math.min(left,h.fav||250);
- let advice=exercise>=300?'You logged '+hm(exercise/60)+' of activity today. Take a water break if thirsty.':h.hot?'Carry water outdoors and take breaks in the shade.':'Keep a bottle handy between classes.';
- advice+=' '+goalTip('water');
- if(late)advice='It’s close to bedtime. Drink to thirst rather than trying to finish the whole amount now.';
- if(!left)advice='You’ve reached your chosen target. No need to force extra water.';
- if(x.ask||x.care)advice='Check your fluid goal with your clinician. Follow any prescribed limit, including after exercise.';
- const caption=x.ask||x.care?'Your saved goal · '+hyAmt(g):left?late?'No need to catch up tonight':ml===0&&g!==x.ml?'Profile estimate · '+hyAmt(x.ml):'Next portion · '+hyAmt(portion)+' or less':'Daily goal · '+hyAmt(g);
- const why=(x.ask||x.care?'Your profile includes a health or medication note.':x.a.map(([l,v])=>l+' '+hyAmt(v)).join(' + ')+' = '+hyAmt(x.ml)+' estimated. '+(g!==x.ml?'Your chosen goal is different. ':'')+'Portion size uses your favourite cup and what remains.')+' Your goal ('+GN().toLowerCase()+') changes the tip, not the amount. Food and other drinks also supply fluid. Workouts never raise your target automatically.';
- return guideBox('drop','Hydro today',x.ask||x.care?'Follow your care plan':!left?'Goal reached':late?'Evening check-in':exercise>=300?'After your workout':h.hot?'Outdoors today':'Your drinking plan',caption,advice,why,'<button class="lk" data-a="go" data-v="hydroset">Adjust '+ic('next',16)+'</button>');
+ const cup=h.fav||250,portion=Math.min(left,cup),more=Math.ceil(left/cup),soon=hyLastHour()>=500;
+ let title='Drink '+hyAmt(portion)+' now',caption='About '+more+' more '+(more===1?'drink':'drinks')+' today',advice=(exercise>=300?'You moved '+hm(exercise/60)+' today, so drink a bit more if thirsty. ':h.hot?'It is hot outside. Bring water with you. ':'')+goalTip('water');
+ if(soon){title='Next drink in about an hour';advice='You drank '+hyAmt(hyLastHour())+' in the last hour. Small amounts are better.'}
+ if(late){title='Drink only if thirsty';caption='';advice='It is almost bedtime. No need to finish your goal tonight.'}
+ if(!left){title='Goal reached';caption='';advice='Well done! No need to drink extra.'}
+ if(care){title='Follow your doctor’s advice';caption='';advice='Ask your doctor how much you should drink each day.'}
+ const why=(care?'Your profile has a health condition or medicine that can change how much you should drink.':'Suggested for you: '+x.a.map(([l,v])=>l+' '+hyAmt(v)).join(' + ')+' = '+hyAmt(x.ml)+'. '+(g!==x.ml?'You chose '+hyAmt(g)+'. ':'')+'Your goal, '+GN().toLowerCase()+', changes the tip, not the amount.')+' Food and other drinks also give you water.';
+ return guideBox('drop','Water today',title,caption,advice,why,'<button class="lk" data-a="go" data-v="hydroset">Adjust '+ic('next',16)+'</button>','',{v:ml,max:g,text:hyNum(ml)+' of '+hyAmt(g)+' today'});
 }
 function guideSheet({k}){
  const night=k==='sleep',z=night?nightPlan():movePlan(k);
@@ -2579,6 +2576,7 @@ const finishSheet=()=>shead('Save activity?')+`<div class="four three"><div><b>$
 const manualSheet=s=>shead('Add activity')+`<div class="chs">${Object.entries(TY).map(([k,x])=>`<button class="ch ${s.k===k?'on':''}" data-a="x-mtype" data-v="${k}" aria-pressed="${s.k===k}">${x[0]}</button>`).join('')}</div><div class="two"><div class="f"><label for="xam">Minutes</label><input id="xam" type="number" inputmode="numeric" min="1" max="1440" value="${esc(s.min||'')}"></div><div class="f"><label for="xak">Distance (km)</label><input id="xak" type="number" inputmode="decimal" step="0.01" min="0" max="500" placeholder="Optional" value="${esc(s.dist||'')}"></div></div><div class="f"><label for="xad">Date</label><input id="xad" type="date" max="${today()}" value="${s.date||today()}"></div><p class="er" id="xe" role="alert"></p><div class="sheet-foot"><button class="btn" data-a="x-savemanual">Save</button></div>`;
 function actSheet(s){const a=store('acts').find(x=>x.id===s.id);if(!a)return shead('Activity');const r=thick(a.r);
  return shead(TY[a.type][0]+(a.sample?" · Sample":""))+`<p class="mut">${dayName(a.d)}</p>${r.length?`<active-route id="past-route" aria-label="Saved route"><div class="rmap in" style="width:100%">${routeSvg(r)}</div></active-route>`:''}<div class="four three">${a.m?`<div><b>${km(a.m)}</b>km</div>`:''}<div><b>${clock(a.s)}</b>time</div>${a.m?`<div><b>${a.type==='ride'?(a.m/a.s*3.6).toFixed(1):pace(a.s,a.m)}</b>${a.type==='ride'?'km/h':'per km'}</div>`:''}</div>${a.b1?`<p class="sm mut">Fastest 1 km ${clock(a.b1)}${a.b5?' · Fastest 5 km '+clock(a.b5):''}</p>`:''}<div class="sheet-foot">${presenting?"":`<button class="btn" data-a="x-share" data-v="${a.id}">${ic('share',20)} Share picture</button>`}<button class="lk er" data-a="x-del" data-k="acts" data-v="${a.id}">${ic('trash',19)} Delete activity</button></div>`}
+const savedAct=a=>{const n=Math.round(a.s/60);if(!weekDates().includes(a.d)||n<1)return'Activity saved';if(a.type==='gym')return'Saved. Gym counts as strength training.';const N={run:'Running',futsal:'Futsal',swim:'Swimming',ride:'Fast cycling'}[a.type];return HARD(a)?'+'+n*2+' minutes. '+(N||'Hard activity')+' counts double.':'+'+n+(n===1?' minute':' minutes')+' this week.'};
 function addAct(a){store('acts').push({id:newId(),...a});acts().slice(40).forEach(x=>{delete x.r});save()}
 async function shareAct(id){const a=store('acts').find(x=>x.id===id);if(!a)return;const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,1080,1350);gr.addColorStop(0,'#7748ac');gr.addColorStop(1,'#422478');g.fillStyle=gr;g.fillRect(0,0,1080,1350);
  const F=(w,s)=>g.font=`${w} ${s}px "Plus Jakarta Sans",sans-serif`;g.fillStyle='#fff';F(800,84);g.fillText(TY[a.type][0],80,170);F(500,42);g.fillStyle='#F1E6FF';g.fillText(dayName(a.d)==='Today'?fmtD(a.d):dayName(a.d),80,236);
@@ -2616,8 +2614,8 @@ const TIPS=[
  ['R94',['sleep'],'r',f=>f.short3,()=>'Three short nights in a row. Make sleep the priority tonight. If this keeps happening, talk to a doctor or your campus clinic.',()=>'You slept under 6 hours on each of the last 3 logged nights.',['R88']],
  ['R93',['sleep','active'],'',f=>f.last<360,()=>'You slept little last night. Keep today’s activity light, like a walk.',f=>'You slept '+hm(f.last)+' last night, under 6 hours.'],
  ['R87',['active'],'',f=>f.row>=3,()=>'Take a rest day. Your body gets stronger while it recovers.',f=>'You did hard activity '+f.row+' days in a row.',['R84','R86']],
- ['R85',['active'],'k',f=>f.min>=150,()=>'You reached 150 active minutes across all activities.',f=>f.min+' active minutes this week. The goal is 150.'+(f.hard?' Hard minutes count double (R83).':'')],
- ['R84',['active'],'',f=>f.any&&f.min<150,f=>(150-f.min)+' active minutes left across all activities.',f=>f.min+' of 150 minutes so far.'+(f.hard?' Your '+f.hard+' hard minutes count double (R83).':'')+' Gym counts as strength, not minutes.'],
+ ['R85',['active'],'k',f=>f.min>=150,()=>'You reached 150 active minutes this week.',f=>f.min+' active minutes this week. The goal is 150.'+(f.hard?' Hard minutes count double (R83).':'')],
+ ['R84',['active'],'',f=>f.any&&f.min<150,f=>f.min+' of 150 active minutes done this week.',f=>f.min+' of 150 minutes so far.'+(f.hard?' Your '+f.hard+' hard minutes count double (R83).':'')+' Gym counts as strength, not minutes.'],
  ['R86',['active'],'',f=>f.recent&&!f.gym,()=>'Try some strength training this week, like push-ups or the gym.',()=>'No gym in the last 7 days. WHO suggests strength training 2 days a week.'],
  ['R88',['sleep'],'',f=>f.n>=3&&f.avg<420,f=>'Try going to bed '+(420-f.avg>45?'an hour':'30 minutes')+' earlier.',f=>'Your average is '+hm(f.avg)+' over '+f.n+' nights, under 7 hours.'],
  ['R89',['sleep'],'k',f=>f.n>=3&&f.avg>=420&&f.avg<=540,()=>'You are getting enough sleep. Keep it up.',f=>'Your average is '+hm(f.avg)+' over '+f.n+' nights, between 7 and 9 hours.'],
@@ -2632,7 +2630,7 @@ const TIPS=[
 function advise(page){const f=facts(),hit=TIPS.filter(t=>{try{return t[3](f)}catch(e){return false}}),off=new Set(hit.flatMap(t=>t[6]||[]));
  return hit.filter(t=>!off.has(t[0])&&(!page||t[1].includes(page))).map(t=>({id:t[0],k:t[2],text:t[4](f),why:t[5](f),btn:t[7],f}))}
 const adviceIds=()=>{const a=advise();return[...a.map(x=>x.id),...(a[0]?.f.hard?['R83']:[]),...SEEN]};
-const tips=page=>advise(page).filter(x=>!(page==='sleep'&&['R88','R89','R92','R94','R93','R90'].includes(x.id))&&!(page==='active'&&['R87','R93'].includes(x.id))).slice(0,3).map(x=>`<details class="note tip ${x.k}"><summary><span>${x.text}</span><em>Why?</em></summary><p><b>${x.id}.</b> ${esc(x.why)}</p>${x.btn?`<button class="go" data-a="${x.btn[0]}" data-v="${x.btn[1]}">${x.btn[2]}</button>`:''}</details>`).join('');
+const tips=page=>advise(page).filter(x=>!(page==='sleep'&&['R88','R89','R92','R94','R93','R90'].includes(x.id))&&!(page==='active'&&['R84','R85','R87','R93'].includes(x.id))).slice(0,3).map(x=>`<details class="note tip ${x.k}"><summary><span>${x.text}</span><em>Why?</em></summary><p><b>${x.id}.</b> ${esc(x.why)}</p>${x.btn?`<button class="go" data-a="${x.btn[0]}" data-v="${x.btn[1]}">${x.btn[2]}</button>`:''}</details>`).join('');
 
 /* ===== ASK UBI: tapped questions are answered by the rules, typed questions by AI ===== */
 const CHAT_ENDPOINT='__PUBLIC_CHAT_ENDPOINT__';
@@ -2833,12 +2831,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  else if(a==='x-pause'){recPause();REC.msg='';R()}
  else if(a==='x-resume'){recOn();R()}
  else if(a==='x-finish'){recPause();REC.msg='';open2(t,{t:'finish'})}
- else if(a==='x-saverec'){if(!REC)return;const s=Math.round(REC.ms/1000);if(s<10)return toast('Too short to save');const p=REC,r=thin(p.segs);REC=null;try{localStorage.removeItem(recKey())}catch(x){}addAct({type:p.type,d:new Date(p.t).toLocaleDateString('en-CA'),t:p.t,s,m:Math.round(p.d),...(r.length?{r}:{}),...(p.type==='run'?{b1:bestSplit(p.segs,1000),b5:bestSplit(p.segs,5000)}:{})});sheet=null;R();toast('Activity saved','celebrate')}
+ else if(a==='x-saverec'){if(!REC)return;const s=Math.round(REC.ms/1000);if(s<10)return toast('Too short to save');const p=REC,r=thin(p.segs);REC=null;try{localStorage.removeItem(recKey())}catch(x){}addAct({type:p.type,d:new Date(p.t).toLocaleDateString('en-CA'),t:p.t,s,m:Math.round(p.d),...(r.length?{r}:{}),...(p.type==='run'?{b1:bestSplit(p.segs,1000),b5:bestSplit(p.segs,5000)}:{})});sheet=null;R();toast(savedAct(store('acts').at(-1)),'celebrate')}
  else if(a==='x-discard'){REC=null;try{localStorage.removeItem(recKey())}catch(x){}sheet=null;R()}
  else if(a==='x-manual')open2(t,{t:'manual',k:'gym'});
  else if(a==='x-mtype'){sheet.min=$('#xam').value;sheet.dist=$('#xak').value;sheet.date=$('#xad').value;sheet.k=v;R()}
  else if(a==='x-savemanual'){const m=Math.round(parseFloat($('#xam').value)),k=$('#xak').value===''?0:parseFloat($('#xak').value),d=$('#xad').value;if(!(m>=1&&m<=1440))return xe('Enter the minutes, from 1 to 1440.');if(!(k>=0&&k<=500))return xe('Enter a distance from 0 to 500 km.');if(!okDate(d))return xe('Choose today or a past date.');const top=TY[sheet.k]?.[2]*1.6,sp=k/(m/60);if(k&&sp>top)return fired('R81')&&xe('That is '+Math.round(sp)+' km/h. Please check the minutes and distance.');
-  addAct({type:sheet.k,d,t:d===today()?Date.now():+new Date(d+'T12:00:00'),s:m*60,m:Math.round(k*1000),man:1});sheet=null;R();toast('Activity saved')}
+  addAct({type:sheet.k,d,t:d===today()?Date.now():+new Date(d+'T12:00:00'),s:m*60,m:Math.round(k*1000),man:1});sheet=null;R();toast(savedAct(store('acts').at(-1)))}
  else if(a==='x-act')open2(t,{t:'act',id:v});else if(a==='x-more'){ACN+=20;R()}else if(a==='x-share')presenting?toast('Sharing is off for sample activities.'):void shareAct(v);
  else if(a==='x-sleep')open2(t,{t:'sleep'});
  else if(a==='x-savesleep'){const b=$('#xsb').value,w=$('#xsw').value,d=$('#xsd').value;if(!b||!w)return xe('Enter both times.');const m=sleepMin(b,w);if(m<15||m>960)return fired('R91')&&xe('That is '+hm(m)+'. Please check both times.');if(!okDate(d))return xe('Choose today or a past date.');S.sleep=store('sleep').filter(x=>x.d!==d);S.sleep.push({d,b,w,m});save();sheet=null;R();toast('Sleep saved','sleep')}
