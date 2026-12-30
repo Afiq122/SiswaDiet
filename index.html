@@ -675,7 +675,7 @@ const firebaseConfig={
 const CFG_OK=firebaseConfig.apiKey!="PASTE_HERE",fbApp=initializeApp(firebaseConfig),auth=getAuth(fbApp),db=getFirestore(fbApp);
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=new Intl.NumberFormat('en-MY',{style:'currency',currency:'MYR'}),rm=n=>nf.format(n),KEY='siswadiet.v2';
-const ACT={sit:1.2,lgt:1.375,mod:1.55,vry:1.725},DL={vegan:0,veg:1,pesc:2,omni:3},DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],SL=['Breakfast','Lunch','Dinner','Snack','Snack'],CN={b:'Breakfast',ld:'Lunch or dinner',side:'Side',s:'Snack',drink:'Drink'},slotName=(i,id)=>i<3?SL[i]:({side:'Side',drink:'Drink'})[MB[id]?.g]||'Snack';
+const ACT={sit:1.2,lgt:1.375,mod:1.55,vry:1.725},DL={vegan:0,veg:1,pesc:2,omni:3},DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],SL=['Breakfast','Lunch','Dinner','Snack','Snack'],CN={b:'Breakfast',ld:'Lunch or dinner',side:'Add-on',s:'Snack',drink:'Drink'},slotName=(i,id)=>i<3?SL[i]:({side:'Add-on',drink:'Drink'})[MB[id]?.g]||'Snack';
 const GOALS=[['light','Lose weight','Lower-energy meals'],['maintain','Maintain weight','Meals for maintaining your current weight'],['gain','Gain weight','Higher-energy meals'],['muscle','Gain muscle','Higher-protein meals']];
 const goalNeedsAdult=goal=>goal==='light'||goal==='gain';
 const currentGoal=goal=>['balanced','active'].includes(goal)?'maintain':goal;
@@ -945,10 +945,15 @@ const sizeName=(n,q)=>n+(q===1.5?', large portion':q===1?'':' × '+q),LARGE=/(, 
 const OLD=ML.map(m=>({n:m.n,al:m.al}));Object.assign(MB['nx-sundal-b'],{rm:5,k:562,p:18.3,cb:94,f:13,ing:['rice','chickpea','coconut']});/* every earlier name, so a typed name still gives its allergy warning */
 for(const [id,x] of Object.entries(NAMES))Object.assign(MB[id],{en:MB[id].n,was:MB[id].n},x);
 for(const id of ['fm-yong-tau-foo','fm-penang-prawn-mee','fm-sarawak-laksa'])MB[id].c='ld';/* sold as lunch or dinner */
+Object.assign(MB['pl-chicken-breast'],{n:'Grilled chicken breast (plain)',portion:'100 g, no sauce or marinade',unk:false,review:''});/* plain, so its ingredients are known */
 for(const [id,to] of Object.entries(GONE)){const i=ML.indexOf(MB[id]);if(i>=0)ML.splice(i,1);const was=MB[id];for(const k in MB)if(MB[k]===was)MB[k]=MB[to]}
 for(const [id,[of,q]] of Object.entries(SIZES)){const b=MB[of];if(!MB[id])ML.push(MB[id]={id,c:b.c,origin:b.origin,trust:b.trust,source:b.source});const m=MB[id],one=x=>+(x*q).toFixed(1);
  Object.assign(m,{of,q,n:sizeName(b.n,q),rm:+(b.rm*q).toFixed(2),k:Math.round(b.k*q),p:one(b.p),cb:one(b.cb),f:one(b.f),al:b.al,unk:b.unk,lv:b.lv,ing:b.ing,na:b.na,fam:b.fam||of,review:b.review,portion:(q===1.5?'Large portion, 1.5 times the normal. Normal: ':q+' servings. One serving: ')+(b.portion||'1 plate')});b.fam=b.fam||of}
 ML.forEach(m=>{m.fam2=m.of||m.id});
+/* Foods that feel the same on one day: dhal, chickpeas, tempeh, tofu, soy chunks. twice() counts how often one of them comes back. */
+const SAME_DAY=[/dhal|daun pisang|kandar sayur/,/kacang kuda|chickpea/,/tempeh/,/tauhu|tofu/,/soy chunk/];
+ML.forEach(m=>{const n=(m.of?MB[m.of]:m).n.toLowerCase();m.th=SAME_DAY.reduce((t,p,i)=>t|(p.test(n)?1<<i:0),0)});
+const bits=x=>{let n=0;for(;x;x&=x-1)n++;return n},twice=ms=>{let seen=0,n=0;for(const m of ms){n+=bits(seen&m.th);seen|=m.th}return n};
 const SIDES=new Set(['pl-telur-rebus','pl-telur-goreng','pl-nasi-putih','pl-chicken-breast','pl-ayam-goreng','fm-fried-fish-ikan-goreng','fm-fried-tempeh','nx-tempeh-bakar','fm-fried-tofu','fm-stir-fried-vegetables','cf-dhal-extra-bowl']),
  DRINKS=new Set(['mlk','sc-lowfat-milk','soy','fm-milo-ais','fm-sirap-bandung','fm-teh-tarik','fm-teh-o-kosong','cf-avocado-banana-soy-shake','cf-soy-pb-banana-shake']);
 ML.forEach(m=>{const id=m.of||m.id;m.g=m.c!=='s'?m.c:SIDES.has(id)?'side':DRINKS.has(id)?'drink':'s'});
@@ -1145,10 +1150,10 @@ const XR=[["R1", "IF a meal contains one of the student's allergens, OR its alle
 const aim=hn=>[hn.includes('diabetes')?.44:.5,hn.includes('chol')?.26:.3]; /* share of calories from carbs and fat */
 function scan(p,T,b,cap,o){
  b=b>0?b:15;const hn=T.hn||[],med=hn.includes('meds'),dia=hn.includes('diabetes'),chol=hn.includes('chol'),bp=hn.includes('bp'),mid=(T.kLo+T.kHi)/2,tw=TW[TIER(b)]||10,[cA,fA]=aim(hn);
- const mt=m=>({m,r:Math.round(m.rm*100),k:m.k,p:m.p,c4:m.cb*4,f9:m.f*9,hi:m.na=='high'?1:0,pen:(dia&&(m.cb>60||(m.k&&m.cb*4/m.k>.5))?20:0)+(chol?((m.k&&m.f*9/m.k>.35?20:0)+(m.ing.includes('egg')||m.ing.includes('beef')?8:0)):0)+(bp&&m.na=='high'?12:0)});
- const gid={};let gn=0;const Bm=p.b.map(mt),Lm=p.ld.map(m=>{const x=mt(m),b=baseId(m.id);x.g=gid[b]??(gid[b]=gn++);return x}),Sm=p.s.map(mt),sub=[{a:-1,b:-1,r:0,k:0,p:0,pen:0,c4:0,f9:0,hi:0}];
- Sm.forEach((x,i)=>{sub.push({a:i,b:-1,r:x.r,k:x.k,p:x.p,pen:x.pen,c4:x.c4,f9:x.f9,hi:x.hi});for(let j=i+1;j<Sm.length;j++){const y=Sm[j];if(x.m.fam&&x.m.fam===y.m.fam)continue;sub.push({a:i,b:j,r:x.r+y.r,k:x.k+y.k,p:x.p+y.p,pen:x.pen+y.pen,c4:x.c4+y.c4,f9:x.f9+y.f9,hi:x.hi+y.hi})}});
- sub.forEach((s,i)=>{s.o=i});sub.sort((x,y)=>x.k-y.k||x.o-y.o);const NS=sub.length,so=Int32Array.from(sub,s=>s.o),sr=new Int32Array(NS),sk=new Float64Array(NS),sp=new Float64Array(NS),sc4=new Float64Array(NS),sf9=new Float64Array(NS),spen=new Float64Array(NS),shi=new Int32Array(NS);
+ const mt=m=>({m,th:m.th||0,r:Math.round(m.rm*100),k:m.k,p:m.p,c4:m.cb*4,f9:m.f*9,hi:m.na=='high'?1:0,pen:(dia&&(m.cb>60||(m.k&&m.cb*4/m.k>.5))?20:0)+(chol?((m.k&&m.f*9/m.k>.35?20:0)+(m.ing.includes('egg')||m.ing.includes('beef')?8:0)):0)+(bp&&m.na=='high'?12:0)});
+ const gid={};let gn=0;const Bm=p.b.map(mt),Lm=p.ld.map(m=>{const x=mt(m),b=baseId(m.id);x.g=gid[b]??(gid[b]=gn++);return x}),Sm=p.s.map(mt),sub=[{a:-1,b:-1,th:0,r:0,k:0,p:0,pen:0,c4:0,f9:0,hi:0}];
+ Sm.forEach((x,i)=>{sub.push({a:i,b:-1,th:x.th,r:x.r,k:x.k,p:x.p,pen:x.pen,c4:x.c4,f9:x.f9,hi:x.hi});for(let j=i+1;j<Sm.length;j++){const y=Sm[j];if(x.m.fam&&x.m.fam===y.m.fam)continue;sub.push({a:i,b:j,th:x.th|y.th,r:x.r+y.r,k:x.k+y.k,p:x.p+y.p,pen:x.pen+y.pen,c4:x.c4+y.c4,f9:x.f9+y.f9,hi:x.hi+y.hi})}});
+ sub.forEach((s,i)=>{s.o=i});sub.sort((x,y)=>x.k-y.k||x.o-y.o);const NS=sub.length,so=Int32Array.from(sub,s=>s.o),sr=new Int32Array(NS),sk=new Float64Array(NS),sp=new Float64Array(NS),sc4=new Float64Array(NS),sf9=new Float64Array(NS),spen=new Float64Array(NS),shi=new Int32Array(NS),sth=Int32Array.from(sub,s=>s.th);
  sub.forEach((s,i)=>{sr[i]=s.r;sk[i]=s.k;sp[i]=s.p;sc4[i]=s.c4;sf9[i]=s.f9;spen[i]=s.pen;shi[i]=s.hi});
  const sc=(kb,kl,kd,ks,pp,r,pen,tc,hs,tf)=>{const k=kb+kl+kd+ks;let x=Math.min(pp/T.pro,1.15)*50+(1-Math.min(1,Math.abs(k-mid)/T.kHi))*30+(b-r/100)/b*tw;
   const f=kb/mid;if(f<.15||f>.35)x-=5;if(kl/mid>.45)x-=5;if(kd/mid>.45)x-=5;if(ks/mid>.2)x-=5;if(med&&(kl/mid>.4||kd/mid>.4||f<.2))x-=5;x-=pen;x-=(Math.abs(tc-mid*cA)/(mid*cA)+Math.abs(tf-mid*fA)/(mid*fA))*20;if(dia&&k&&tc/k>.5)x-=15;if(bp&&hs>1)x-=10*(hs-1);return x};
@@ -1164,7 +1169,7 @@ function scan(p,T,b,cap,o){
   return{low:low<=cap&&low<1e12?+(low/100).toFixed(2):null,b:lowB}}
  for(let bi=0;bi<Bm.length;bi++){const B=Bm[bi];
   for(let li=0;li<Lm.length;li++)for(let di=li+1;di<Lm.length;di++){const Lx=Lm[li],D=Lm[di];if(Lx.g===D.g)continue;
-   const bf9=B.f9+Lx.f9+D.f9,br=B.r+Lx.r+D.r,bk=B.k+Lx.k+D.k,bp2=B.p+Lx.p+D.p,bpen=B.pen+Lx.pen+D.pen,bc4=B.c4+Lx.c4+D.c4,bhi=B.hi+Lx.hi+D.hi;
+   const bf9=B.f9+Lx.f9+D.f9,br=B.r+Lx.r+D.r,bk=B.k+Lx.k+D.k,bp2=B.p+Lx.p+D.p,bpen=B.pen+Lx.pen+D.pen,bc4=B.c4+Lx.c4+D.c4,bhi=B.hi+Lx.hi+D.hi,bth=B.th|Lx.th|D.th;
    if(br>cap||(wantGood&&(bk>kHi||bp2+topP<pro||(o.macro&&(!o.hc&&(bc4>mid*.575||bf9>mid*.36))))))continue; /* no snack can fix these */
    let cg=-1,cgr=1e12,bs=-1e9,bi2=-1,bs2=-1e9,bi3=-1;
    let si=0;if(wantGood){let lo=0,hi=NS;const need=kLo-bk-1e-6;while(lo<hi){const c=(lo+hi)>>1;if(sk[c]<need)lo=c+1;else hi=c}si=lo}const most=(wantGood?kHi:o.top||1e12)-bk+1e-6;
@@ -1173,7 +1178,7 @@ function scan(p,T,b,cap,o){
     if(o.macro){const c2=bc4+sc4[si],f2=bf9+sf9[si];if(o.hc?c2<mid*.35||f2<mid*.17:c2<mid*.45||c2>mid*.575||f2<mid*.255||f2>mid*.36)continue}
     if(o.hc&&((dia&&bc4+sc4[si]>k*.5)||(chol&&bf9+sf9[si]>k*.35)||(bp&&bhi+shi[si]>1)))continue;
     cnt++;if(r<cgr||(r===cgr&&so[si]<so[cg])){cgr=r;cg=si}
-    if(doScore){const x=sc(B.k,Lx.k,D.k,sk[si],pp,r,bpen+spen[si],bc4+sc4[si],bhi+shi[si],bf9+sf9[si]);if(x>bs||(x===bs&&so[si]<so[bi2])){bs2=bs;bi3=bi2;bs=x;bi2=si}else if(x>bs2||(x===bs2&&bi3>=0&&so[si]<so[bi3])){bs2=x;bi3=si}}}
+    if(doScore){const x=sc(B.k,Lx.k,D.k,sk[si],pp,r,bpen+spen[si],bc4+sc4[si],bhi+shi[si],bf9+sf9[si])-(bth&sth[si]?45:0);if(x>bs||(x===bs&&so[si]<so[bi2])){bs2=bs;bi3=bi2;bs=x;bi2=si}else if(x>bs2||(x===bs2&&bi3>=0&&so[si]<so[bi3])){bs2=x;bi3=si}}}
    if(cg>=0){cands.push(mk(bi,li,di,cg));if(bi2>=0&&bi2!==cg)cands.push(mk(bi,li,di,bi2));if(bi3>=0&&bi3!==cg)cands.push(mk(bi,li,di,bi3))}}}
  return{cands,cnt,n:Bm.length*(Lm.length*(Lm.length-1)/2)*NS}}
 let _ac={k:'',v:null};
@@ -1219,7 +1224,7 @@ function build(P,past={},old=null){const a=analyse(P);const rj={};Object.entries
   const bestGap=pool.reduce((v,c)=>Math.min(v,shortfall(c)),Infinity);
   pool=pool.filter(c=>shortfall(c)<=bestGap+(old?.2:.08));
  }
- for(const c of pool)c.sc=score(c,a.T,P.bud);
+ for(const c of pool)c.sc=score(c,a.T,P.bud)-45*twice(c.m);
  const used={},days=[];let prev=new Set();for(let d=0;d<7;d++){let best,bs=-1e9;for(const c of pool){let s=c.sc;
    // In partial plans, avoid sacrificing large amounts of energy or protein for variety.
    if(mode==='partial')s-=360*shortfall(c);
@@ -1410,7 +1415,7 @@ function keepEaten(pl){if(!pl?.days||pl.mode==='none')return pl;const L=S.logs.f
  const alone=m=>open.length>0||!['pl-nasi-putih','cf-dhal-extra-bowl','fm-stir-fried-vegetables'].includes(baseId(m.id));for(const id of [...snacks])if(!alone(MB[id])&&!plan.some(l=>l.s===3&&l.id&&baseId(l.id)===baseId(id)))snacks.splice(snacks.indexOf(id),1);
  /* Still short of calories or protein: use the money left for up to 2 sides, snacks or drinks that fit the profile */
  const had=snacks.filter(id=>plan.some(l=>l.s===3&&l.id&&baseId(l.id)===baseId(id))),k0=eaten+open.reduce((n,i)=>n+MB[main[i]].k,0),p0=nutritionTotals(L).p+open.reduce((n,i)=>n+MB[main[i]].p,0),pay=Math.round(S.P.bud*100)-spent-open.reduce((n,i)=>n+cents(main[i]),0),miss=l=>Math.max(0,T.kLo-k0-l.reduce((n,m)=>n+m.k,0))+8*Math.max(0,T.pro-p0-l.reduce((n,m)=>n+m.p,0)),now=snacks.filter(id=>!had.includes(id)).map(id=>MB[id]);
- let add=now;if(miss([])>0&&pay>0){const used=new Set([...main,...had].map(baseId)),pool=elig(S.P).out.filter(m=>m.c==='s'&&alone(m)&&!used.has(baseId(m.id))&&cents(m.id)<=pay),hn=HNa(S.P),bad0=healthFails([...main,...had],hn),val=l=>miss(l)+(hn.length?Math.max(0,healthFails([...main,...had,...l.map(m=>m.id)],hn)-bad0)*700:0)+l.filter(m=>!fine(m)).length*60+l.reduce((n,m)=>n+m.rm,0)*4;let bv=val(now);
+ let add=now;if(miss([])>0&&pay>0){const used=new Set([...main,...had].map(baseId)),pool=elig(S.P).out.filter(m=>m.c==='s'&&alone(m)&&!used.has(baseId(m.id))&&cents(m.id)<=pay),hn=HNa(S.P),bad0=healthFails([...main,...had],hn),dayTh=[...main,...had].reduce((t,id)=>t|MB[id].th,0),val=l=>miss(l)+l.filter(m=>m.th&dayTh).length*90+(hn.length?Math.max(0,healthFails([...main,...had,...l.map(m=>m.id)],hn)-bad0)*700:0)+l.filter(m=>!fine(m)).length*60+l.reduce((n,m)=>n+m.rm,0)*4;let bv=val(now);
   const test=l=>{if(l.reduce((n,m)=>n+cents(m.id),0)>pay||k0+l.reduce((n,m)=>n+m.k,0)>T.kHi)return;const v=val(l);if(v<bv-1e-6){bv=v;add=l}};
   test([]);pool.forEach((a,i)=>{test([a]);for(let j=i+1;j<pool.length;j++)if(baseId(a.id)!==baseId(pool[j].id)&&!(a.fam&&a.fam===pool[j].fam))test([a,pool[j]])})}
  pl.days[d]=[...main,...had,...add.map(m=>m.id)];return pl}
@@ -1460,6 +1465,8 @@ function newWeek(){if(presenting||V!=='app'||!S.plan?.days||originalProfile)retu
  const n=freshPlan(false);if(!n?.plan){S.plan.wk=w;save();return}S.plan=PL=n.plan;save();return true}
 const tidyPlan=()=>{const p=S.plan;if(p?.days)for(const w of[p,p.prev])if(w?.days)w.days=w.days.map(ids=>[...new Set(ids.map(id=>MB[id]?.id||id))].filter((id,n)=>n<3||id!=='fm-yong-tau-foo'))};
 const matchLogs=()=>{const p=S.plan;if(!p?.days||p.wk!==thisWeek())return;const x=p.days[wd()];if(S.logs.some(l=>l.d===today()&&!l.extra&&l.id&&ML.includes(MB[MB[l.id]?.id])&&(l.s<3?baseId(x[l.s])!==baseId(l.id):!x.slice(3).some(id=>baseId(id)===baseId(l.id))))){keepEaten(p);save()}};
+/* After a logged meal is removed it is open again. If it no longer fits the profile, today gets new meals. */
+const fixToday=()=>{const p=S.plan,d=wd();if(!p?.days||p.wk!==thisWeek())return;const ok=new Set(elig(S.P).out.map(m=>m.id));if(openIds(p.days[d],d).every(id=>ok.has(id)))return;const n=keepEaten(build(S.P,p.past));if(n.days){p.days[d]=n.days[d];save()}};
 const safePlan=()=>{tidyPlan();matchLogs();return planOk()&&(!S.plan?.days||S.plan.days.every((x,d)=>{const o=openIds(x,d);return o.every(id=>{const i=x.indexOf(id);return i>2||MB[id]?.c===(i?'ld':'b')})&&(!o.length||o.some(id=>x.filter(y=>baseId(y)===baseId(id)).length>1)===false)}))||replan()};
 const keepLocal=()=>{if(presenting||S?.presentation)return;try{localStorage.setItem(lk(),JSON.stringify(S))}catch(e){}};
 const save=()=>{if(presenting||S?.presentation){if(!originalProfile)syncAch();return}if(originalProfile||V==='retry'||V==='load'||V==='verify')return;scheduleSync();try{syncAch()}catch(e){}keepLocal();if(U){clearTimeout(tmr);tmr=setTimeout(flush,800)}};
@@ -2183,8 +2190,14 @@ function vRes(){const p=PL,P=S.P,t=p.tr,ce=Math.ceil((t.minAny||0)*2)/2;
  ${CHG?'':'<button class="btn" data-a="done">Start</button>'}${S.sample||CHG?'':'<button class="btn s" data-a="resedit">Change my answers</button>'}<details class="card"><summary>About this plan${ic('next',18)}</summary>${ruleNotes(P)||''}<button class="lk" data-a="how">See the rules</button></details>${EST}`}
 
 /* ===== TODAY: eat and log ===== */
+/* An add-on names the meal it goes with: lunch or dinner, the lighter one that is not eaten yet. Plain rice and dhal go with a rice meal when there is one. */
+const day_=d=>(V==='res'?PL:S.plan)?.days?.[d];
+function addOnFor(ids,i,d){const live=V==='app'&&d===wd(),done=n=>live&&isLg(n,ids[n]);if(i<3||MB[ids[i]]?.g!=='side'||done(i))return'';
+ const open=[1,2].filter(n=>MB[ids[n]]&&!done(n)).map(n=>({n,k:MB[ids[n]].k,rice:/^nasi (?!goreng)/i.test(MB[ids[n]].n)}));let to=null;
+ for(let j=3;j<=i;j++){if(MB[ids[j]]?.g!=='side'||done(j))continue;const rice=['pl-nasi-putih','cf-dhal-extra-bowl'].includes(baseId(ids[j])),l=rice&&open.some(x=>x.rice)?open.filter(x=>x.rice):open;to=[...l].sort((a,b)=>a.k-b.k)[0]||null;if(to)to.k+=MB[ids[j]].k}
+ return to?' for '+SL[to.n].toLowerCase():''}
 const mrow=(id,i,d,mode,next)=>{const lg=V==='app'&&d===wd()?isLg(i,id):null,m=MB[lg&&lg.id]||MB[id],n=lg?lg.n:m.n,k=lg?(lg.nutrition?lg.nutrition.k:lg.id&&MB[lg.id]?MB[lg.id].k:null):m.k;
- return`<div class="li meal"><button class="li-b" data-a="meal" data-v="${m.id}" data-i="${i}" data-d="${d}">${tile(i>2?CI[m.g]||'cookie':SLI[i])}<span class="tx"><small>${slotName(i,m.id)}</small>${nameRow(n)}<span class="pr"><strong>${rm(lg?lg.rm:m.rm)}</strong>${k==null?'':` ${nutritionNumber(k)} kcal`}</span>${topTag(m,S.P)}</span><span class="chev">${ic('next',16)}</span></button>${lg?`<button class="go done" data-a="meal" data-v="${m.id}" data-i="${i}" data-d="${d}" aria-label="${esc(n)} logged. View or remove">${ic('ok',17)}<span>Logged</span></button>`:mode==='log'?`<button class="go ${next?'next':''}" data-a="quicklog" data-v="${id}" data-i="${i}" aria-label="Log ${esc(n)}, ${rm(m.rm)}">Log</button>`:`<button class="go rnd" data-a="swap" data-i="${i}" data-d="${d}" aria-label="Swap ${esc(n)}">${ic('swap',20)}</button>`}</div>`};
+ return`<div class="li meal"><button class="li-b" data-a="meal" data-v="${m.id}" data-i="${i}" data-d="${d}">${tile(i>2?CI[m.g]||'cookie':SLI[i])}<span class="tx"><small>${slotName(i,m.id)}${mode&&day_(d)?addOnFor(day_(d),i,d):''}</small>${nameRow(n)}<span class="pr"><strong>${rm(lg?lg.rm:m.rm)}</strong>${k==null?'':` ${nutritionNumber(k)} kcal`}</span>${topTag(m,S.P)}</span><span class="chev">${ic('next',16)}</span></button>${lg?`<button class="go done" data-a="meal" data-v="${m.id}" data-i="${i}" data-d="${d}" aria-label="${esc(n)} logged. View or remove">${ic('ok',17)}<span>Logged</span></button>`:mode==='log'?`<button class="go ${next?'next':''}" data-a="quicklog" data-v="${id}" data-i="${i}" aria-label="Log ${esc(n)}, ${rm(m.rm)}">Log</button>`:`<button class="go rnd" data-a="swap" data-i="${i}" data-d="${d}" aria-label="Swap ${esc(n)}">${ic('swap',20)}</button>`}</div>`};
 /* Order set by the owner: budget, calories, carbs fat protein, health check, next meal, today's meals. Scan Meal is in the + menu */
 function vHome(){const P=S.P,pl=S.plan,d=wd(),ids=pl.days[d],logs=S.logs.filter(l=>l.d==today());
  const next=ids.findIndex((id,i)=>!isLg(i,id)),changed=JSON.stringify(pl.P)!==JSON.stringify(P),nd=new Date();nd.setDate(nd.getDate()-nutritionDay);
@@ -2245,7 +2258,7 @@ function elist(){const tip=SEARCH_TIPS.find(([p])=>p.test(Q));if(tip)return`<sec
  const row=(m,i)=>(i===cut&&i>0?'<p class="food-also">Also made with this</p>':'')+`<div class="li"><button class="li-b" data-a="meal" data-v="${m.id}">${tile(CI[m.g])}<span><b>${esc(m.n)}</b><small>${mline(m)}</small>${topTag(m,S.P)}</span></button><button class="go rnd" data-a="foodlog" data-v="${m.id}" aria-label="Log ${esc(m.n)}">${ic('plus',20)}</button></div>`;
  return`<div class="cnt"><b>${o.length} ${o.length===1?'food':'foods'}</b><select id="food-sort" aria-label="Sort foods">${Object.entries(foodSortLabels).map(([v,l])=>`<option value="${v}" ${foodSort===v?'selected':''}>${l}</option>`).join('')}</select></div>${typed&&rs.note.length&&(fit.length||hid)?`<p class="food-read" role="status">${rs.note.join(' · ')}</p>`:''}${o.length?`<section class="card list food-results">${o.slice(0,EXN).map(row).join('')}</section>${o.length>EXN?'<button class="btn s" style="margin-top:10px" data-a="more">Show more</button>':''}`:fit.length?`<section class="card tc"><p>${fit.length} ${fit.length===1?'food':'foods'} under other filters.</p><button class="lk" data-a="exall">Show all</button></section>`:hid?'':'<section class="card tc"><p>No match. Try a food or ingredient.</p></section>'}${hid}`}
 const vExp=()=>`${headOf('explore-heading','Explore Foods','','empty',106)}${hero('','Find a food','',`<div class="srch">${ic('explore',20)}<input id="q" data-k="q" type="search" aria-label="Search foods" placeholder="Nasi, telur, roti…" value="${esc(Q)}"><button type="button" class="lk" data-a="clear-food-search" aria-label="Clear" ${Q?'':'hidden'}>${ic('x',18)}</button><button type="button" class="srch-cam" data-a="scancheck" aria-label="Check calories with your camera">${ic('camera63',22)}</button></div>`,'t')}
- <div class="chs scroll">${[['all','All','grid'],['b','Breakfast','sunrise'],['ld','Lunch & Dinner','bowl'],['side','Sides','side'],['s','Snacks','cookie'],['drink','Drinks','cup']].map(([v,l,i])=>`<button class="ch ${CF===v?'on':''}" data-a="cf" data-v="${v}" aria-pressed="${CF===v}">${l}</button>`).join('')}${HNa(S.P).length?`<button class="ch ${HF?'on':''}" data-a="hf" aria-pressed="${HF}">${ic('health',17)}Healthy for me</button>`:''}</div>
+ <div class="chs scroll">${[['all','All','grid'],['b','Breakfast','sunrise'],['ld','Lunch & Dinner','bowl'],['side','Add-ons','side'],['s','Snacks','cookie'],['drink','Drinks','cup']].map(([v,l,i])=>`<button class="ch ${CF===v?'on':''}" data-a="cf" data-v="${v}" aria-pressed="${CF===v}">${l}</button>`).join('')}${HNa(S.P).length?`<button class="ch ${HF?'on':''}" data-a="hf" aria-pressed="${HF}">${ic('health',17)}Healthy for me</button>`:''}</div>
  <div id="elist">${elist()}</div><button class="lk" data-a="inspect-food">${ic('checklist',20)} Does a food fit my plan?</button>${EST}`;
 
 /* ===== PROGRESS ===== */
@@ -2362,7 +2375,7 @@ function todayBudgetCard(budget,planned,logs){
     <span class="today-budget-arrow">${ic('next',15)}</span>
    </summary>
    <div class="budget-breakdown">
-    <dl><dt>Daily limit</dt><dd>${rm(limit/100)}</dd><dt>Planned meals</dt><dd>${rm(planned)}</dd>${['Breakfast','Lunch','Dinner','Sides, snacks, drinks'].map((label,i)=>`<dt>${label}</dt><dd>${rm(logs.filter(log=>log.s===i).reduce((sum,log)=>sum+log.rm,0))}</dd>`).join('')}<dt class="total-line">Total spent</dt><dd class="total-line">${rm(spent/100)}</dd></dl>
+    <dl><dt>Daily limit</dt><dd>${rm(limit/100)}</dd><dt>Planned meals</dt><dd>${rm(planned)}</dd>${['Breakfast','Lunch','Dinner','Add-ons, snacks, drinks'].map((label,i)=>`<dt>${label}</dt><dd>${rm(logs.filter(log=>log.s===i).reduce((sum,log)=>sum+log.rm,0))}</dd>`).join('')}<dt class="total-line">Total spent</dt><dd class="total-line">${rm(spent/100)}</dd></dl>
     <p class="mut sm mt">Only the meals you log count toward money spent.</p>
    </div>
   </details>
@@ -3765,7 +3778,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  else if(a==='quicklog'){if(isLg(I,v))return;const m=MB[v],s=Math.min(I,3),e={d:today(),s,id:baseId(v),n:m.n,rm:m.rm,chk:!m.unk,t:Date.now(),servings:m.q||1,nutrition:scanTotals([{id:v,servings:1}])};
   S.logs.push(e);save();sheet=null;lock=performance.now()+400;
   const n=new Set(S.logs.filter(l=>l.d==today()&&l.s<3).map(l=>l.s)).size,all=n>=3&&s<3;toast(all?'All 3 meals logged!':'Logged for '+rm(m.rm),all?'celebrate':'meal',()=>{S.logs=S.logs.filter(l=>l!==e)});R()}
- else if(a==='unlog'){const e=isLg(I,v);if(!e)return;const at=S.logs.indexOf(e);S.logs.splice(at,1);save();sheet=null;toast('Log removed','',()=>S.logs.splice(at,0,e));R()}
+ else if(a==='unlog'){const e=isLg(I,v);if(!e)return;const at=S.logs.indexOf(e);S.logs.splice(at,1);fixToday();save();sheet=null;toast('Log removed','',()=>{S.logs.splice(at,0,e);matchLogs()});R()}
  else if(a==='reminders'){pushNote='';sheet={t:'reminders'};R()}
  else if(a==='push'){void pushAction(v)}
  else if(a=='how'){sheet={t:'how'};R()}
@@ -3818,7 +3831,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  else if(a==='view-logs'){sheet={t:'logs'};R()}
  else if(a==='remove-log'&&sheet?.t==='logs'&&S.logs[I]){
   const entry=S.logs[I],top=$('#sh .sheet').scrollTop;
-  const at=I;S.logs.splice(at,1);save();R();$('#sh .sheet').scrollTop=top;toast('Log removed','',()=>S.logs.splice(at,0,entry));
+  const at=I;S.logs.splice(at,1);fixToday();save();R();$('#sh .sheet').scrollTop=top;toast('Log removed','',()=>{S.logs.splice(at,0,entry);matchLogs()});
  }
  else if(a=='savelog'){
   const id=$('#lm').value,n=$('#ln').value.trim(),c=parseFloat($('#lc').value),s=+$('#lsl').value,extra=!!sheet.extra,servings=Number($('#lqty').value);
