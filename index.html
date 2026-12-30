@@ -141,7 +141,7 @@ a{color:var(--pri)}.sec{display:flex;align-items:center;justify-content:space-be
 .grab{display:block;width:40px;height:4px;border-radius:9px;background:var(--bd);margin:-6px auto -4px}.sheet{transition:transform .18s ease-out}.sheet.closing{transform:translateY(100%)}.bk{transition:opacity .18s}.bk.closing{opacity:0}
 .mprice b{font-size:22px;font-weight:800;margin-right:4px}.sheet-foot .note{margin:0}.srch.in{border:1.5px solid var(--bd);background:var(--card);color:var(--ink)}.srch.in input{color:var(--ink)}.srch.in svg{color:var(--pri)}.opt>svg{color:var(--pri);flex:none}.empty{padding:8px 0 20px}.empty .sisi.big{height:150px;margin-bottom:12px}
 .toast button{border:0;background:none;color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 6px;margin:-6px -8px -6px 4px}
-.auth input::placeholder{color:#7D7191;opacity:1;font-weight:500}:root[data-theme=dark] .auth input::placeholder{color:#A99DBD}.auth{gap:14px;text-align:left}.auth form{display:grid;gap:14px}.auth .logo{width:92px;display:block;margin:0 auto 14px}.auth .er:empty{display:none}.chk{display:inline-flex;align-items:center;gap:9px;min-height:44px;font-size:15px;font-weight:600}.chk input{width:20px;height:20px;min-height:0;accent-color:var(--p1)}.full .pc p{color:#F1E6FF}
+.verify{gap:12px}.verify .note{margin:0}.verify #ver-note:empty{display:none}.verify b{overflow-wrap:anywhere}.mt-ok{color:var(--mt);font-weight:700}#aer .lk{display:inline;min-height:32px;padding:0 4px}.auth input::placeholder{color:#7D7191;opacity:1;font-weight:500}:root[data-theme=dark] .auth input::placeholder{color:#A99DBD}.auth{gap:14px;text-align:left}.auth form{display:grid;gap:14px}.auth .logo{width:92px;display:block;margin:0 auto 14px}.auth .er:empty{display:none}.chk{display:inline-flex;align-items:center;gap:9px;min-height:44px;font-size:15px;font-weight:600}.chk input{width:20px;height:20px;min-height:0;accent-color:var(--p1)}.full .pc p{color:#F1E6FF}
 .spin{display:inline-block;width:14px;height:14px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;margin-right:8px;vertical-align:-2px}
 @media(prefers-reduced-motion:no-preference){.spin{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -427,7 +427,7 @@ html.scrolled body::before{content:"";position:fixed;z-index:6;top:0;left:0;righ
 .bud-ask{display:grid;gap:10px;border:2px solid var(--pri)}.bud-ask h2{font-size:18px;display:flex;align-items:center;gap:8px}.bud-row{display:flex;align-items:center;gap:8px;font-size:17px}.bud-row s{color:var(--mut)}.bud-row b{font-size:24px;color:var(--pri)}.bud-ask .btn{margin:0}
 #sh [id^=rem-]:empty{display:none}.rem-say{font-size:13.5px;color:var(--mut);margin:-4px 0 8px}.rem-say.no{color:var(--ink);font-weight:700}
 .why-now{display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--lav);border-radius:16px;padding:10px 14px}.why-now span{display:grid}
-.guide .g-free{min-height:44px;padding:0;font-size:14px}
+
 .food-read{font-size:14px;color:var(--mut);margin:0 4px 8px}.food-also{font-size:13px;font-weight:700;color:var(--mut);padding:12px 4px 4px}
 /* Purple cards on Plan, Explore, Profile and setup: the two purples and soft curves already used on Today and Progress */
 .pc{background:radial-gradient(ellipse at 90% -24%,#ffffff24 0 38%,transparent 38.6%),radial-gradient(ellipse at 6% 128%,#ffffff17 0 34%,transparent 34.6%),linear-gradient(140deg,#7748ac,#422478)}
@@ -637,7 +637,7 @@ html[data-edge=hydro]{background:#cfecfa}:root[data-theme=dark][data-edge=hydro]
 <script src="active.js"></script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import{getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,updateProfile}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import{getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,updateProfile,sendEmailVerification,deleteUser,reload}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import{getFirestore,doc,getDoc,deleteDoc,runTransaction,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 /* ===== PASTE YOUR FIREBASE CONFIG HERE (Firebase console > Project settings > Your apps > Web) ======= */
 const firebaseConfig={
@@ -1285,7 +1285,7 @@ let syncing=null,syncMore=false,syncAt=0,syncTold=false,syncWait;
 const syncLater=()=>{clearTimeout(syncWait);syncWait=setTimeout(()=>void cloud(),1500)};
 function cloud(){
  if(presenting||S?.presentation)return;
- if(!U||V==='load'||V==='retry')return;
+ if(!U||V==='load'||V==='retry'||V==='verify')return;
  if(originalProfile||sheet){syncLater();return}
  if(syncing){syncMore=true;return syncing}
  const u=U,sent=JSON.stringify(S),base=getBase();
@@ -1375,7 +1375,7 @@ function newWeek(){if(presenting||V!=='app'||!S.plan?.days||originalProfile)retu
  const n=freshPlan(false);if(!n?.plan){S.plan.wk=w;save();return}S.plan=PL=n.plan;save();return true}
 const safePlan=()=>planOk()||replan();
 const keepLocal=()=>{if(presenting||S?.presentation)return;try{localStorage.setItem(lk(),JSON.stringify(S))}catch(e){}};
-const save=()=>{if(presenting||S?.presentation){if(!originalProfile)syncAch();return}if(originalProfile||V==='retry'||V==='load')return;scheduleSync();try{syncAch()}catch(e){}keepLocal();if(U){clearTimeout(tmr);tmr=setTimeout(flush,800)}};
+const save=()=>{if(presenting||S?.presentation){if(!originalProfile)syncAch();return}if(originalProfile||V==='retry'||V==='load'||V==='verify')return;scheduleSync();try{syncAch()}catch(e){}keepLocal();if(U){clearTimeout(tmr);tmr=setTimeout(flush,800)}};
 /* Send a waiting save now, so a quick tap is not lost when the app is closed or signed out */
 const flush=()=>{if(!tmr)return;clearTimeout(tmr);tmr=0;if(U)return cloud()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
@@ -2137,7 +2137,7 @@ function dataSheet(){if(presenting)return shead('Privacy and data')+'<p>Sample h
 /* The same screen as the one written in the page itself, so nothing changes while the app starts */
 const BOOT_IMG=document.getElementById('boot-img').src;
 const vLoad=()=>`<div class="boot"><img src="${BOOT_IMG}" alt="" width="150" height="170" decoding="sync" draggable="false"><b>SiswaDiet</b><span role="status">Loading…</span></div>`;
-const vAuth=()=>{const up=AM==='up';return`<div class="full auth"><header class="tc"><img class="logo" src="${LOGO}" alt="SiswaDiet logo"><h1>${up?'Create your account':'Welcome to SiswaDiet'}</h1><p class="mut">${up?'Save your meal plan and logs.':'Eat well on a student budget.'}</p></header>${CFG_OK?'':note('Firebase sign-in is not configured.','','e')}<form id="af" class="card" novalidate>${up?'<div class="f"><label for="an">Name</label><input id="an" maxlength="30" autocomplete="nickname" placeholder="Enter your name"></div>':''}<div class="f"><label for="ae">Email</label><input id="ae" type="email" inputmode="email" autocomplete="email" placeholder="Enter your email"></div><div class="f"><label for="ap">Password</label><input id="ap" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="${up?'Create a password (min 6)':'Enter your password'}"></div>
+const vAuth=()=>{const up=AM==='up';return`<div class="full auth"><header class="tc"><img class="logo" src="${LOGO}" alt="SiswaDiet logo"><h1>${up?'Create your account':'Welcome to SiswaDiet'}</h1><p class="mut">${up?'Save your meal plan and logs.':'Eat well on a student budget.'}</p></header>${CFG_OK?'':note('Firebase sign-in is not configured.','','e')}<form id="af" class="card" novalidate>${up?'<div class="f"><label for="an">Name</label><input id="an" maxlength="30" autocomplete="nickname" placeholder="Enter your name"></div>':''}<div class="f"><label for="ae">Email</label><input id="ae" type="email" inputmode="email" autocomplete="email" placeholder="Enter your email" value="${up?esc(authMail):''}"></div><div class="f"><label for="ap">Password</label><input id="ap" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="${up?'Create a password (min 6)':'Enter your password'}"></div>
  <div class="row sp-b"><label class="chk" for="as"><input type="checkbox" id="as">Show password</label>${up?'':'<button type="button" class="lk" data-a="areset">Forgot password?</button>'}</div><p class="er" id="aer" role="alert"></p><button class="btn" type="submit" id="abtn">${up?'Create account':'Log in'}</button></form><button class="btn s" data-a="amode">${up?'I already have an account':'Create a new account'}</button><p class="foot">Your meal plans stay private to you.</p></div>`};
 const vWel=()=>`<div class="full">${sisi('wave','big')}<section class="pc"><h1>Eat smart.<br>Spend wisely.</h1><p>Meals that fit your goal, food rules and daily budget.</p></section>${S.plan&&!S.sample?`<button class="btn" data-a="cont">Continue as ${esc(S.P.name)}</button>`:'<button class="btn" data-a="start">Get started</button>'}<button class="btn s" data-a="sample">Try a sample profile</button><p class="foot">Signed in as ${esc(U?.email)}</p></div>`;
 
@@ -2353,7 +2353,30 @@ const mealSlotNow=()=>{const h=new Date().getHours();return h<11?0:h<16?1:h>=18&
 const shv=()=>sheet.t==='scan'?`<div class="bk cam-bk ${sheet.step==='res'?'done':''}" role="dialog" aria-modal="true" aria-labelledby="sh-t"><div class="cam-view"><div class="sheet cam ${sheet.seen?'':'open'} ${sheet.step==='cam'?'live':''}">${scanSheet(sheet)}</div>${scanTop(sheet)}</div></div>`:`<div class="bk" data-a="bk"><div class="sheet ${sheet.seen?'':'open'}" role="dialog" aria-modal="true" aria-labelledby="sh-t"><i class="grab" aria-hidden="true"></i>${{meal:mealSheet,swap:swapSheet,log:logSheet,reminders:remindersSheet,how:howSheet,why:reasonInspector,budget:budgetSheet,achievement:achievementSheet,logs:loggedMealsSheet,gap:gapSheet,data:dataSheet,add:addSheet,weight:weightSheet,weights:weightsSheet,finish:finishSheet,manual:manualSheet,act:actSheet,sleep:sleepSheet,guide:guideSheet,hywater:hyWaterSheet}[sheet.t](sheet)}</div></div>`;
 /* What is on screen, how deep it is, and its class. Depth 0 has no back button. */
 const vRetry=()=>`<div class="full">${sisi('empty','big')}<h1 tabindex="-1">Couldn’t load your data</h1><p class="mut" role="alert">Your saved data is safe. Check your internet, then try again.</p><button class="btn" data-a="retryload">Try again</button><button class="lk" data-a="exit">Log out</button></div>`;
-const page=()=>({load:vLoad,retry:vRetry,auth:vAuth,welcome:vWel,wiz:vWiz,rev:vRev,ana:vAna,res:vRes,app:()=>({home:vHome,plan:vPlan,explore:vExp,prog:vProg,prof:vProf,active:vActive,sleep:vSleep,chat:vChat,hydro:vHydro,hydrohist:vHyHist,hydroset:vHySet}[tab])()}[V])();
+/* ===== EMAIL CHECK: a new account must open the link in its email before it can be used ===== */
+/* Accounts made before this feature are not asked. */
+const VERIFY_FROM=Date.parse('2026-12-30T06:30:00Z');
+const needVerify=u=>!!u&&!u.emailVerified&&Date.parse(u.metadata?.creationTime)>=VERIFY_FROM;
+let verWait=0,verNote='',verBad=false,verTm=0,verBusy=false,authMail='',okMail='';
+const vVerify=()=>`<div class="full verify">${sisi('wave','big')}<h1 tabindex="-1">Check your email</h1><p class="mut">We sent a link to<br><b>${esc(U?.email||'')}</b></p><p>Tap the link in the email, then come back here.</p><p class="note"><span>Can’t find it? Look in <b>Spam</b> or <b>Junk</b>.</span></p><p id="ver-note" class="${verBad?'er':'mt-ok'}" role="status">${esc(verNote)}</p><button class="btn" data-a="vercheck">I tapped the link</button><button class="btn s" id="ver-send" data-a="versend" disabled>Send again</button><button class="lk" data-a="verother">Use another email</button><button class="lk" data-a="exit">Log out</button></div>`;
+function verSay(t,bad=false){verNote=t;verBad=bad;const e=$('#ver-note');if(e){e.textContent=t;e.className=bad?'er':'mt-ok'}}
+/* Counts down on the button and looks for the tapped link every few seconds while this page is open */
+function verTick(){clearInterval(verTm);const paint=()=>{const b=$('#ver-send');if(!b){clearInterval(verTm);return}const n=Math.ceil((verWait-Date.now())/1000);b.disabled=n>0;b.textContent=n>0?'Send again in '+n+' s':'Send again';if(!document.hidden&&Math.floor(Date.now()/1000)%5===0)void verCheck()};paint();verTm=setInterval(paint,1000)}
+async function verSend(u){if(verWait>Date.now())return;verWait=Date.now()+60000;try{await sendEmailVerification(u);if(U===u)verSay('Email sent.')}catch(x){if(!/too-many/.test(x.code||''))verWait=0;if(U===u)verSay(/too-many/.test(x.code||'')?'Too many emails were sent. Wait a few minutes, then try again.':/network/.test(x.code||'')?'No internet connection. Connect, then tap Send again.':'The email was not sent. Tap Send again.',true)}if(U===u&&V==='verify')verTick()}
+async function verCheck(asked=false){const u=U;if(!u||V!=='verify'||verBusy)return;verBusy=true;
+ try{await reload(u);if(U!==u||V!=='verify')return;if(!needVerify(u)){clearInterval(verTm);verNote='';await u.getIdToken(true).catch(()=>{});if(U===u){verWait=0;await boot(u);toast('Email verified. Welcome!','celebrate')}}else if(asked)verSay('Not verified yet. Open the email and tap the link first.',true)}
+ catch(x){if(U!==u)return;if(/user-(token-expired|not-found|disabled)/.test(x.code||''))void signOut(auth);else if(asked)verSay(/network/.test(x.code||'')?'No internet connection. Connect and try again.':'Could not check. Try again.',true)}finally{verBusy=false}}
+/* Removes the account only when it is still empty. One that already holds data is logged out instead. */
+async function verOther(){const u=U;if(!u)return;clearInterval(verTm);let empty=false;try{empty=!(await getDoc(stateDoc(u))).exists()}catch(e){}
+ let gone=false;if(empty&&needVerify(u))try{await deleteUser(u);gone=true}catch(e){}
+ authMail=gone?u.email||'':'';verNote='';verWait=0;AM='up';if(!gone)await signOut(auth);AM='up';if(V==='auth')R()}
+for(const t of['focus','pageshow'])addEventListener(t,()=>void verCheck());document.addEventListener('visibilitychange',()=>{if(!document.hidden)void verCheck()});
+/* Common typing mistakes in the part after @. The student can still keep what they typed. */
+const MAILS=['gmail.com','yahoo.com','hotmail.com','outlook.com','icloud.com','live.com','yahoo.com.my','student.uitm.edu.my'],MAIL_OK=new Set([...MAILS,'ymail.com','mail.com','email.com','gmx.com','me.com','msn.com','aol.com','yahoo.co','live.com.my']);
+function mailFix(em){const i=em.lastIndexOf('@'),d=em.slice(i+1).toLowerCase();if(i<1||MAIL_OK.has(d))return'';
+ const near=(a,b)=>{if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;const x=a.slice(i),y=b.slice(i);return x.slice(1)===y.slice(1)||x.slice(1)===y||x===y.slice(1)||(x[0]===y[1]&&x[1]===y[0]&&x.slice(2)===y.slice(2))};
+ const f=MAILS.find(m=>near(d,m));return f?em.slice(0,i+1)+f:''}
+const page=()=>({load:vLoad,retry:vRetry,auth:vAuth,verify:vVerify,welcome:vWel,wiz:vWiz,rev:vRev,ana:vAna,res:vRes,app:()=>({home:vHome,plan:vPlan,explore:vExp,prog:vProg,prof:vProf,active:vActive,sleep:vSleep,chat:vChat,hydro:vHydro,hydrohist:vHyHist,hydroset:vHySet}[tab])()}[V])();
 /* resFrom: the page that asked for the plan, so Back on the plan page returns there */
 let resFrom='rev';
 const tabLvl=t=>MAIN[t]?0:SUBOF[t]?2:1;
@@ -2603,7 +2626,7 @@ function moveGuide(){
  if(easy&&!(rest&&f.row<3)){label='Recovery';caption='';if(f.row>=3){title='Rest today';advice='You trained hard for '+f.row+' days in a row.'}else{title='Take a short walk today';advice='You slept '+hm(f.last)+' last night, so keep it light.'}}
  const name={run:'Running',walk:'Walking',ride:'Cycling'}[k];
  const why=(easy?f.row>=3?'Rule 87: rest after 3 hard days in a row. ':'Rule 93: keep it light after less than 6 hours of sleep. ':'')+(S.guide?.[k]?.minutes?'You chose '+minutes+' minutes, '+days+' days a week. ':usual?(up?'Rule 103: you did last week’s sessions, so this week adds '+up+' minutes. ':had&&!did&&usual<top?'Rule 103: last week was not finished, so the minutes stay the same. ':minutes+' minutes comes from your last sessions. '):minutes+' minutes comes from your activity level in Profile. ')+(free!=='any'?'Rule 102: you are free on '+freeDays()[0].toLowerCase()+'. ':'')+name+' this week: '+week+' of '+minutes*days+' minutes. '+(distance?'About '+distance.toFixed(1)+' km each time. ':'')+'Rules 84 and 85: aim for 150 minutes a week from all activities.'+(f.hard?' Rule 83: your '+f.hard+' hard minutes count double.':' Running, swimming, futsal and fast cycling count double.')+' Gym counts as strength training.';
- return guideBox(TY[k][1],label,title,caption,advice,why,guideEdit(k),easy&&!rest&&k!=='walk'&&f.row<3?'<button class="lk" data-a="x-type" data-v="walk">Switch to walking</button>':S.guide?.free?'':'<button class="lk g-free" data-a="g-edit" data-v="'+k+'">Only free on some days?</button>',{v:f.min,max:150,text:f.min+' of 150 minutes this week'+(f.hard?' · hard activity counts double':'')});
+ return guideBox(TY[k][1],label,title,caption,advice,why,guideEdit(k),easy&&!rest&&k!=='walk'&&f.row<3?'<button class="lk" data-a="x-type" data-v="walk">Switch to walking</button>':'',{v:f.min,max:150,text:f.min+' of 150 minutes this week'+(f.hard?' · hard activity counts double':'')});
 }
 /* One line per goal. A weight-loss line is never shown to someone already underweight. */
 const GOAL_TIP={sleep:{light:'Good sleep helps control hunger.',gain:'Good rest helps your appetite.',muscle:'Muscle recovers while you sleep.',maintain:'A steady bedtime keeps your routine.'},
@@ -3595,6 +3618,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
   window.checkUpdate(true).then(result=>toast(messages[result]||'Could not reach the published page. Try again shortly.')).finally(()=>{t.disabled=false});
  }
  else if(a==='retryload'){if(U)void boot(U)}
+ else if(a==='vercheck')void verCheck(true);else if(a==='versend'){if(U)void verSend(U)}else if(a==='verother'){if(!t.disabled){t.disabled=true;void verOther()}}
+ else if(a==='mailfix'){$('#ae').value=v;okMail=v;$('#aer').textContent=''}
  else if(a=='amode'){AM=AM=='in'?'up':'in';foc=1;R()}
  else if(a=='areset'){const em=$('#ae').value.trim(),er=$('#aer');if(!CFG_OK)return;if(!em)return er.textContent='Type your email above first.';sendPasswordResetEmail(auth,em).then(()=>{er.style.color='var(--mt)';er.textContent='Reset link sent. Check your email.'}).catch(x=>{er.style.color='';er.textContent=fe(x)})}
  else if(a==='reset'&&!presenting&&U&&!t.disabled&&confirm('Delete your profile, plan and all logs? Your sign-in account stays.')){
@@ -3661,8 +3686,9 @@ document.addEventListener('siswadiet-update-failed',()=>toast('Update unavailabl
 const fe=x=>{const c=x.code||'';return/invalid-credential|wrong-password|user-not-found/.test(c)?'Email or password is wrong. Check and try again.':/email-already/.test(c)?'This email already has an account. Log in instead.':/weak-password/.test(c)?'Password needs at least 6 characters.':/invalid-email/.test(c)?'Enter a valid email address.':/network/.test(c)?'No internet connection. Connect and try again.':/too-many/.test(c)?'Too many tries. Wait a minute and try again.':'Something went wrong ('+c+').'};
 document.addEventListener('submit',async e=>{if(e.target.id!='af')return;e.preventDefault();const em=$('#ae').value.trim(),pw=$('#ap').value,nm=$('#an')?.value.trim(),er=m=>{$('#aer').style.color='';$('#aer').textContent=m;$('#abtn').disabled=false;$('#abtn').textContent=AM=='up'?'Create account':'Log in'};
  if(!CFG_OK)return er('Add your Firebase config to the file first.');if(!em||!pw)return er('Enter your email and password.');if(AM=='up'&&!nm)return er('Enter a name or nickname.');
+ const fix=AM=='up'&&okMail!==em?mailFix(em):'';if(fix){okMail=em;er('');$('#aer').innerHTML=`Did you mean <b>${esc(fix)}</b>? <button type="button" class="lk" data-a="mailfix" data-v="${esc(fix)}">Use this</button><br>If yours is right, tap Create account again.`;return}
  $('#abtn').disabled=true;$('#abtn').textContent=AM=='up'?'Creating account…':'Logging in…';$('#aer').textContent='';
- try{if(AM=='up'){signupName=nm;const c=await createUserWithEmailAndPassword(auth,em,pw);await updateProfile(c.user,{displayName:nm});if(U?.uid==c.user.uid&&!S.P.name){S.P.name=nm;save()}}else await signInWithEmailAndPassword(auth,em,pw)}catch(x){signupName='';if($('#af'))er(fe(x))}});
+ try{if(AM=='up'){signupName=nm;const c=await createUserWithEmailAndPassword(auth,em,pw);authMail='';if(needVerify(c.user))await verSend(c.user);await updateProfile(c.user,{displayName:nm});if(U?.uid==c.user.uid&&V!=='verify'&&!S.P.name){S.P.name=nm;save()}}else await signInWithEmailAndPassword(auth,em,pw)}catch(x){signupName='';if($('#af'))er(fe(x))}});
 async function boot(u){
  canPresent=false;
  V='load';R();let d=null,raw=null,fail=false,l=null,ls=null;
@@ -3700,6 +3726,7 @@ let dayOn=today();
 function newDay(){if(document.activeElement?.matches?.('input,select')||dayOn===today()||V!=='app'||sheet||sliding||menuOn||tab==='chat'||REC)return;dayOn=today();day=wd();const nw=newWeek();R();if(nw)toast('New meals for this week.','plan')}
 setInterval(newDay,20000);addEventListener('focus',newDay);addEventListener('pageshow',newDay);document.addEventListener('visibilitychange',()=>{if(!document.hidden)newDay()});
 if(CFG_OK)onAuthStateChanged(auth,async u=>{if(presenting&&U?.uid!==u?.uid){clearPresentation();location.reload();return}if(!u){clearPresentation();canPresent=false}clearTimeout(tmr);tmr=0;clearTimeout(syncWait);syncMore=false;originalProfile=null;profileEdit=false;oneEdit=false;sheet=null;if(REC&&U?.uid!==u?.uid){recPause();REC=null}U=u;if(u)AM='in';if(!u){S=freshS();PL=null;V='auth';document.documentElement.dataset.theme='';return R()}
+ if(needVerify(u)){S=freshS();PL=null;V='verify';verNote='';verBad=false;document.documentElement.dataset.theme='';foc=1;R();verTick();return}
  return boot(u)});
 else{V='auth';R()}
 </script><script>
