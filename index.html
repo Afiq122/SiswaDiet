@@ -2778,7 +2778,7 @@ function moveGuide(){
  if(easy&&!(rest&&f.row<3)){label='Recovery';caption='';if(f.row>=3){title='Rest today';advice='You trained hard for '+f.row+' days in a row.'}else{title='Take a short walk today';advice='You slept '+hm(f.last)+' last night, so keep it light.'}}
  const name={run:'Running',walk:'Walking',ride:'Cycling'}[k];
  const why=(easy?f.row>=3?'Rule 87: rest after 3 hard days in a row. ':'Rule 93: keep it light after less than 6 hours of sleep. ':'')+(S.guide?.[k]?.minutes?'You chose '+minutes+' minutes, '+days+' days a week. ':usual?(up?'Rule 103: you did last week’s sessions, so this week adds '+up+' minutes. ':had&&!did&&usual<top?'Rule 103: last week was not finished, so the minutes stay the same. ':minutes+' minutes comes from your last sessions. '):minutes+' minutes comes from your activity level in Profile. ')+(free!=='any'?'Rule 102: you are free on '+freeDays()[0].toLowerCase()+'. ':'')+name+' this week: '+week+' of '+minutes*days+' minutes. '+(distance?'About '+distance.toFixed(1)+' km each time. ':'')+'Rules 84 and 85: aim for 150 minutes a week from all activities.'+(f.hard?' Rule 83: your '+f.hard+' hard minutes count double.':' Running, swimming, futsal and fast cycling count double.')+' Gym counts as strength training.';
- return guideBox(TY[k][1],label,title,caption,advice,why,guideEdit(k),easy&&!rest&&k!=='walk'&&f.row<3?'<button class="lk" data-a="x-type" data-v="walk">Switch to walking</button>':'',{v:f.min,max:150,text:f.min+' of 150 minutes this week'+(f.hard?' · hard activity counts double':'')});
+ return guideBox(TY[k][1],label,title,caption,advice,why,guideEdit(k),'',{v:f.min,max:150,text:f.min+' of 150 minutes this week'+(f.hard?' · hard activity counts double':'')});
 }
 /* One line per goal. A weight-loss line is never shown to someone already underweight. */
 const GOAL_TIP={sleep:{light:'Good sleep helps control hunger.',gain:'Good rest helps your appetite.',muscle:'Muscle recovers while you sleep.',maintain:'A steady bedtime keeps your routine.'},
@@ -2867,12 +2867,45 @@ function actSheet(s){const a=store('acts').find(x=>x.id===s.id);if(!a)return she
  return shead(TY[a.type][0]+(a.sample?" · Sample":""))+`<p class="mut">${dayName(a.d)}</p>${r.length?`<active-route id="past-route" aria-label="Saved route"><div class="rmap in" style="width:100%">${routeSvg(r)}</div></active-route>`:''}${statRow(a.type,a.s,a.m)}${paceSay(a.type,a.s,a.m)}${a.b1?`<div class="card a-best"><span>Fastest 1 km<b>${minSec(a.b1)}</b></span>${a.b5?`<span>Fastest 5 km<b>${minSec(a.b5)}</b></span>`:''}</div>`:''}<div class="sheet-foot">${presenting?"":`<button class="btn" data-a="x-share" data-v="${a.id}">${ic('share',20)} Share picture</button>`}<button class="lk er" data-a="x-del" data-k="acts" data-v="${a.id}">${ic('trash',19)} Delete activity</button></div>`}
 const savedAct=a=>{const n=Math.round(a.s/60);if(!weekDates().includes(a.d)||n<1)return'Activity saved';if(a.type==='gym')return'Saved. Gym counts as strength training.';const N={run:'Running',futsal:'Futsal',swim:'Swimming',ride:'Fast cycling'}[a.type];return HARD(a)?'+'+n*2+' minutes. '+(N||'Hard activity')+' counts double.':'+'+n+(n===1?' minute':' minutes')+' this week.'};
 function addAct(a){store('acts').push({id:newId(),...a});acts().slice(40).forEach(x=>{delete x.r});save()}
-async function shareAct(id){const a=store('acts').find(x=>x.id===id);if(!a)return;const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,1080,1350);gr.addColorStop(0,'#7748ac');gr.addColorStop(1,'#422478');g.fillStyle=gr;g.fillRect(0,0,1080,1350);
- const F=(w,s)=>g.font=`${w} ${s}px "Plus Jakarta Sans",sans-serif`;g.fillStyle='#fff';F(800,84);g.fillText(TY[a.type][0],80,170);F(500,42);g.fillStyle='#F1E6FF';g.fillText(dayName(a.d)==='Today'?fmtD(a.d):dayName(a.d),80,236);
- const r=thick(a.r),all=r.flat();if(all.length>1){const k=Math.cos(all[0][0]*Math.PI/180),X=all.map(p=>p[1]*k),Y=all.map(p=>-p[0]),x0=Math.min(...X),y0=Math.min(...Y),w=Math.max(...X)-x0,h=Math.max(...Y)-y0,z=Math.min(860/(w||1e-9),520/(h||1e-9)),ox=(1080-w*z)/2,oy=320+(520-h*z)/2;g.strokeStyle='#C6F08A';g.lineWidth=14;g.lineJoin=g.lineCap='round';for(const s of r){g.beginPath();s.forEach((p,i)=>g[i?'lineTo':'moveTo']((p[1]*k-x0)*z+ox,(-p[0]-y0)*z+oy));g.stroke()}}
- const st=actStats(a.type,a.s,a.m);st.forEach(([l,v,u],i)=>{const x=80+i*320;g.fillStyle='#F1E6FF';F(600,38);g.fillText(l,x,940);g.fillStyle='#fff';F(800,78);g.fillText(v,x,1024);g.fillStyle='#F1E6FF';F(500,36);g.fillText(u,x,1078)});
- const im=new Image();im.src=SPR.goal;try{await im.decode();const h=190;g.drawImage(im,1000-h*im.width/im.height,1125,h*im.width/im.height,h)}catch(e){}g.fillStyle='#fff';F(800,46);g.fillText('SiswaDiet',80,1260);
- c.toBlob(async b=>{const f=new File([b],'siswadiet-activity.png',{type:'image/png'});if(navigator.canShare?.({files:[f]}))try{return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return}const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download=f.name;l.click();toast('Picture saved')},'image/png')}
+/* SHARE PICTURE: patterned background, the real map with the route on it, the numbers and Ubi. Made when the activity opens, so a tap can share it at once. */
+const PIC={id:'',job:null};
+const sharePic=a=>{const k=a.id+'|'+a.s+'|'+a.m;if(PIC.id!==k||!PIC.job){PIC.id=k;PIC.job=drawPic(a).catch(()=>{PIC.job=null;return null})}return PIC.job};
+const loadImg=(src,cors,ms=4000)=>new Promise(done=>{const im=new Image(),t=setTimeout(()=>done(null),ms);if(cors){im.crossOrigin='anonymous';im.referrerPolicy='strict-origin-when-cross-origin'}im.onload=()=>{clearTimeout(t);done(im)};im.onerror=()=>{clearTimeout(t);done(null)};im.src=src});
+async function drawPic(a){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),F=(w,s)=>g.font=`${w} ${s}px "Plus Jakarta Sans",sans-serif`;
+ const box=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+ const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#8450c0');gr.addColorStop(.55,'#56309a');gr.addColorStop(1,'#331a66');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ /* background: height lines like on a hiking map, and small dots */
+ const rings=(x0,y0,n,step,f)=>{g.lineWidth=3;for(let i=1;i<=n;i++){g.strokeStyle=`rgba(255,255,255,${(.2-.1*i/n).toFixed(3)})`;g.beginPath();for(let d=0;d<=360;d+=4){const t=d*Math.PI/180,q=i*step*(1+.13*Math.sin(3*t+f)+.07*Math.sin(5*t-f+i*.25)),x=x0+q*Math.cos(t)*1.25,y=y0+q*Math.sin(t);g[d?'lineTo':'moveTo'](x,y)}g.closePath();g.stroke()}};
+ rings(960,120,9,46,.6);rings(90,1240,10,46,2.2);
+ g.fillStyle='rgba(255,255,255,.26)';for(let y=0;y<4;y++)for(let x=0;x<9;x++){g.beginPath();g.arc(560+x*30,1218+y*30,3.4,0,7);g.fill()}
+ g.fillStyle='#fff';F(800,92);g.fillText(TY[a.type][0],80,165);F(600,42);g.fillStyle='#F1E6FF';g.fillText(dayName(a.d)==='Today'?fmtD(a.d):dayName(a.d),80,232);
+ const mx=60,my=290,mw=960,mh=640,r=thick(a.r),all=r.flat(),map=all.length>1;
+ const ubi=await loadImg(SPR.goal);
+ if(map){
+  /* web map maths: longitude and latitude to a square world */
+  const X=p=>(p[1]+180)/360,Y=p=>{const v=Math.sin(p[0]*Math.PI/180);return .5-Math.log((1+v)/(1-v))/(4*Math.PI)},xs=all.map(X),ys=all.map(Y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const zf=Math.min(17.4,Math.log2(Math.min((mw-200)/Math.max(x1-x0,1e-9),(mh-200)/Math.max(y1-y0,1e-9))/256)),z=Math.max(2,Math.floor(zf)),size=256*2**(zf-z),n=2**z,left=(x0+x1)/2*n*size-mw/2,top=(y0+y1)/2*n*size-mh/2,jobs=[];
+  for(let tx=Math.floor(left/size);tx*size<left+mw;tx++)for(let ty=Math.max(0,Math.floor(top/size));ty*size<top+mh&&ty<n;ty++)jobs.push(loadImg(`https://tile.openstreetmap.org/${z}/${((tx%n)+n)%n}/${ty}.png`,1).then(im=>({im,tx,ty})));
+  const tiles=(await Promise.all(jobs)).filter(t=>t.im);if(tiles.length<jobs.length)PIC.id='';/* some map images did not load: try again on the next tap */
+  g.save();g.shadowColor='rgba(20,6,50,.45)';g.shadowBlur=40;g.shadowOffsetY=14;box(mx,my,mw,mh,48);g.fillStyle='#EDE6FA';g.fill();g.restore();
+  g.save();box(mx,my,mw,mh,48);g.clip();
+  if(!tiles.length){g.strokeStyle='#D9CBF3';g.lineWidth=3;for(let k=-mh;k<mw;k+=56){g.beginPath();g.moveTo(mx+k,my+mh);g.lineTo(mx+k+mh,my);g.stroke()}}
+  for(const {im,tx,ty} of tiles)g.drawImage(im,Math.floor(mx+tx*size-left),Math.floor(my+ty*size-top),Math.ceil(size)+1,Math.ceil(size)+1);
+  if(tiles.length){g.fillStyle='rgba(112,60,190,.10)';g.fillRect(mx,my,mw,mh)}
+  const px=p=>[mx+X(p)*n*size-left,my+Y(p)*n*size-top];g.lineJoin=g.lineCap='round';
+  for(const [w,col] of [[26,'#fff'],[15,'#6a22c9']]){g.lineWidth=w;g.strokeStyle=col;for(const q of r){if(q.length<2)continue;g.beginPath();q.forEach((p,i)=>g[i?'lineTo':'moveTo'](...px(p)));g.stroke()}}
+  for(const [p,col] of [[all[0],'#2f9e44'],[all[all.length-1],'#1d1433']]){const [x,y]=px(p);g.beginPath();g.arc(x,y,20,0,7);g.fillStyle='#fff';g.fill();g.beginPath();g.arc(x,y,13,0,7);g.fillStyle=col;g.fill()}
+  if(tiles.length){const t='© OpenStreetMap contributors';F(600,22);const w=g.measureText(t).width+32;g.fillStyle='rgba(255,255,255,.88)';box(mx+mw-w-24,my+mh-62,w,38,19);g.fill();g.fillStyle='#3a2b57';g.fillText(t,mx+mw-w-8,my+mh-35)}
+  g.restore();box(mx,my,mw,mh,48);g.lineWidth=8;g.strokeStyle='#fff';g.stroke();
+  if(ubi){const h=236,w=h*ubi.width/ubi.height;g.drawImage(ubi,mx+mw-w-34,my-h+6,w,h)}
+ }else{g.fillStyle='rgba(255,255,255,.14)';box(mx,my,mw,mh,48);g.fill();if(ubi){const h=560,w=h*ubi.width/ubi.height;g.drawImage(ubi,(W-w)/2,my+(mh-h)/2,w,h)}}
+ g.fillStyle='rgba(20,8,46,.42)';box(mx,970,mw,216,44);g.fill();
+ const st=actStats(a.type,a.s,a.m),cw=mw/st.length;st.forEach(([l,v,u],i)=>{const x=mx+cw*i+40;g.fillStyle='#E9DBFF';F(600,36);g.fillText(l,x,1030);g.fillStyle='#fff';let fs=78;F(800,fs);while(g.measureText(v).width>cw-60&&fs>40)F(800,fs-=4);g.fillText(v,x,1108);g.fillStyle='#E9DBFF';F(500,34);g.fillText(u,x,1156)});
+ g.fillStyle='#fff';F(800,52);g.fillText('SiswaDiet',80,1282);
+ return new Promise(done=>c.toBlob(done,'image/png'))}
+async function shareAct(id){const a=store('acts').find(x=>x.id===id);if(!a)return;let slow=setTimeout(()=>toast('Making your picture'),400);const b=await sharePic(a);clearTimeout(slow);if(!b)return toast('The picture could not be made. Try again.');
+ const f=new File([b],'siswadiet-activity.png',{type:'image/png'});if(navigator.canShare?.({files:[f]}))try{return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return;if(e.name==='NotAllowedError')return toast('Picture ready. Tap Share picture again.')}
+ const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download=f.name;l.click();toast('Picture saved')}
 
 /* ===== SLEEP ===== */
 const sleeps=()=>[...store('sleep')].sort((a,b)=>a.d<b.d?1:-1),sleepMin=(b,w)=>{const f=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};return(f(w)-f(b)+1440)%1440};
@@ -3215,7 +3248,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  else if(a==='x-mtype'){sheet.min=$('#xam').value;sheet.dist=$('#xak').value;sheet.date=$('#xad').value;sheet.k=v;R()}
  else if(a==='x-savemanual'){const m=Math.round(parseFloat($('#xam').value)),k=$('#xak').value===''?0:parseFloat($('#xak').value),d=$('#xad').value;if(!(m>=1&&m<=1440))return xe('Enter the minutes, from 1 to 1440.');if(!(k>=0&&k<=500))return xe('Enter a distance from 0 to 500 km.');if(!okDate(d))return xe('Choose today or a past date.');if(d===today()&&m>hyMin()+1)return xe('Today has only had '+hm(hyMin())+' so far. Please check the minutes.');const top=TY[sheet.k]?.[2]*1.6,sp=k/(m/60);if(k&&sp>top)return fired('R81')&&xe('That is '+Math.round(sp)+' km/h. Please check the minutes and distance.');
   addAct({type:sheet.k,d,t:d===today()?Date.now():+new Date(d+'T12:00:00'),s:m*60,m:Math.round(k*1000),man:1});sheet=null;R();toast(savedAct(store('acts').at(-1)))}
- else if(a==='x-act')open2(t,{t:'act',id:v});else if(a==='x-more'){ACN+=20;R()}else if(a==='x-share')presenting?toast('Sharing is off for sample activities.'):void shareAct(v);
+ else if(a==='x-act'){open2(t,{t:'act',id:v});const x=store('acts').find(y=>y.id===v);if(!presenting&&x?.r)sharePic(x)}else if(a==='x-more'){ACN+=20;R()}else if(a==='x-share')presenting?toast('Sharing is off for sample activities.'):void shareAct(v);
  else if(a==='x-sleep')open2(t,{t:'sleep'});
  else if(a==='x-savesleep'){const b=$('#xsb').value,w=$('#xsw').value,d=$('#xsd').value;if(!b||!w)return xe('Enter both times.');const m=sleepMin(b,w);if(m<15||m>960)return fired('R91')&&xe('That is '+hm(m)+'. Please check both times.');if(!okDate(d))return xe('Choose today or a past date.');if(d===today()&&hyToMin(w)>hyMin())return xe('It is not '+t12(w)+' yet. Enter the time you woke up.');S.sleep=store('sleep').filter(x=>x.d!==d);S.sleep.push({d,b,w,m});save();const bad=d===today()&&m<360;sheet=bad?{t:'sleepwarn'}:null;R();if(!bad)toast('Sleep saved. '+(m<420?'A bit low.':m<=540?'Normal. Well done!':'A bit long.'),'sleep')}
  else if(a==='x-del'){const k=t.dataset.k,l=store(k),i=l.findIndex(x=>(k==='acts'?x.id:x.d)===v);if(i<0)return;const[x]=l.splice(i,1),back=k==='weights'?dropWeight(x):null;save();if(sheet?.t==='act')sheet=null;R();toast(back?.[0]!=null?'Removed. Profile weight is '+kg(back[0])+' again':'Removed','',()=>{store(k).push(x);back?.[1]()})}
