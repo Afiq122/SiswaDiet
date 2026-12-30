@@ -389,9 +389,12 @@ body{min-height:var(--full);background:linear-gradient(#f1e8fa calc(env(safe-are
 .fr.scanning>img{filter:brightness(.82)}@keyframes beam{from{transform:translateY(-100%)}to{transform:translateY(0)}}@keyframes cn{to{inset:22px}}
 @media(prefers-reduced-motion:reduce){.fr.scanning .beam,.fr.scanning .cn{animation:none}.fr.scanning .beam{transform:translateY(-45%)}}
 /* ===== SCAN MEAL: full-screen camera, then the result over the photo ===== */
-.cam-bk{background:#1B0F2E;align-items:stretch}.cam-bk::after{display:none}
-.sheet.cam{width:min(100%,520px);height:calc(100dvh - var(--kb,0px));max-height:none!important;border-radius:0;padding:0!important;gap:0;display:block;background:#1B0F2E;color:#fff;overflow:auto}.cam.live{overflow:hidden}.cam-foot,.cam-msg{will-change:transform}
-.cam-top{position:absolute;z-index:8;top:0;left:50%;width:min(100%,520px);transform:translate3d(-50%,0,0);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px 26px;background:linear-gradient(#1B0F2Ecc,#1B0F2E00);pointer-events:none}.cam-top>*{pointer-events:auto}
+.bk.cam-bk{background:#1B0F2E;display:block;padding:0}.bk.cam-bk::after{display:none}
+.cam-view{position:absolute;left:50%;top:var(--vt,0px);width:min(100%,520px);height:var(--vh,100%);transform:translateX(-50%)}
+/* behind the keyboard: the panel's own colour, never the dark page */
+:root.kb .cam-bk.done .cam-view::after{content:"";position:absolute;left:0;right:0;top:100%;height:100vh;background:var(--card)}
+.sheet.cam{position:absolute;inset:0;width:100%;height:100%;max-height:none!important;border-radius:0;padding:0!important;gap:0;display:block;background:#1B0F2E;color:#fff;overflow:hidden}
+.cam-top{position:absolute;z-index:8;top:0;left:0;width:100%;transform:translateZ(0);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px 26px;background:linear-gradient(#1B0F2Ecc,#1B0F2E00);pointer-events:none}.cam-top>*{pointer-events:auto}
 .cam-top h2{font-size:18px;color:#fff;margin:0}.cam-top .x{position:static;width:44px;height:44px;margin:0;border:0;border-radius:50%;display:grid;place-items:center;background:#1B0F2E99;color:#fff}.cam-sp{width:44px}
 .cam-re{display:inline-flex;align-items:center;gap:6px;min-height:44px;border:0;border-radius:99px;padding:0 14px;background:#1B0F2E99;color:#fff;font-weight:700;font-size:14px}
 #cam-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#1B0F2E}
@@ -404,18 +407,27 @@ body{min-height:var(--full);background:linear-gradient(#f1e8fa calc(env(safe-are
 .cam-btns{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center}.cam-btns>button:not(.shut){background:none;border:0;color:#fff;font-weight:700;font-size:13px;display:grid;justify-items:center;gap:5px;min-width:72px}.cam-btns span{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#ffffff26}
 .shut{width:80px;height:80px;border-radius:50%;border:4px solid #fff;background:none;padding:6px;transition:opacity .2s}.shut i{display:block;width:100%;height:100%;border-radius:50%;background:var(--p1,#7748ac);background:linear-gradient(140deg,#9a6be0,#6630a8);transition:transform .12s}.shut:active i{transform:scale(.88)}.shut:disabled{opacity:.4}
 .cam-msg{position:absolute;z-index:3;left:24px;right:24px;top:44%;transform:translateY(-50%);text-align:center;display:grid;gap:12px;justify-items:center}.cam-msg p{margin:0;font-size:16px;max-width:300px}.cam-msg .btn{width:min(100%,280px)}.cam-msg .btn.s{background:#ffffff1f;color:#fff;border-color:#ffffff66}
-.cam-pic{position:sticky;top:0;height:100%;margin-bottom:calc(-100dvh + var(--kb,0px));overflow:hidden;background:#1B0F2E}.cam-pic .blur{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(22px) brightness(.6)}
-.cam-pic .shot{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;transition:transform .35s ease-out,height .35s ease-out}.cam-pic.scanning .shot{filter:brightness(.85)}.cam-pic.done .shot{transform:translateY(-15dvh)}.cam-pic.done.wide .shot{transform:none;height:58%}
+.cam-pic{position:absolute;inset:0;overflow:hidden;background:#1B0F2E}.cam-pic .blur{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(22px) brightness(.6)}
+.cam-pic .shot{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;transition:transform .35s ease-out,height .35s ease-out}.cam-pic.scanning .shot{filter:brightness(.85)}.cam-pic.done .shot{transform:translateY(-27%)}.cam-pic.done.wide .shot{transform:none;height:44%}
 .cam-pic .cam-fr{top:46%}.cam-stat{position:absolute;z-index:3;left:50%;bottom:calc(44px + env(safe-area-inset-bottom));transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;gap:10px;background:#1B0F2Ecc;color:#fff;border-radius:99px;padding:13px 20px}
-.cam-ubi{position:absolute;left:0;right:0;top:0;height:54%;display:grid;place-items:center}.cam-ubi .sisi{height:170px}
-.cam-gap{position:relative;z-index:1;height:52dvh;outline-offset:-6px}.cam-res{position:relative;z-index:2;background:var(--card);color:var(--ink);border-radius:28px 28px 0 0;min-height:48dvh;padding:14px 16px calc(20px + env(safe-area-inset-bottom));display:grid;gap:14px;align-content:start;box-shadow:0 -10px 30px #1B0F2E55;transition:transform .3s ease-out}
-.cam-res .grab{margin:0 auto}.cam-res h2{margin:0;font-size:22px}.cam-res p{margin:4px 0 0}.cam.peek{overflow:hidden}.cam.peek .cam-res{transform:translateY(100%)}.cam.peek .cam-gap{height:100dvh}.cam.peek .cam-pic .shot{transform:none;height:100%}
+.cam-ubi{position:absolute;left:0;right:0;top:40px;height:34%;display:grid;place-items:center}.cam-ubi .sisi{height:150px}
+.cam-gap{position:absolute;z-index:1;inset:0;width:100%;border:0;padding:0;background:none;outline-offset:-6px}
+.cam-res{position:absolute;z-index:2;left:0;right:0;bottom:0;max-height:66%;min-height:46%;display:flex;flex-direction:column;background:var(--card);color:var(--ink);border-radius:28px 28px 0 0;box-shadow:0 -10px 30px #1B0F2E55;overflow:hidden;transition:transform .3s ease-out}
+.cam-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:none;-webkit-overflow-scrolling:touch;padding:20px 16px 16px;display:grid;gap:14px;align-content:start}.cam-scroll>*{min-width:0}
+.cam-act{flex:none;padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--bd);background:var(--card);display:grid;gap:8px}.cam-act[hidden]{display:none}.cam-act .er{margin:0}
+:root.kb .cam-res{max-height:none;min-height:0;top:calc(66px + env(safe-area-inset-top))}:root.kb .cam-act{padding-bottom:12px}
+.cam-res h2{margin:0;font-size:22px}.cam-res p{margin:4px 0 0}.cam.peek .cam-res{transform:translateY(102%)}.cam.peek .cam-pic .shot{transform:none;height:100%}
 .cam-k{margin-top:12px;color:var(--pri);font-weight:700}.cam-k b{font-size:40px;line-height:1.1;letter-spacing:-.03em}.cam-n{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.cam-n div{background:var(--lav);border-radius:16px;padding:10px 12px}.cam-n small{display:block;color:var(--mut)}.cam-n b{font-size:18px}
 .cam-wait{display:flex;align-items:center;gap:10px;font-weight:700}
-@media(min-width:700px){.cam-res{border-radius:28px 28px 0 0}}
-@media(prefers-reduced-motion:reduce){.cam-fr .beam{animation:none}.scanning .cam-fr .cn{animation:none}.cam-pic .shot,.cam-res{transition:none}}
+@media(prefers-reduced-motion:reduce){.cam-fr .beam{animation:none}.scanning .cam-fr .cn{animation:none}.cam-pic .shot,.cam-res{transition:none!important}}
 /* Time boxes */
 .tb{display:inline-flex;align-items:center;gap:4px;min-width:0}.tb i{font-style:normal;font-weight:700}.tb select,.push-panel .tb select{appearance:none;-webkit-appearance:none;width:auto;flex:1 1 0;min-width:46px;min-height:48px;padding:0 6px;border-radius:14px;text-align:center;text-align-last:center;font-weight:700;font-variant-numeric:tabular-nums}.f .tb,.push-panel .two .tb{display:flex;width:100%}.push-panel .two .tb{margin-top:6px}.push-panel .prow .tb{margin-left:auto}@media(max-width:359px){.two:has(.tb){grid-template-columns:1fr}.push-panel .prow .tb select{min-width:40px;padding:0 2px}}
+.bud-pickw{border-top:1px solid var(--bd);padding-top:12px;display:grid;gap:10px}.bud-q{display:grid;gap:2px;margin:0}.bud-picks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bud-pick{border:2px solid var(--bd);border-radius:18px;background:var(--card);color:var(--ink);padding:10px 12px;display:grid;gap:1px;text-align:left;min-height:62px}.bud-pick small{color:var(--mut)}.bud-pick b{font-size:19px}.bud-pick.on{border-color:var(--pri);background:var(--lav)}.bud-pick.on b{color:var(--pri)}
+/* iPhone draws its own small select box and ignores the height, so the app draws it */
+.f select:not([data-tp]){-webkit-appearance:none;appearance:none;height:50px;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%238a6bc0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+/* Scrolled text must not run through the phone's clock */
+html.scrolled body::before{content:"";position:fixed;z-index:6;top:0;left:0;right:0;height:env(safe-area-inset-top);background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);pointer-events:none}
 .bud-ask{display:grid;gap:10px;border:2px solid var(--pri)}.bud-ask h2{font-size:18px;display:flex;align-items:center;gap:8px}.bud-row{display:flex;align-items:center;gap:8px;font-size:17px}.bud-row s{color:var(--mut)}.bud-row b{font-size:24px;color:var(--pri)}.bud-ask .btn{margin:0}
 #sh [id^=rem-]:empty{display:none}.rem-say{font-size:13.5px;color:var(--mut);margin:-4px 0 8px}.rem-say.no{color:var(--ink);font-weight:700}
 .why-now{display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--lav);border-radius:16px;padding:10px 14px}.why-now span{display:grid}
@@ -1325,12 +1337,19 @@ function keepEaten(pl){if(!pl?.days||pl.mode==='none')return pl;const L=S.logs.f
 /* After a profile change: what the student had before, so they can keep it */
 let CHG=null;
 const midK=T=>Math.round((T.kLo+T.kHi)/2),bestBud=P=>{try{return best(analyse(P))||0}catch(e){return 0}};
-function noteChange(was){const old=S.plan;if(!old?.days||!was)return CHG=null;const t0=targets(was),t1=targets(S.P);CHG={old,was,k0:midK(t0),k1:midK(t1),b0:bestBud(was),b1:bestBud(S.P),low:true}}
-const canKeep=()=>{if(!CHG||!sameJ(HNa(CHG.was),HNa(S.P)))return false;const ok=new Set(elig(S.P).out.map(m=>m.id));return CHG.old.days.every(ids=>ids.every(id=>ok.has(id))&&tot(ids)<=S.P.bud+.001)};
-function changeCard(){if(!CHG)return'';const{was,k0,k1}=CHG,P=S.P,what=[was.act!==P.act&&`Activity is now <b>${LB[P.act]}</b>.`,was.goal!==P.goal&&`Goal is now <b>${GN()}</b>.`,was.w!==P.w&&`Weight is now <b>${P.w} kg</b>.`,was.bud!==P.bud&&`Budget is now <b>${rm(P.bud)}</b>.`].filter(Boolean).slice(0,2).join(' '),ate=S.logs.some(l=>l.d===today()&&!l.extra),keep=canKeep();
- return`<section class="card bud-ask" id="chg-card" role="status"><h2>${ic('plan',22)} ${Math.abs(k1-k0)>=20?`You need ${k1<k0?'fewer':'more'} calories now`:'Your meals changed'}</h2>${Math.abs(k1-k0)>=20?`<p class="bud-row"><s>${nutritionNumber(k0)}</s>${ic('next',18)}<b>${nutritionNumber(k1)}</b> <span class="mut">kcal a day</span></p>`:''}<p class="sm">${what?what+' ':''}${ate?'Meals you logged today stay the same. ':''}${keep?'Use the new meals, or keep the ones you had.':'These meals fit your new answers.'}</p><button class="btn" data-a="done">Use the new plan</button>${keep?'<button class="btn s" data-a="keepold">Keep my old plan</button>':''}</section>`}
-/* Fewer needs can also mean a smaller budget. It never goes under what was already spent today. */
-const budLower=()=>{if(!CHG?.low||!CHG.b1||CHG.b1>=CHG.b0||S.budWas)return'';const to=Math.max(CHG.b1,Math.ceil(spentToday()*2)/2);return to<=S.P.bud-1?budCard('You can lower your budget',S.P.bud,to,'You need less food now, so this amount still reaches your targets.','budlower','lowskip'):''};
+function noteChange(was){const old=S.plan;if(!old?.days||!was)return CHG=null;const t0=targets(was),t1=targets(S.P);CHG={old,was,k0:midK(t0),k1:midK(t1),b0:bestBud(was),b1:bestBud(S.P),opt:undefined}}
+const canKeep=()=>{if(!CHG||!sameJ(HNa(CHG.was),HNa(S.P)))return false;const ok=new Set(elig(S.P).out.map(m=>m.id));return CHG.old.days.every(ids=>ids.every(id=>ok.has(id))&&tot(ids)<=(CHG.opt?.from??S.P.bud)+.001)};
+/* Is there a better budget for the new needs? Worked out once, so the choice does not move while the student decides. */
+function budOption(p){const bud=S.P.bud;if(budBackOn())return{to:S.budBack,from:bud,why:'Your old budget works again.'};
+ const up=budNeed(p);if(up)return{to:up,from:bud,up:1};
+ if(CHG.b1&&CHG.b1<CHG.b0&&!S.budWas){const to=Math.max(CHG.b1,Math.ceil(spentToday()*2)/2);if(to<=bud-1)return{to,from:bud}}return null}
+/* Shows the week for the chosen budget at once. Nothing is final until the student taps a button at the bottom of the card. */
+function pickBudget(v){const o=CHG?.opt;if(!o)return;delete S.budWas;delete S.budBack;if(v>o.from)raiseBudget(v);else S.P.bud=v;const p=keepEaten(build(S.P,CHG.old.past));if(p.mode!=='none'){p.wk=thisWeek();p.past=CHG.old.past||{};S.plan=PL=p}save();R()}
+function changeCard(){if(!CHG)return'';const{was,k0,k1,opt:o}=CHG,P=S.P,what=[was.act!==P.act&&`Activity is now <b>${LB[P.act]}</b>.`,was.goal!==P.goal&&`Goal is now <b>${GN()}</b>.`,was.w!==P.w&&`Weight is now <b>${P.w} kg</b>.`,!o&&was.bud!==P.bud&&`Budget is now <b>${rm(P.bud)}</b>.`].filter(Boolean).slice(0,2).join(' '),ate=S.logs.some(l=>l.d===today()&&!l.extra),keep=canKeep(),big=Math.abs(k1-k0)>=20;
+ const pick=(v,t)=>`<button class="bud-pick ${P.bud===v?'on':''}" data-a="budpick" data-v="${v}" aria-pressed="${P.bud===v}"><small>${t}</small><b>${rm(v)}</b></button>`;
+ return`<section class="card bud-ask" id="chg-card"><h2>${ic('plan',22)} ${big?`You need ${k1<k0?'fewer':'more'} calories now`:'Your meals changed'}</h2>${big?`<p class="bud-row"><s>${nutritionNumber(k0)}</s>${ic('next',18)}<b>${nutritionNumber(k1)}</b> <span class="mut">kcal a day</span></p>`:''}${what||ate?`<p class="sm">${what}${ate?' Meals you logged today stay the same.':''}</p>`:''}
+ ${o?`<div class="bud-pickw"><p class="bud-q"><b>${o.up?'Your budget needs to go up':'You can lower your budget'}</b><span class="sm mut">${o.why||(o.up?'The higher amount can reach your targets.':'The lower amount still reaches your targets.')}</span></p><div class="bud-picks" role="group" aria-label="Daily budget">${pick(o.from,'Keep')}${pick(o.to,o.up?'Raise to':'Lower to')}</div></div>`:''}
+ <button class="btn" data-a="done">Use the new plan</button>${keep?'<button class="btn s" data-a="keepold">Keep my old plan</button>':''}</section>`}
 function replan(){const p=keepEaten(build(S.P,S.plan?.past));if(p.mode==='none'){gen();return false}p.wk=thisWeek();p.past=S.plan?.past||{};S.plan=PL=p;save();return true}
 /* Same rules and targets, but meals from recent plans score lower. In the same week, days that have passed (and today, once a meal is logged) stay. */
 function freshPlan(sameWeek){const old=S.plan,past=pastMeals(old),p=build(S.P,past,old.days);if(p.mode==='none')return null;
@@ -1627,7 +1646,7 @@ const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="no
 function tog(k,v){let a=S.P[k];const ex=['none','skip'];a=a.includes(v)?a.filter(x=>x!=v):ex.includes(v)&&(k=='al'||k=='hn')?[v]:[...a.filter(x=>!(k=='al'||k=='hn')||!ex.includes(x)),v];S.P[k]=a}
 const tier=b=>!(b>0)?null:b<A.minAny?'none':!A.good.some(c=>c.rm<=b)?'part':new Set(A.good.filter(c=>c.rm<=b).flatMap(c=>c.m.map(m=>m.id))).size<12?'tight':'good';
 const missing=()=>[0,1,2,3,4].filter(s=>Object.keys(val(s,S.P)).length);
-function run(){const pl=keepEaten(build(S.P,S.plan?.past));pl.wk=thisWeek();pl.past=S.plan?.past||{};const t=pl.tr,rj=Object.values(t.rej).reduce((a,b)=>a+b,0);PL=pl;if(pl.mode!='none')S.plan=pl;day=wd();save();
+function run(){const pl=keepEaten(build(S.P,S.plan?.past));pl.wk=thisWeek();pl.past=S.plan?.past||{};const t=pl.tr,rj=Object.values(t.rej).reduce((a,b)=>a+b,0);PL=pl;if(pl.mode!='none')S.plan=pl;day=wd();if(CHG&&CHG.opt===undefined&&pl.mode!=='none')CHG.opt=budOption(pl);save();
  STP=[`${t.all} meals checked`,`${rj} removed for your food rules`,`${nutritionNumber(t.fit)} options passed the selected checks at ${rm(S.P.bud)}`,pl.mode=='none'?'No full day found':'Week built'];
  const f=matchMedia('(prefers-reduced-motion:reduce)').matches,tk=()=>{if(V!='ana')return;anaN++;R();anaN<4?setTimeout(tk,f?0:600):setTimeout(()=>{V='res';foc=1;R()},f?0:700)};setTimeout(tk,f?0:400)}
 function gen(){if(V!=='res'&&V!=='ana')resFrom=V==='app'?tab:V==='wiz'?'prof':V;V='ana';anaN=0;STP=[];R();setTimeout(run,40)}
@@ -2033,7 +2052,7 @@ const mline=m=>`${rm(m.rm)} · ${nutritionNumber(m.k)} kcal`;
 function vRes(){const p=PL,P=S.P,t=p.tr,ce=Math.ceil((t.minAny||0)*2)/2;
  const bk=`<button class="lk" data-back data-a="back" style="justify-self:start;margin-bottom:-14px">${ic('back',20)} Back</button>`;
  if(p.mode=='none')return`${bk}${headOf('plain-heading','Almost there','','empty',106)}${hero('','No full day found','','','t')}<section class="card"><p>${p.why=='pool'?'Too few meals match your food choices. Try removing a dislike.':`The cheapest breakfast, lunch and dinner cost ${rm(t.minAny)}.`}</p><p class="mut sm mt">Allergy rules are never relaxed.</p></section>${p.why=='budget'?`<button class="btn" data-a="setbudgen" data-v="${ce}">Use ${rm(ce)} a day</button>`:''}<button class="btn s" data-a="edit" data-v="4">Change budget</button><button class="btn s" data-a="edit" data-v="3">Change food choices</button>`;
- return`${bk}${headOf('plain-heading',CHG?'Your new plan':p.mode=='partial'?'A plan that fits your budget':'Your meal plan is ready!','',p.mode=='partial'?'budget':'celebrate',106)}${hero(DAYL[day],rm(tot(p.days[day])),`planned of ${rm(P.bud)} budget`,dayPills())}${changeCard()}${budDown()||budUp(p,gap(p,P,day))||budLower()||budgetNote()+gapNote(p,P,day)}${warns(P)}
+ return`${bk}${headOf('plain-heading',CHG?'Your new plan':p.mode=='partial'?'A plan that fits your budget':'Your meal plan is ready!','',p.mode=='partial'?'budget':'celebrate',106)}${hero(DAYL[day],rm(tot(p.days[day])),`planned of ${rm(P.bud)} budget`,dayPills())}${CHG?changeCard()+gapNote(p,P,day):budDown()||budUp(p,gap(p,P,day))||budgetNote()+gapNote(p,P,day)}${warns(P)}
  <section class="card list">${p.days[day].map((id,i)=>mrow(id,i,day,'swap')).join('')}</section>${planReason(p,day)}${dayCheck(p.days[day],P)}
  ${CHG?'':'<button class="btn" data-a="done">Start</button>'}${S.sample||CHG?'':'<button class="btn s" data-a="resedit">Change my answers</button>'}<details class="card"><summary>About this plan${ic('next',18)}</summary>${ruleNotes(P)||''}<button class="lk" data-a="how">See the rules</button></details>${EST}`}
 
@@ -2301,20 +2320,21 @@ const scanFiles=d=>`<input hidden id="scan-file" data-scan="photo" type="file" a
 function scanSheet(s){const e=s.estimate,d=s.busy?'disabled':'',scanning=s.busy&&!s.editName&&(!!s.photo||s.step==='load');
  if(s.step==='cam')return`<video id="cam-v" playsinline muted autoplay aria-label="Back camera"></video><div class="cam-fr" id="cam-fr"><i class="beam" aria-hidden="true"></i><i class="cn" aria-hidden="true"></i></div>
  <div class="cam-msg" id="cam-msg" role="status" hidden></div>${scanFiles(d)}
- <div class="cam-foot"><p class="cam-tip"><b>Take a photo</b>Put your whole meal inside the frame</p><div class="cam-btns"><button data-a="gallery63"><span>${ic('gallery63',24)}</span>Gallery</button><button class="shut" id="cam-shot" data-a="camshot" aria-label="Take photo" disabled><i></i></button><button data-a="scantype"><span>${ic('pencil',22)}</span>Type it</button></div><p class="cam-note">Google Gemini reads your photo. Keep faces and IDs out.</p></div>`;
+ <div class="cam-foot"><p class="cam-tip"><b>Take a photo</b>Put your whole meal inside the frame</p><div class="cam-btns"><button data-a="gallery63"><span>${ic('gallery63',24)}</span>Gallery</button><button class="shut" id="cam-shot" data-a="camshot" aria-label="Take photo" disabled><i></i></button><i aria-hidden="true"></i></div><p class="cam-note">Google Gemini reads your photo. Keep faces and IDs out.</p></div>`;
  return`<div class="cam-pic ${scanning?'scanning':e||!s.busy?'done':''} ${s.wide?'wide':''}">${s.preview?`<img class="blur" src="${s.preview}" alt="" aria-hidden="true"><img class="shot" src="${s.preview}" alt="Your meal">`:scanning?'':`<div class="cam-ubi">${sisi('meal','big')}</div>`}${scanning?`<div class="cam-fr"><i class="beam" aria-hidden="true"></i><i class="cn" aria-hidden="true"></i></div><strong class="cam-stat" role="status"><i class="spin"></i>${esc(s.message)}</strong>`:''}</div>${scanFiles(d)}
- ${scanning?'':`<div class="cam-gap" ${s.preview?'data-a="campeek" role="button" tabindex="0" aria-label="Show the full photo"':''}></div><div class="cam-res"><i class="grab" aria-hidden="true"></i>
+ ${scanning?'':`${s.preview?'<button class="cam-gap" data-a="campeek" aria-label="Show or hide the full photo"></button>':''}<div class="cam-res"><div class="cam-scroll">
  ${s.busy?`<p class="cam-wait" role="status"><i class="spin"></i>${esc(s.message)}</p>`:''}
  <section id="scan-estimate" ${e?'':'hidden'}>${e?`<h2>${esc(e.name)}</h2><p class="sm mut">${esc(e.description)}</p><p class="sm"><b>Portion:</b> ${esc(e.portion)}</p><div class="cam-k"><b>${nutritionNumber(e.kcal)}</b> kcal</div><div class="cam-n"><div><small>Carbs</small><b>${nutritionNumber(e.carbs)} g</b></div><div><small>Fat</small><b>${nutritionNumber(e.fat)} g</b></div><div><small>Protein</small><b>${nutritionNumber(e.protein)} g</b></div></div>`:''}</section>
- ${s.message&&!s.busy?`<p class="er" role="alert">${esc(s.message)}</p>`:''}
+ ${s.message&&!s.busy&&!e?`<p class="er" role="alert">${esc(s.message)}</p>`:''}
  <div class="f"><label for="scan-name">${e?'Wrong meal? Correct it':s.preview?'Type the meal name':'What did you eat?'}</label><div class="row"><input id="scan-name" data-scan="name" maxlength="120" placeholder="Half plate nasi kerabu" value="${esc(s.name)}" ${d}><button class="go" data-a="scanestimate" ${d}>Check</button></div></div>
  <div class="two" ${e?'':'hidden'}><div class="f"><label for="scan-slot">Meal</label><select id="scan-slot" data-scan="slot">${['Breakfast','Lunch','Dinner','Snack'].map((l,i)=>`<option value="${i}" ${i===s.slot?'selected':''}>${l}</option>`).join('')}</select></div><div class="f"><label for="scan-cost">Price (RM)</label><input id="scan-cost" data-scan="cost" type="number" min="0" step=".01" inputmode="decimal" placeholder="8.00" value="${esc(s.cost)}"></div></div>
- <button class="btn" data-a="scansave" ${e?'':'hidden disabled'}>Log Meal</button>${s.photo&&!s.busy?`<button class="btn s" data-a="scanrun">${ic('scanframe',20)} Scan again</button>`:''}<p class="foot">Google Gemini reads your photo or text. It is an estimate and can’t confirm allergens.</p></div>`}`}
+ ${s.photo&&!s.busy?`<button class="lk" data-a="scanrun">${ic('scanframe',18)} Scan this photo again</button>`:''}<p class="foot">Google Gemini reads your photo or text. It is an estimate and can’t confirm allergens.</p></div><div class="cam-act" ${e?'':'hidden'}>${s.message&&!s.busy&&e?`<p class="er" role="alert">${esc(s.message)}</p>`:''}<button class="btn" data-a="scansave" ${e?'':'hidden disabled'}>Log Meal</button></div></div>`}`}
 /* The live back camera. It runs only while the camera page is open, and never uses the front camera. */
 let camS=null,camFor=null;
 const camOff=()=>{camS?.getTracks().forEach(t=>t.stop());camS=null;camFor=null};
 function camSay(text,phone){const m=$('#cam-msg');if(!m)return;m.hidden=false;$('#cam-fr').classList.add('off');$('.cam-tip').hidden=true;m.innerHTML=`${ic('camera63',34)}<p>${text}</p>${phone?'<button class="btn" data-a="take63">Open phone camera</button>':''}<button class="btn s" data-a="gallery63">Choose from gallery</button>`}
 document.addEventListener('error',e=>{if(e.target.matches?.('.cam-pic img'))e.target.style.visibility='hidden'},true);
+addEventListener('scroll',()=>{const a=$('#app');document.documentElement.classList.toggle('scrolled',scrollY>6&&!!a&&!/chat-page|hydro-page/.test(a.className))},{passive:true});
 async function camSync(){const scan=sheet?.t==='scan'&&sheet.step==='cam'&&!document.hidden?sheet:null;if(!scan)return camOff();
  const show=async()=>{const v=$('#cam-v');if(!v||!camS)return;if(v.srcObject!==camS)v.srcObject=camS;try{await v.play()}catch(e){}const b=$('#cam-shot');if(b)b.disabled=false};
  if(camFor===scan){if(camS)void show();return}
@@ -2325,12 +2345,15 @@ async function camSync(){const scan=sheet?.t==='scan'&&sheet.step==='cam'&&!docu
   camS=st;st.getVideoTracks()[0].addEventListener('ended',()=>{if(camS===st){camOff();if(sheet===scan&&scan.step==='cam')camSay('The camera stopped. Open it again, or choose a photo.',true)}});await show();
  }catch(e){if(camFor!==scan)return;if(sheet===scan&&scan.step==='cam')e.name==='NotAllowedError'||e.name==='SecurityError'?camSay('SiswaDiet can’t use the camera yet. Allow it in your browser settings, or use a button below.',true):e.name==='OverconstrainedError'||e.name==='NotFoundError'?camSay('No back camera found on this device. Choose a photo instead.'):camSay('The camera could not open. Use a button below.',true)}}
 document.addEventListener('visibilitychange',()=>{if(sheet?.t==='scan')void camSync()});
+/* Only the panel's own list scrolls. At its top or bottom, and everywhere else, a drag does nothing, so no gap can be pulled open. */
+{let y=0;document.addEventListener('touchstart',e=>{y=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchmove',e=>{if(sheet?.t!=='scan'||!e.cancelable)return;const c=e.target.closest?.('.cam-scroll'),now=e.touches[0].clientY,dy=now-y;y=now;if(!c||(dy>0&&c.scrollTop<=0)||(dy<0&&c.scrollTop+c.clientHeight>=c.scrollHeight-1))e.preventDefault()},{passive:false})}
 /* Keeps exactly what the student saw on the screen */
 async function camShot(scan){const v=$('#cam-v');if(!camS||!v?.videoWidth||scan.busy)return;const W=v.videoWidth,H=v.videoHeight,k=Math.max(v.clientWidth/W,v.clientHeight/H),w=Math.min(W,v.clientWidth/k),h=Math.min(H,v.clientHeight/k),c=document.createElement('canvas');c.width=Math.round(w);c.height=Math.round(h);c.getContext('2d').drawImage(v,(W-w)/2,(H-h)/2,w,h,0,0,c.width,c.height);
  const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.92));if(b&&sheet===scan&&scan.step==='cam')void selectScanPhoto(scan,b)}
 const mealSlotNow=()=>{const h=new Date().getHours();return h<11?0:h<16?1:h>=18&&h<22?2:3};
 
-const shv=()=>sheet.t==='scan'?`<div class="bk cam-bk" role="dialog" aria-modal="true" aria-labelledby="sh-t"><div class="sheet cam ${sheet.seen?'':'open'} ${sheet.step==='cam'?'live':''}">${scanSheet(sheet)}</div>${scanTop(sheet)}</div>`:`<div class="bk" data-a="bk"><div class="sheet ${sheet.seen?'':'open'}" role="dialog" aria-modal="true" aria-labelledby="sh-t"><i class="grab" aria-hidden="true"></i>${{meal:mealSheet,swap:swapSheet,log:logSheet,reminders:remindersSheet,how:howSheet,why:reasonInspector,budget:budgetSheet,achievement:achievementSheet,logs:loggedMealsSheet,gap:gapSheet,data:dataSheet,add:addSheet,weight:weightSheet,weights:weightsSheet,finish:finishSheet,manual:manualSheet,act:actSheet,sleep:sleepSheet,guide:guideSheet,hywater:hyWaterSheet}[sheet.t](sheet)}</div></div>`;
+const shv=()=>sheet.t==='scan'?`<div class="bk cam-bk ${sheet.step==='res'?'done':''}" role="dialog" aria-modal="true" aria-labelledby="sh-t"><div class="cam-view"><div class="sheet cam ${sheet.seen?'':'open'} ${sheet.step==='cam'?'live':''}">${scanSheet(sheet)}</div>${scanTop(sheet)}</div></div>`:`<div class="bk" data-a="bk"><div class="sheet ${sheet.seen?'':'open'}" role="dialog" aria-modal="true" aria-labelledby="sh-t"><i class="grab" aria-hidden="true"></i>${{meal:mealSheet,swap:swapSheet,log:logSheet,reminders:remindersSheet,how:howSheet,why:reasonInspector,budget:budgetSheet,achievement:achievementSheet,logs:loggedMealsSheet,gap:gapSheet,data:dataSheet,add:addSheet,weight:weightSheet,weights:weightsSheet,finish:finishSheet,manual:manualSheet,act:actSheet,sleep:sleepSheet,guide:guideSheet,hywater:hyWaterSheet}[sheet.t](sheet)}</div></div>`;
 /* What is on screen, how deep it is, and its class. Depth 0 has no back button. */
 const vRetry=()=>`<div class="full">${sisi('empty','big')}<h1 tabindex="-1">Couldn’t load your data</h1><p class="mut" role="alert">Your saved data is safe. Check your internet, then try again.</p><button class="btn" data-a="retryload">Try again</button><button class="lk" data-a="exit">Log out</button></div>`;
 const page=()=>({load:vLoad,retry:vRetry,auth:vAuth,welcome:vWel,wiz:vWiz,rev:vRev,ana:vAna,res:vRes,app:()=>({home:vHome,plan:vPlan,explore:vExp,prog:vProg,prof:vProf,active:vActive,sleep:vSleep,chat:vChat,hydro:vHydro,hydrohist:vHyHist,hydroset:vHySet}[tab])()}[V])();
@@ -2350,7 +2373,7 @@ function R(){const root=document.documentElement,app=$('#app');
  if(sheet?.t==="act")$("#past-route")?.update?.(thick(store("acts").find(a=>a.id===sheet.id)?.r),0,true)}
 
 /* The keyboard covers the bottom of the screen: lift an open sheet above it */
-{const vv=window.visualViewport,lift=()=>{const b=$('#sh .bk'),k=b&&vv.scale<1.02?Math.max(0,Math.round(b.clientHeight-vv.height-vv.offsetTop)):0,on=k>120,d=document.documentElement;d.style.setProperty('--kb',(on?k:0)+'px');d.classList.toggle('kb',on);if(on&&document.activeElement?.closest?.('.sheet'))document.activeElement.scrollIntoView({block:'nearest'})};
+{const vv=window.visualViewport,lift=()=>{const b=$('#sh .bk'),k=b&&vv.scale<1.02?Math.max(0,Math.round(b.clientHeight-vv.height-vv.offsetTop)):0,on=k>120,d=document.documentElement;d.style.setProperty('--kb',(on?k:0)+'px');d.style.setProperty('--vt',(on?Math.round(vv.offsetTop):0)+'px');d.style.setProperty('--vh',on?Math.round(vv.height)+'px':'100%');d.classList.toggle('kb',on);if(on&&document.activeElement?.closest?.('.sheet'))document.activeElement.scrollIntoView({block:'nearest'})};
 if(vv){vv.addEventListener('resize',lift);vv.addEventListener('scroll',lift)}}
 
 document.addEventListener('input',e=>{if(e.target.id==='why-q'&&sheet?.t==='why'){sheet.q=e.target.value;$('#why-list').innerHTML=whyList(sheet)}});
@@ -3473,10 +3496,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  else if(a==='budskip'){budSkip=S.P.bud;R();toast('Budget stays at '+rm(S.P.bud),'budget')}
  else if(a=='goalbal'){S.P.goal='maintain';gen()}
  else if(a=='resedit'){resFrom==='rev'?go('rev'):go('app','prof')}
- else if(a==='keepold'&&CHG&&canKeep()){const o=CHG.old,P=JSON.parse(JSON.stringify(S.P)),T=targets(P);S.plan=PL={...o,P,tr:{...o.tr,T},mode:o.days.every(ids=>goalGap(mealStats(ids),T).every(g=>g===0))?'full':'partial'};CHG=null;day=wd();save();go('app','home');toast('Your old plan stays','plan')}
- else if(a==='budlower'){S.P.bud=+v;delete S.budWas;delete S.budBack;save();gen()}
- else if(a==='lowskip'){if(CHG)CHG.low=false;R();toast('Budget stays at '+rm(S.P.bud),'budget')}
- else if(a=='done'){CHG=null;day=wd();go('app','home')}
+ else if(a==='keepold'&&CHG&&canKeep()){if(CHG.opt){S.P.bud=CHG.opt.from;delete S.budWas}delete S.budBack;const o=CHG.old,P=JSON.parse(JSON.stringify(S.P)),T=targets(P);S.plan=PL={...o,P,tr:{...o.tr,T},mode:o.days.every(ids=>goalGap(mealStats(ids),T).every(g=>g===0))?'full':'partial'};CHG=null;day=wd();save();go('app','home');toast('Your old plan stays','plan')}
+ else if(a==='budpick'&&CHG?.opt){if(+v!==S.P.bud)pickBudget(+v)}
+ else if(a=='done'){if(CHG?.opt&&S.budBack){delete S.budBack;delete S.budWas}CHG=null;day=wd();go('app','home')}
  else if(a==='gap'){sheet={t:'gap',d:D};R()}
  else if(a==='data'){sheet={t:'data'};R()}
  else if(a==='newmeals'){const old=S.plan,n=freshPlan(true);if(!n)return toast('No other meals fit your budget and food rules.','empty');if(n.late)return toast('You get new meals tomorrow.','plan');if(n.only)return toast('Only these meals fit your budget and food rules.','empty');
@@ -3521,7 +3543,6 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  }
  else if(a==='scanopen'&&scanConfigured()){sheet={t:'scan',step:'cam',slot:mealSlotNow(),cost:'',name:'',estimate:null,busy:false};R()}
  else if(a==='camshot'&&sheet?.t==='scan'){t.disabled=true;void camShot(sheet)}
- else if(a==='scantype'&&sheet?.t==='scan'){sheet.step='res';sheet.editName=true;R();$('#scan-name')?.focus({preventScroll:true})}
  else if(a==='scanagain'&&sheet?.t==='scan'&&!sheet.busy){Object.assign(sheet,{step:'cam',photo:null,preview:'',estimate:null,name:'',message:'',editName:false,sure:''});$('#sh .sheet').scrollTop=0;R()}
  else if(a==='campeek'&&sheet?.t==='scan'){$('#sh .cam').classList.toggle('peek')}
  else if((a==='take63'||a==='gallery63')&&sheet?.t==='scan'&&!sheet.busy){$(a==='take63'?'#scan-file':'#scan-upload').click()}
@@ -3603,7 +3624,7 @@ document.addEventListener('input',e=>{
   sheet.name=e.target.value;
   sheet.estimate=null;
   $('#scan-estimate').hidden=true;
-  $('#sh [data-a="scansave"]').disabled=true;
+  $('#sh [data-a="scansave"]').disabled=true;$('#sh .cam-act').hidden=true;
  }
 });
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(t.id=='as'){$('#ap').type=t.checked?'text':'password';return}if(t.id==='lm'||t.id==='lqty'){if(t.id==='lm')delete $('#lc').dataset.edited;updateLogEstimate(true);return}if(t.id==='lc'){t.dataset.edited='true';return}if(t.id==='add-q'&&sheet){sheet.q=t.value;$('#add-list').innerHTML=addList(t.value);return}if(!k)return;
