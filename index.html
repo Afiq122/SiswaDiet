@@ -1385,7 +1385,11 @@ function wiped(){try{localStorage.removeItem(lk());localStorage.removeItem(baseK
 const pull=()=>{if(U&&V==='app'&&Date.now()-syncAt>8000)void cloud()};
 addEventListener('online',()=>{if(V==='retry')return void boot(U);if(U)void cloud()});addEventListener('focus',pull);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 /* A plan may never hold a meal that the student's allergies, diet or dislikes rule out */
-const planOk=()=>{if(!S.plan?.days||!S.P.diet)return true;const ok=new Set(elig(S.P).out.map(m=>m.id));return S.plan.days.flat().every(id=>ok.has(id))};
+/* Meals that can still be eaten. What was logged today, and the days that have passed, are history: new allergies cannot change them. */
+const openIds=(ids,d)=>S.plan.wk!==thisWeek()||d>wd()?ids:d<wd()?[]:ids.filter((id,i)=>!isLg(i,id));
+const planOk=()=>{if(!S.plan?.days||!S.P.diet)return true;const ok=new Set(elig(S.P).out.map(m=>m.id));return S.plan.days.every((ids,d)=>openIds(ids,d).every(id=>ok.has(id)))};
+/* What a day costs: logged meals at the price paid, the rest at the planned price. The same meals as the list below the total. */
+const dayCost=(ids,d)=>d===wd()?+ids.reduce((n,id,i)=>n+(isLg(i,id)?.rm??MB[id].rm),0).toFixed(2):tot(ids);
 const thisWeek=()=>monOf(today());
 /* Meals from recent plans. Older plans count half as much each time, so favourites can come back later. */
 function pastMeals(pl){const o={};if(!pl?.days)return o;for(const [k,v] of Object.entries(pl.past||{}))if(v>=.6)o[k]=v/2;pl.days.flat().map(baseId).forEach(id=>o[id]=(o[id]||0)+1);return o}
@@ -1393,15 +1397,21 @@ function pastMeals(pl){const o={};if(!pl?.days)return o;for(const [k,v] of Objec
 function keepEaten(pl){if(!pl?.days||pl.mode==='none')return pl;const L=S.logs.filter(l=>l.d===today());if(!L.length)return pl;
  const d=wd(),ok=new Set(elig(S.P).out.map(m=>m.id)),plan=L.filter(l=>!l.extra),day=[...pl.days[d]],T=pl.tr.T||targets(S.P),spent=Math.round(L.reduce((n,l)=>n+l.rm*100,0)),eaten=nutritionTotals(L).k,open=[0,1,2].filter(i=>!plan.some(l=>l.s===i));
  const inPlan=l=>ML.find(m=>m.of===l.id&&m.q===l.servings)?.id||MB[l.id]?.id||l.id;
- for(const l of plan)if(l.s<3&&l.id&&ok.has(inPlan(l)))day[l.s]=inPlan(l);
- const main=day.slice(0,3),snacks=[...new Set(plan.filter(l=>l.s===3&&l.id&&ok.has(inPlan(l))).map(inPlan))],cents=id=>Math.round(MB[id].rm*100);let left=Math.round(S.P.bud*100)-spent;
+ const known=l=>l.id&&ML.includes(MB[inPlan(l)]);
+ for(const l of plan)if(l.s<3&&known(l))day[l.s]=inPlan(l);
+ const main=day.slice(0,3),snacks=[...new Set(plan.filter(l=>l.s===3&&known(l)).map(inPlan))],cents=id=>Math.round(MB[id].rm*100);let left=Math.round(S.P.bud*100)-spent;
  const clash=i=>main.some((id,j)=>j!==i&&baseId(id)===baseId(main[i]));
  if(open.length&&(open.reduce((n,i)=>n+cents(main[i]),0)>left||open.some(clash))){const share=Math.max(250,((T.kLo+T.kHi)/2-eaten)/open.length);
   open.forEach((i,n)=>{const pool=elig(S.P).out.filter(m=>m.c===(i?'ld':'b')&&!main.some((id,j)=>j!==i&&baseId(id)===baseId(m.id))),can=pool.filter(m=>cents(m.id)<=left/(open.length-n)).sort((a,b)=>(fine(b)-fine(a))*200+Math.abs(a.k-share)-Math.abs(b.k-share))[0]||pool.sort((a,b)=>a.rm-b.rm)[0];if(can)main[i]=can.id;left-=cents(main[i])})}
  else open.forEach(i=>left-=cents(main[i]));
  let k=eaten+open.reduce((n,i)=>n+MB[main[i]].k,0);
  for(const id of day.slice(3))if(!snacks.some(x=>baseId(x)===baseId(id))&&!main.includes(id)&&!plan.some(l=>l.id&&baseId(l.id)===baseId(id))&&cents(id)<=left&&k+MB[id].k<=T.kHi){snacks.push(id);left-=cents(id);k+=MB[id].k}
- pl.days[d]=[...main,...snacks];return pl}
+ /* Still short of calories or protein: use the money left for up to 2 sides, snacks or drinks that fit the profile */
+ const had=snacks.filter(id=>plan.some(l=>l.s===3&&l.id&&baseId(l.id)===baseId(id))),k0=eaten+open.reduce((n,i)=>n+MB[main[i]].k,0),p0=nutritionTotals(L).p+open.reduce((n,i)=>n+MB[main[i]].p,0),pay=Math.round(S.P.bud*100)-spent-open.reduce((n,i)=>n+cents(main[i]),0),miss=l=>Math.max(0,T.kLo-k0-l.reduce((n,m)=>n+m.k,0))+8*Math.max(0,T.pro-p0-l.reduce((n,m)=>n+m.p,0)),now=snacks.filter(id=>!had.includes(id)).map(id=>MB[id]);
+ let add=now;if(miss([])>0&&pay>0){const used=new Set([...main,...had].map(baseId)),pool=elig(S.P).out.filter(m=>m.c==='s'&&!used.has(baseId(m.id))&&cents(m.id)<=pay),hn=HNa(S.P),bad0=healthFails([...main,...had],hn),val=l=>miss(l)+(hn.length?Math.max(0,healthFails([...main,...had,...l.map(m=>m.id)],hn)-bad0)*700:0)+l.filter(m=>!fine(m)).length*60+l.reduce((n,m)=>n+m.rm,0)*4;let bv=val(now);
+  const test=l=>{if(l.reduce((n,m)=>n+cents(m.id),0)>pay||k0+l.reduce((n,m)=>n+m.k,0)>T.kHi)return;const v=val(l);if(v<bv-1e-6){bv=v;add=l}};
+  test([]);pool.forEach((a,i)=>{test([a]);for(let j=i+1;j<pool.length;j++)if(baseId(a.id)!==baseId(pool[j].id)&&!(a.fam&&a.fam===pool[j].fam))test([a,pool[j]])})}
+ pl.days[d]=[...main,...had,...add.map(m=>m.id)];return pl}
 /* After a profile change: what the student had before, so they can keep it */
 let CHG=null;
 const midK=T=>Math.round((T.kLo+T.kHi)/2),bestBud=P=>{try{return best(analyse(P))||0}catch(e){return 0}};
@@ -1422,7 +1432,7 @@ function replan(){const p=keepEaten(build(S.P,S.plan?.past));if(p.mode==='none')
 /* Same rules and targets, but meals from recent plans score lower. In the same week, days that have passed (and today, once a meal is logged) stay. */
 function freshPlan(sameWeek){const old=S.plan,past=pastMeals(old),p=build(S.P,past,old.days);if(p.mode==='none')return null;
  const from=sameWeek?wd()+(S.logs.some(l=>l.d===today())?1:0):0,ok=new Set(elig(S.P).out.map(m=>m.id));if(from>6)return{late:true};
- for(let d=0;d<from;d++)if(old.days[d].every(id=>ok.has(id)))p.days[d]=[...old.days[d]];
+ for(let d=0;d<from;d++)if(d<wd()||old.days[d].every((id,i)=>ok.has(id)||isLg(i,id)))p.days[d]=[...old.days[d]];
  p.mode=p.days.every(ids=>goalGap(mealStats(ids),p.tr.T).every(g=>g===0))?'full':'partial';
  p.wk=thisWeek();p.past=past;p.prev=sameWeek?old.prev||null:{wk:old.wk,days:old.days};
  if(p.days.every((x,d)=>d<from||[...x].sort().join()===[...old.days[d]].sort().join()))return{only:true};
@@ -1447,7 +1457,8 @@ const budgetNote=()=>S.budWas&&S.budWas.to===S.P.bud&&!budBackOn()?note(`Your bu
 function newWeek(){if(presenting||V!=='app'||!S.plan?.days||originalProfile)return;const w=thisWeek();if(!S.plan.wk){S.plan.wk=w;save();return}if(!(S.plan.wk<w))return;
  const n=freshPlan(false);if(!n?.plan){S.plan.wk=w;save();return}S.plan=PL=n.plan;save();return true}
 const tidyPlan=()=>{const p=S.plan;if(p?.days)for(const w of[p,p.prev])if(w?.days)w.days=w.days.map(ids=>[...new Set(ids.map(id=>MB[id]?.id||id))].filter((id,n)=>n<3||id!=='fm-yong-tau-foo'))};
-const safePlan=()=>{tidyPlan();return planOk()&&(!S.plan?.days||S.plan.days.every(x=>new Set(x.map(baseId)).size===x.length&&MB[x[0]]?.c==='b'&&MB[x[1]]?.c==='ld'&&MB[x[2]]?.c==='ld'))||replan()};
+const matchLogs=()=>{const p=S.plan;if(!p?.days||p.wk!==thisWeek())return;const x=p.days[wd()];if(S.logs.some(l=>l.d===today()&&!l.extra&&l.id&&ML.includes(MB[MB[l.id]?.id])&&(l.s<3?baseId(x[l.s])!==baseId(l.id):!x.slice(3).some(id=>baseId(id)===baseId(l.id))))){keepEaten(p);save()}};
+const safePlan=()=>{tidyPlan();matchLogs();return planOk()&&(!S.plan?.days||S.plan.days.every((x,d)=>{const o=openIds(x,d);return o.every(id=>{const i=x.indexOf(id);return i>2||MB[id]?.c===(i?'ld':'b')})&&(!o.length||o.some(id=>x.filter(y=>baseId(y)===baseId(id)).length>1)===false)}))||replan()};
 const keepLocal=()=>{if(presenting||S?.presentation)return;try{localStorage.setItem(lk(),JSON.stringify(S))}catch(e){}};
 const save=()=>{if(presenting||S?.presentation){if(!originalProfile)syncAch();return}if(originalProfile||V==='retry'||V==='load'||V==='verify')return;scheduleSync();try{syncAch()}catch(e){}keepLocal();if(U){clearTimeout(tmr);tmr=setTimeout(flush,800)}};
 /* Send a waiting save now, so a quick tap is not lost when the app is closed or signed out */
@@ -1884,13 +1895,13 @@ function swapDecision(context,meal){
  if(rejected)reasons.push(ruleReason(rejected,meal,profile));
  if(meal.c!==current.c)reasons.push('This food belongs to a different meal category.');
  if(others.some(id=>baseId(id)===baseId(meal.id)))reasons.push('This food is already in another slot on this day.');
- if(others.some(id=>filters.rej[id]))reasons.push('Another planned meal on this day no longer matches your filters. Regenerate your plan before swapping.');
+ if(ids.some((id,i)=>i!==slot&&filters.rej[id]&&!(context.today&&isLg(i,id))))reasons.push('Another planned meal on this day no longer matches your filters. Regenerate your plan before swapping.');
  if(next.cents>budget)reasons.push('The new day would exceed your budget by '+rm((next.cents-budget)/100)+'.');
  return {meal,stats:next,total:next.cents/100,base,reasons};
 }
 function swapContext({d,i},plan=S.plan,profile=S.P){
  const ids=plan.days[d];
- return {ids,slot:i,profile,base:mealStats(ids),filters:elig(profile),target:plan.tr?.T||targets(profile)};
+ return {ids,slot:i,today:V==='app'&&plan===S.plan&&d===wd(),profile,base:mealStats(ids),filters:elig(profile),target:plan.tr?.T||targets(profile)};
 }
 /* How many health checks a day fails: carbs for diabetes, fat for cholesterol, salty meals for blood pressure */
 function healthFails(ids,hn){const ms=ids.map(id=>MB[id]),k=ms.reduce((a,m)=>a+m.k,0)||1;return(hn.includes('diabetes')&&ms.reduce((a,m)=>a+m.cb*4,0)/k>.5?1:0)+(hn.includes('chol')&&ms.reduce((a,m)=>a+m.f*9,0)/k>.35?1:0)+(hn.includes('bp')&&ms.filter(m=>m.na=='high').length>1?1:0)}
@@ -1900,8 +1911,8 @@ function healthFails(ids,hn){const ms=ids.map(id=>MB[id]),k=ms.reduce((a,m)=>a+m
 function balancer(context,d,plan){
  const {ids,slot,profile,filters,target:T,base}=context,hn=HNa(profile),cap=Math.round(profile.bud*100),today_=V==='app'&&plan===S.plan&&d===wd(),fixed=(i,id)=>today_&&!!isLg(i,id);
  const g0=goalGap(base,T),h0=healthFails(ids,hn),ok=filters.out,ld=ok.filter(m=>m.c==='ld'),bs=ok.filter(m=>m.c==='b'),sn=ok.filter(m=>m.c==='s'),mid=(T.kLo+T.kHi)/2,c100=m=>Math.round(m.rm*100),used=new Map();plan.days.flat().forEach(id=>used.set(id,(used.get(id)||0)+1));
- const keep=ids.slice(3).filter((id,n)=>n+3!==slot&&fixed(n+3,id)),old=ids.slice(3),sets=pick=>{const must=[...(pick?[pick]:[]),...keep.map(id=>MB[id])],out=[must],free=sn.filter(m=>!must.includes(m)),bad=(a,b)=>a.fam&&a.fam===b.fam;
-  if(must.length<2)for(let i=0;i<free.length;i++){if(must.some(x=>bad(x,free[i])))continue;out.push([...must,free[i]]);if(!must.length)for(let j=i+1;j<free.length;j++)if(!bad(free[i],free[j]))out.push([free[i],free[j]])}
+ const keep=ids.slice(3).filter((id,n)=>n+3!==slot&&fixed(n+3,id)),old=ids.slice(3),sets=pick=>{const gone=slot>2?baseId(ids[slot]):'',must=[...keep.map(id=>MB[id]),...(pick?[pick]:[])],out=[must],free=sn.filter(m=>!must.includes(m)&&baseId(m.id)!==gone),bad=(a,b)=>a.fam&&a.fam===b.fam;
+  const max=2+keep.length;if(must.length<max)for(let i=0;i<free.length;i++){if(must.some(x=>bad(x,free[i])))continue;out.push([...must,free[i]]);if(must.length<=max-2)for(let j=i+1;j<free.length;j++)if(!bad(free[i],free[j])&&!must.some(x=>bad(x,free[j])))out.push([...must,free[i],free[j]])}
   return out.map(l=>({l,r:l.reduce((n,m)=>n+c100(m),0),k:l.reduce((n,m)=>n+m.k,0),p:l.reduce((n,m)=>n+m.p,0),ch:old.filter(id=>id!==ids[slot]&&!l.some(m=>m.id===id)).length+l.filter(m=>m!==pick&&!old.includes(m.id)).length,u:l.reduce((n,m)=>n+(old.includes(m.id)?0:used.get(m.id)||0),0)}))};
  let shared=null;
  return meal=>{
@@ -2153,7 +2164,7 @@ function vAna(){return`<div class="full">${sisi('thinking','big')}<h1 role="stat
 function gap(plan,P,d){const T=plan.tr.T||targets(P),s=mealStats(plan.days[d]),[p,k]=goalGap(s,T);
  if(plan.mode==='partial'&&(p||k))return [k?nutritionNumber(k)+' kcal '+(s.k<T.kLo?'below':'above')+' range':'',p?nutritionNumber(p)+' g short of protein':''].filter(Boolean).join(' · ');
  return budgetShort(plan,P)?'Budget is a little low for your goal':''}
-const gapNote=(plan,P,d)=>{const g=gap(plan,P,d);return g?note(g,`<button class="pill" data-a="gap" data-d="${d}">Fix</button>`):''};
+const gapNote=(plan,P,d)=>{if(V==='app'&&d===wd()&&plan.mode!=='partial'&&S.logs.some(l=>l.d===today()&&!l.extra)){const T=plan.tr.T||targets(P),n=Math.round(T.kLo-mealStats(plan.days[d]).k);if(n>=50)return note('Today’s meals are about '+nutritionNumber(n)+' kcal below your range. If you are still hungry, pick something in Explore.')}const g=gap(plan,P,d);return g?note(g,`<button class="pill" data-a="gap" data-d="${d}">Fix</button>`):''};
 function gapSheet(s){const t=S.plan.tr,T=t.T,ids=S.plan.days[s.d],x=nutritionTotals(ids.map(id=>({id}))),need=Math.max(t.minGoal||0,t.minFull||0),up=need>S.P.bud?Math.ceil(need*2)/2:0,md=(T.kLo+T.kHi)/2;
  const ln=(n,a,m,u)=>`<div><div class="row sp-b"><b>${n}</b><span class="mut">${nutritionNumber(a)} of ${nutritionNumber(m)} ${u}</span></div>${bar(a,m)}</div>`;
  return shead(DAYL[s.d]+'’s plan')+ln('Calories',x.k,Math.round(md),'kcal')+ln('Protein',x.p,T.pro,'g')+ln('Carbs',x.cb,Math.round(md*aim(HNa(S.P))[0]/4),'g')+ln('Fat',x.f,Math.round(md*aim(HNa(S.P))[1]/9),'g')+(up?`<p>A day closer to your targets was found at about ${rm(up)}. Check the preview before changing your budget.</p><button class="btn" data-a="${V==='res'?'setbudgen':'budget-preview'}" data-v="${up}">Try ${rm(up)}</button>`:t.minGoal==null?`<p>No combination met all current targets and checks, even without a price cap. Review your preferences while keeping your allergy restrictions.</p>`:'<button class="btn" data-a="gen">Make a new plan</button>')+`<button class="btn s" data-a="${V==='res'?'edit':'profileedit'}" data-v="3">Change food choices</button>`}
@@ -2175,14 +2186,14 @@ const mrow=(id,i,d,mode,next)=>{const lg=V==='app'&&d===wd()?isLg(i,id):null,m=M
 /* Order set by the owner: budget, calories, carbs fat protein, health check, next meal, today's meals. Scan Meal is in the + menu */
 function vHome(){const P=S.P,pl=S.plan,d=wd(),ids=pl.days[d],logs=S.logs.filter(l=>l.d==today());
  const next=ids.findIndex((id,i)=>!isLg(i,id)),changed=JSON.stringify(pl.P)!==JSON.stringify(P),nd=new Date();nd.setDate(nd.getDate()-nutritionDay);
- return`${headOf('today-heading','Hi, '+esc(P.name),'','meal',122)}${todayBudgetCard(P.bud,tot(ids),logs)}
+ return`${headOf('today-heading','Hi, '+esc(P.name),'','meal',122)}${todayBudgetCard(P.bud,dayCost(ids,d),logs)}
  ${nutritionCards(nutritionDay?S.logs.filter(l=>l.d===nd.toLocaleDateString('en-CA')):logs,P)}${dayCheck(ids,P)}
  ${S.sample?note('This is a sample profile','<button class="pill" data-a="edit-all">Use mine</button>'):''}${changed?note('Your details changed','<button class="pill" data-a="gen">Update plan</button>'):budDown()||gapNote(pl,P,d)}
  ${next>=0?`<section class="grp">${smallHead('Next meal to log')}<div class="card list">${mrow(ids[next],next,d,'log',true)}</div></section>`:''}
  <section class="grp">${smallHead('Today’s meals','<button class="lk" data-a="view-logs">Meal History</button>')}<div class="card list">${ids.map((id,i)=>mrow(id,i,d,'log',i===next)).join('')}</div></section>`}
 /* ===== PLAN: look ahead and swap ===== */
-function vPlan(){const ids=S.plan.days[day],b=S.P.bud,p=tot(ids),sp=S.logs.filter(l=>l.d===weekDates()[day]).reduce((n,l)=>n+Math.round(l.rm*100),0)/100,o=p>b;
- return`${headOf('week-heading','Meal Plan','','plan',106)}${hero(DAYL[day]+(day===wd()?', today':''),rm(p),`planned of ${rm(b)}${sp?`<br>${rm(sp)} spent`:''}`,`<span class="stat ${o?'bad':''}">${ic(o?'alert':'ok',16)}${o?'Over budget':'Within budget'}</span>`+dayPills())}<button class="btn s" data-a="newmeals">${ic('refresh',20)} New meals</button><section class="card list" aria-label="${DAYL[day]} meals">${ids.map((id,i)=>mrow(id,i,day,'swap')).join('')}</section>${planReason(S.plan,day)}${dayCheck(ids,S.P)}${EST}`}
+function vPlan(){const ids=S.plan.days[day],b=S.P.bud,p=dayCost(ids,day),sp=S.logs.filter(l=>l.d===weekDates()[day]).reduce((n,l)=>n+Math.round(l.rm*100),0)/100,o=p>b;
+ return`${headOf('week-heading','Meal Plan','','plan',106)}${hero(DAYL[day]+(day===wd()?', today':''),rm(p),`planned of ${rm(b)}${sp?`<br>${rm(sp)} spent`:''}`,`<span class="stat ${o?'bad':''}">${ic(o?'alert':'ok',16)}${o?'Over budget':'Within budget'}</span>`+dayPills())}<button class="btn s" data-a="newmeals">${ic('refresh',20)} New meals</button><section class="card list" aria-label="${DAYL[day]} meals">${ids.map((id,i)=>mrow(id,i,day,'swap')).join('')}</section>${day===wd()&&S.plan.mode!=='partial'?gapNote(S.plan,S.P,day):''}${planReason(S.plan,day)}${dayCheck(ids,S.P)}${EST}`}
 /* ===== EXPLORE ===== */
 let EXN=12;const foodSortLabels={asc:'Cheapest',desc:'Priciest',cal:'Fewest kcal',caldesc:'Most kcal',name:'A to Z'};
 /* Malay and English names for the same food, used only by the food search boxes */
@@ -2689,7 +2700,7 @@ function recPoint(p){
  }
  recKeepIfDue();recPaint()
 }
-const recPace=()=>REC.type==='ride'?(recMs()?(REC.d/recMs()*3600).toFixed(1):'-'):pace(recMs()/1000,REC.d);
+const recPace=()=>REC.type==='walk'?(REC.d>=50?stepsOf(REC.d):'0'):REC.type==='ride'?(recMs()?(REC.d/recMs()*3600).toFixed(1):'-'):pace(recMs()/1000,REC.d);
 function recPaint(){
  const b=$('#app #rec-t');
  if(!REC||!b||document.hidden)return;
@@ -2723,11 +2734,13 @@ const thick=r=>(r||[]).map(g=>{const o=[];for(let i=0;i<g.length;i+=2)o.push([g[
 const weekActs=()=>{const w=weekDates();return acts().filter(x=>w.includes(x.d))};
 /* 415 seconds -> "6 min 55 s" */
 const minSec=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+' h '+m+' min':(m?m+' min':'')+(s%60||!m?(m?' ':'')+s%60+' s':'')};
-/* The same names and units on every Active screen: Distance (km), Time (min or h), Avg pace (min per km), or Avg speed (km/h) for cycling */
-const actStats=(type,s,m)=>[...(m?[['Distance',km(m),'km']]:[]),['Time',clock(s),s>=3600?'h : min : s':'min : s'],...(m>=50&&s?[type==='ride'?['Avg speed',(m/s*3.6).toFixed(1),'km/h']:['Avg pace',pace(s,m),'min per km']]:[])];
+/* The same names and units on every Active screen: Distance (km), Time (min or h), then Avg pace (run), Avg speed (cycle) or Steps (walk).
+   A website cannot read the phone's step counter. Steps = distance / step length, and step length = height x 0.415 (men) or 0.413 (women). Rounded to 10. */
+const stepsOf=m=>{const h=+S.P.h>=100?+S.P.h:165,n=m/(h/100*({man:.415,woman:.413}[S.P.gen]||.414));return (Math.round(n/10)*10).toLocaleString('en-US')};
+const actStats=(type,s,m)=>[...(m?[['Distance',km(m),'km']]:[]),['Time',clock(s),s>=3600?'h : min : s':'min : s'],...(m>=50&&s?[type==='ride'?['Avg speed',(m/s*3.6).toFixed(1),'km/h']:type==='walk'?['Steps',stepsOf(m),'estimate']:['Avg pace',pace(s,m),'min per km']]:[])];
 const statRow=(type,s,m,c='')=>`<div class="a-st ${c}">${actStats(type,s,m).map(([l,v,u])=>`<div><small>${l}</small><b>${v}</b><i>${u}</i></div>`).join('')}</div>`;
-const paceSay=(type,s,m)=>m>=50&&s&&type!=='ride'?`<p class="sm mut a-say">On average, each km took <b>${minSec(s/(m/1000))}</b>.</p>`:'';
-const actLine=a=>[a.m?km(a.m)+' km':'',hm(a.s/60),a.m&&a.type!=='ride'?pace(a.s,a.m)+' /km':''].filter(Boolean).join(' · ');
+const paceSay=(type,s,m)=>type==='walk'?(m>=50?'<p class="sm mut a-say">Steps are estimated from your distance and height.</p>':''):m>=50&&s&&type!=='ride'?`<p class="sm mut a-say">On average, each km took <b>${minSec(s/(m/1000))}</b>.</p>`:'';
+const actLine=a=>[a.m?km(a.m)+' km':'',hm(a.s/60),a.m&&a.type==='walk'?stepsOf(a.m)+' steps':a.m&&a.type!=='ride'?pace(a.s,a.m)+' /km':''].filter(Boolean).join(' · ');
 let pickedProfile=null;
 /* Personal suggestions use the existing profile and saved records. */
 function guideBox(icon,label,title,caption,advice,why,edit,action='',prog=null){
@@ -2852,7 +2865,7 @@ function changeGuide(a){
 
 function vActive(){
  if(!REC&&pickedProfile!==S.P&&recType==='run'&&(S.P.ex==='walk'||S.P.act==='sit'||S.P.ex==='none'||facts().last<360))recType='walk';if(!presenting&&!REC)try{const r=JSON.parse(localStorage.getItem(recKey()));if(r&&r.segs){REC=r;REC.watch=null;REC.wl=null;REC.auto=0;REC.msg='Paused. Tap Resume to carry on.'}}catch(e){}
- if(REC)return`${backBtn()}<section class="pc rec"><p class="pc-l">${TY[REC.type][0]}${REC.watch==null?' · Paused':''}</p><p class="pc-n" id="rec-t">${clock(recMs()/1000)}</p><p class="rec-u">Time</p><div class="two"><div><small>Distance</small><b id="rec-d">${km(REC.d)}</b><span>km</span></div><div><small>${REC.type==='ride'?'Avg speed':'Avg pace'}</small><b id="rec-p">${recPace()}</b><span>${REC.type==='ride'?'km/h':'min per km'}</span></div></div></section><p id="rec-m" class="tc sm mut" role="status">${esc(REC.msg||'')}</p><active-route id="rec-r" aria-label="Live activity map"><div class="rmap" style="width:100%">${routeSvg(REC.segs)}</div></active-route><div class="two">${REC.watch!=null?`<button class="btn s" data-a="x-pause">${ic('pause',20)} Pause</button>`:`<button class="btn s" data-a="x-resume">${ic('play',20)} Resume</button>`}<button class="btn" data-a="x-finish">Finish</button></div><p class="foot">${nativeTracker?'Keep Active running. Pause or finish to stop location tracking.':'Keep this screen visible. GPS pauses if you lock your phone or switch apps.'}</p>`;
+ if(REC)return`${backBtn()}<section class="pc rec"><p class="pc-l">${TY[REC.type][0]}${REC.watch==null?' · Paused':''}</p><p class="pc-n" id="rec-t">${clock(recMs()/1000)}</p><p class="rec-u">Time</p><div class="two"><div><small>Distance</small><b id="rec-d">${km(REC.d)}</b><span>km</span></div><div><small>${REC.type==='walk'?'Steps':REC.type==='ride'?'Avg speed':'Avg pace'}</small><b id="rec-p">${recPace()}</b><span>${REC.type==='walk'?'estimate':REC.type==='ride'?'km/h':'min per km'}</span></div></div></section><p id="rec-m" class="tc sm mut" role="status">${esc(REC.msg||'')}</p><active-route id="rec-r" aria-label="Live activity map"><div class="rmap" style="width:100%">${routeSvg(REC.segs)}</div></active-route><div class="two">${REC.watch!=null?`<button class="btn s" data-a="x-pause">${ic('pause',20)} Pause</button>`:`<button class="btn s" data-a="x-resume">${ic('play',20)} Resume</button>`}<button class="btn" data-a="x-finish">Finish</button></div><p class="foot">${nativeTracker?'Keep Active running. Pause or finish to stop location tracking.':'Keep this screen visible. GPS pauses if you lock your phone or switch apps.'}</p>`;
  const w=weekActs(),m=w.reduce((a,x)=>a+(x.m||0),0),s=w.reduce((a,x)=>a+x.s,0),all=acts(),runs=all.filter(x=>x.type==='run'),mx=(l,k,min)=>{const v=l.map(x=>x[k]||0).filter(Boolean);return v.length?(min?Math.min:Math.max)(...v):0};
  const pb=[['Longest run',mx(runs,'m'),v=>km(v)+' km'],['Fastest 1 km',mx(runs,'b1',1),minSec],['Fastest 5 km',mx(runs,'b5',1),minSec],['Longest ride',mx(all.filter(x=>x.type==='ride'),'m'),v=>km(v)+' km']].filter(x=>x[1]);
  return`${backBtn()}${headOf('plain-heading','Active','','muscle',100)}<section class="pc wk-pc"><p class="pc-l">This week</p><div class="wk3"><div><small>Distance</small><b>${km(m)}</b><i>km</i></div><div><small>Time</small><b class="${s>=3600?'long':''}">${clock(s)}</b><i>${s>=3600?'h : min : s':'min : s'}</i></div><div><small>Activities</small><b>${w.length}</b><i>done</i></div></div></section>
