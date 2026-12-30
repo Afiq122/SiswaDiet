@@ -1964,8 +1964,11 @@ function updateLogEstimate(updateCost=false){
  $('#log-other').hidden=!!meal;
  $('#lportion').textContent=meal?'One serving: '+(meal.portion||'1 plate'):'';
  const valid=meal&&servings>=.25&&servings<=10;
- $('#lest').textContent=valid?scanSummary([{id:meal.id,servings}])+' · '+rm(meal.rm*servings):'';
- if(updateCost&&!$('#lc').dataset.edited)$('#lc').value=valid?(meal.rm*servings).toFixed(2):'';
+ /* The price box is the total. A price typed by the student sets their own price for one serving. */
+ const box=$('#lc'),own=parseFloat(box.dataset.unit),unit=Number.isFinite(own)?own:meal?.rm;
+ if(updateCost)box.value=valid?(unit*servings).toFixed(2):'';
+ const paid=parseFloat(box.value);
+ $('#lest').textContent=valid?scanSummary([{id:meal.id,servings}])+(paid>=0?' · '+rm(paid):''):'';
 }
 const SCAN_ENDPOINT = '__PUBLIC_SCAN_ENDPOINT__';
 const scanConfigured=()=>!S.sample&&Number.isInteger(Number(S.P.age))&&Number(S.P.age)>=18&&/^https:\/\/[^/]+\/estimate$/.test(SCAN_ENDPOINT);
@@ -3827,7 +3830,7 @@ document.addEventListener('input',e=>{
   if(sheet.estimate){const [act,label]=scanGo(sheet),b=$('#scan-go'),lg=$('#scan-log');$('#scan-estimate').classList.toggle('old',sheet.name.trim()!==sheet.checked);b.dataset.a=act;b.textContent=label;if(lg)lg.hidden=scanOld(sheet);if(sheet.message){sheet.message='';$('#sh .cam-act .er')?.remove()}e.target.scrollIntoView({block:'nearest'})}
  }
 });
-document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(t.id=='as'){$('#ap').type=t.checked?'text':'password';return}if(t.id==='lm'||t.id==='lqty'){if(t.id==='lm')delete $('#lc').dataset.edited;updateLogEstimate(true);return}if(t.id==='lc'){t.dataset.edited='true';return}if(t.id==='add-q'&&sheet){sheet.q=t.value;$('#add-list').innerHTML=addList(t.value);return}if(!k)return;
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(t.id=='as'){$('#ap').type=t.checked?'text':'password';return}if(t.id==='lm'||t.id==='lqty'){if(t.id==='lm')delete $('#lc').dataset.unit;updateLogEstimate(true);return}if(t.id==='lc'){const c=parseFloat(t.value),q=Number($('#lqty').value);if(c>=0&&q>0)t.dataset.unit=c/q;else delete t.dataset.unit;updateLogEstimate();return}if(t.id==='add-q'&&sheet){sheet.q=t.value;$('#add-list').innerHTML=addList(t.value);return}if(!k)return;
  if(k=='q'){Q=t.value;EXN=12;$('#elist').innerHTML=elist();$('[data-a="clear-food-search"]').hidden=!Q;return}
  S.P[k]=['age','w','h','bud'].includes(k)?(t.value===''?undefined:+t.value):t.value;if(k=='bud')$('#bfeed').innerHTML=bfeed();
  if(k==='age')for(const button of document.querySelectorAll('button[data-k="goal"]')){
