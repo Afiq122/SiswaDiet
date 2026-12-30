@@ -141,7 +141,7 @@ a{color:var(--pri)}.sec{display:flex;align-items:center;justify-content:space-be
 .grab{display:block;width:40px;height:4px;border-radius:9px;background:var(--bd);margin:-6px auto -4px}.sheet{transition:transform .18s ease-out}.sheet.closing{transform:translateY(100%)}.bk{transition:opacity .18s}.bk.closing{opacity:0}
 .mprice b{font-size:22px;font-weight:800;margin-right:4px}.sheet-foot .note{margin:0}.srch.in{border:1.5px solid var(--bd);background:var(--card);color:var(--ink)}.srch.in input{color:var(--ink)}.srch.in svg{color:var(--pri)}.opt>svg{color:var(--pri);flex:none}.empty{padding:8px 0 20px}.empty .sisi.big{height:150px;margin-bottom:12px}
 .toast button{border:0;background:none;color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 6px;margin:-6px -8px -6px 4px}
-.auth{gap:14px;text-align:left}.auth form{display:grid;gap:14px}.auth .logo{width:92px;display:block;margin:0 auto 14px}.auth .er:empty{display:none}.chk{display:inline-flex;align-items:center;gap:9px;min-height:44px;font-size:15px;font-weight:600}.chk input{width:20px;height:20px;min-height:0;accent-color:var(--p1)}.full .pc p{color:#F1E6FF}
+.auth input::placeholder{color:#7D7191;opacity:1;font-weight:500}:root[data-theme=dark] .auth input::placeholder{color:#A99DBD}.auth{gap:14px;text-align:left}.auth form{display:grid;gap:14px}.auth .logo{width:92px;display:block;margin:0 auto 14px}.auth .er:empty{display:none}.chk{display:inline-flex;align-items:center;gap:9px;min-height:44px;font-size:15px;font-weight:600}.chk input{width:20px;height:20px;min-height:0;accent-color:var(--p1)}.full .pc p{color:#F1E6FF}
 .spin{display:inline-block;width:14px;height:14px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;margin-right:8px;vertical-align:-2px}
 @media(prefers-reduced-motion:no-preference){.spin{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -352,10 +352,6 @@ a{color:var(--pri)}.sec{display:flex;align-items:center;justify-content:space-be
 .profile-heading p{font-size:clamp(11px,3.3vw,15px)}
 .profile-heading>.sp{max-width:27%;align-self:end}
 .profile-heading>.sp img{max-width:100%;object-fit:contain;object-position:bottom}
-.today-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
-.today-tools button{display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 4px;min-height:48px;border-radius:16px;border:1px solid var(--bd);background:var(--card);color:var(--pri);font-size:clamp(14px,3.8vw,16px);font-weight:700}
-.today-tools svg{flex:none}.today-tools button:active{background:var(--lav)}
-.today-tools button:disabled{opacity:.65}.today-tools p{grid-column:1/-1;text-align:center}
 .health63{margin-top:16px;background:var(--lav);border-left:4px solid var(--pri);border-radius:16px;padding:14px;color:var(--ink);font-size:15px;line-height:1.45}
 .health63 h3{color:var(--pri);margin-bottom:4px}.health63 .row{flex-wrap:wrap;gap:6px}
 .check63{background:var(--card);padding:10px;border-radius:12px;margin-top:10px}
@@ -380,7 +376,7 @@ body{min-height:var(--full);background:linear-gradient(#f1e8fa calc(env(safe-are
 .progress-page h2{font-size:21px}.progress-page h3{font-size:16px}.progress-page .sm{font-size:13px}.progress-page .mut,.today-page .nutrition-card .mut{font-weight:400}
 .progress-page .v>details.card{padding:6px 16px}.progress-page .v>details.card[open]{padding-bottom:16px}.progress-page details.card{font-weight:500}
 .budget-indicator summary svg:last-child{margin:0;color:inherit}.budget-indicator[open]>summary>.today-budget-arrow svg{transform:none}
-.budget-breakdown dl{line-height:1.5}.health63 .row.sp{flex-wrap:nowrap}.today-tools button{line-height:1.2}
+.budget-breakdown dl{line-height:1.5}.health63 .row.sp{flex-wrap:nowrap}
 @media(prefers-reduced-motion:no-preference){.nv .sp img{animation:up .35s ease-out}.sp.hop img{animation:hop .5s ease-out}}
 .budget-value{font-weight:800}.row.sp{justify-content:space-between}.progress-page .wch{margin-top:6px}.progress-page h2,.progress-page h3{line-height:1.5}
 .fr.pic{height:auto;min-height:160px;background:#20162e}.fr.pic>img{width:100%;height:auto;max-height:58vh;object-fit:contain;display:block}.fr .beam,.fr .cn{display:none}
@@ -412,12 +408,12 @@ body{min-height:var(--full);background:linear-gradient(#f1e8fa calc(env(safe-are
 .cam-pic .cam-fr{top:46%}.cam-stat{position:absolute;z-index:3;left:50%;bottom:calc(44px + env(safe-area-inset-bottom));transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;gap:10px;background:#1B0F2Ecc;color:#fff;border-radius:99px;padding:13px 20px}
 .cam-ubi{position:absolute;left:0;right:0;top:40px;height:34%;display:grid;place-items:center}.cam-ubi .sisi{height:150px}
 .cam-gap{position:absolute;z-index:1;inset:0;width:100%;border:0;padding:0;background:none;outline-offset:-6px}
-.cam-res{position:absolute;z-index:2;left:0;right:0;bottom:0;max-height:66%;min-height:46%;display:flex;flex-direction:column;background:var(--card);color:var(--ink);border-radius:28px 28px 0 0;box-shadow:0 -10px 30px #1B0F2E55;overflow:hidden;transition:transform .3s ease-out}
+.cam-res{position:absolute;z-index:2;left:0;right:0;bottom:0;max-height:66%;min-height:32%;display:flex;flex-direction:column;background:var(--card);color:var(--ink);border-radius:28px 28px 0 0;box-shadow:0 -10px 30px #1B0F2E55;overflow:hidden;transition:transform .3s ease-out}
 .cam-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:none;-webkit-overflow-scrolling:touch;padding:20px 16px 16px;display:grid;gap:14px;align-content:start}.cam-scroll>*{min-width:0}
 .cam-act{flex:none;padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--bd);background:var(--card);display:grid;gap:8px}.cam-act[hidden]{display:none}.cam-act .er{margin:0}
 :root.kb .cam-res{max-height:none;min-height:0;top:calc(66px + env(safe-area-inset-top))}:root.kb .cam-act{padding-bottom:12px}
 .cam-res h2{margin:0;font-size:22px}.cam-res p{margin:4px 0 0}.cam.peek .cam-res{transform:translateY(102%)}.cam.peek .cam-pic .shot{transform:none;height:100%}
-.cam-k{margin-top:12px;color:var(--pri);font-weight:700}.cam-k b{font-size:40px;line-height:1.1;letter-spacing:-.03em}.cam-n{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.cam-n div{background:var(--lav);border-radius:16px;padding:10px 12px}.cam-n small{display:block;color:var(--mut)}.cam-n b{font-size:18px}
+.cam-k{margin-top:12px;color:var(--pri);font-weight:700}.cam-k b{font-size:40px;line-height:1.1;letter-spacing:-.03em}.cam-n{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.cam-n div{background:var(--lav);border-radius:16px;padding:10px 12px}.cam-n small{display:block;color:var(--mut)}.cam-n b{font-size:18px}.cam-k,.cam-n{transition:opacity .2s}.old .cam-k,.old .cam-n{opacity:.5}/* the note takes the place of the portion line, so nothing below it moves */.cam-old{display:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}.old .cam-old{display:block}.old .cam-por{display:none}
 .cam-wait{display:flex;align-items:center;gap:10px;font-weight:700}
 @media(prefers-reduced-motion:reduce){.cam-fr .beam{animation:none}.scanning .cam-fr .cn{animation:none}.cam-pic .shot,.cam-res{transition:none!important}}
 /* Time boxes */
@@ -436,7 +432,6 @@ html.scrolled body::before{content:"";position:fixed;z-index:6;top:0;left:0;righ
 /* Purple cards on Plan, Explore, Profile and setup: the two purples and soft curves already used on Today and Progress */
 .pc{background:radial-gradient(ellipse at 90% -24%,#ffffff24 0 38%,transparent 38.6%),radial-gradient(ellipse at 6% 128%,#ffffff17 0 34%,transparent 34.6%),linear-gradient(140deg,#7748ac,#422478)}
 :root[data-theme=dark] .pc{background:radial-gradient(ellipse at 90% -24%,#ffffff1c 0 38%,transparent 38.6%),radial-gradient(ellipse at 6% 128%,#ffffff12 0 34%,transparent 34.6%),linear-gradient(140deg,#65399a,#371d66)}
-.today-tools.one{grid-template-columns:1fr}
 /* Weekly challenges: tap a task to read what it asks */
 .wch-list{gap:4px}.progress-page .wch{margin:0}.wch summary{display:grid;gap:7px;min-height:52px;align-content:center;border-radius:10px;font-weight:400}.wch .row b{font-weight:700}.wch-s{display:inline-flex;align-items:center;gap:8px}.wch-s svg{color:var(--mut);transition:transform .18s}.wch details[open] .wch-s svg{transform:rotate(90deg)}.wch summary .pb{display:block;margin:0}.wch details p{padding:2px 0 10px}
 /* The screen stays fixed: no zoom by pinch or double tap, no sideways drag */
@@ -473,7 +468,7 @@ html.scrolled body::before{content:"";position:fixed;z-index:6;top:0;left:0;righ
 /* With the keyboard up, the pop-up's colour continues behind it */
 @media(max-width:699px){.bk::after{content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);height:var(--kb,0px);background:var(--card)}}
 /* With the keyboard up the home bar is hidden, so its spare space goes */
-.sheet input,.sheet select{scroll-margin:72px 0 18px}:root.kb .sheet{padding-bottom:20px}:root.kb .sheet-foot{bottom:-20px;margin-bottom:-20px;padding-bottom:12px}
+.sheet input,.sheet select{scroll-margin:72px 0 18px}:root.kb .sheet{padding-bottom:20px}:root.kb .sheet:has(.sheet-foot) input,:root.kb .sheet:has(.sheet-foot) select{scroll-margin-bottom:98px}:root.kb .sheet-foot{bottom:-20px;margin-bottom:-20px;padding-bottom:12px}
 .boot{min-height:calc(var(--full) - 52px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 /* Small text on the softer cards stays above 4.5:1 */
 .profile-page .pc p{color:#fff}.week-page .pc .days button:not(.on){background:#ffffff1a;color:#fff}
@@ -549,7 +544,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;displa
 .tip{display:block;padding:0}.tip summary{display:flex;align-items:center;gap:10px;padding:12px 14px;min-height:48px;cursor:pointer;list-style:none}.tip summary::-webkit-details-marker{display:none}.tip summary span{flex:1}.tip summary em{font-style:normal;font-weight:700;font-size:13px;color:var(--pri);flex:none}.tip.k summary em{color:inherit}.tip p{padding:0 14px 12px;font-size:14px}.tip .go{margin:0 14px 12px}.tip.r{background:var(--ew);color:var(--err)}.tip.r summary em{color:inherit}
 
 /* ===== HYDRO: its own ocean look, only on its own pages ===== */
-.dk-menu{grid-template-columns:repeat(4,minmax(0,1fr));padding:0 10px}@media(max-width:374px){.dk-menu{width:92%;padding:0 8px}.dk-menu button{font-size:12px}}
+.dk-menu{grid-template-columns:1fr 1fr 1.28fr 1fr 1fr;width:100%;padding:0 10px}.dk-menu button{white-space:nowrap}@media(max-width:374px){.dk-menu{padding:0 6px}.dk-menu button{font-size:11.5px}}
 .app.hydro-page,:root.hydro #sh,:root.hydro #toast{--pri:#075f9f;--p1:#0b73bd;--p2:#07406f;--ink:#0b2a45;--mut:#48667f;--lav:#dbf1fb;--bg:#e6f6fd;--card:#fff;--bd:#cbe6f3;--hy:#0b73bd;--hy1:#e6f6fd;--hy2:#cfecfa}
 :root[data-theme=dark] .app.hydro-page,:root[data-theme=dark].hydro #sh,:root[data-theme=dark].hydro #toast{--pri:#7fd4ff;--p1:#0f6cad;--p2:#0a3f69;--ink:#eaf7ff;--mut:#a9c8dc;--lav:#123a57;--bg:#071a2b;--card:#0e2a42;--bd:#1d4766;--hy1:#071a2b;--hy2:#0c2c47}
 html[data-edge=hydro]{background:#cfecfa}:root[data-theme=dark][data-edge=hydro]{background:#0c2c47}
@@ -1917,7 +1912,7 @@ async function analyzeScan(scan, byName=false){
  if(!scanConfigured()||!U||scan.busy||(!byName&&!scan.photo))return;
  const name=byName?scan.name.trim():'';scan.editName=byName;
  if(byName&&!name){scan.message='Enter the meal name first.';R();$('#scan-name')?.focus({preventScroll:true});return}
- scan.busy=true;scan.estimate=null;scan.message=byName?'Estimating from name…':'Scanning your meal…';if(byName||!$('#sh .cam-pic.scanning')){R();if(!byName)$('#sh .sheet').scrollTop=0}
+ scan.busy=true;if(!byName)scan.estimate=null;delete scan.kept;scan.message=byName?'Estimating from name…':'Scanning your meal…';if(byName||!$('#sh .cam-pic.scanning')){R();if(!byName)$('#sh .sheet').scrollTop=0}
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),65000);
  try{
@@ -1945,7 +1940,7 @@ async function analyzeScan(scan, byName=false){
      !['kcal','protein','carbs','fat'].every(key=>Number.isFinite(result[key])&&result[key]>=0)){
    throw Error('No usable estimate was available. Try again or log the meal manually.');
   }
-  scan.name=name||result.name;
+  scan.name=name||result.name;scan.checked=scan.name.trim();
   scan.estimate=result;
   scan.message='';
  }catch(error){
@@ -1953,12 +1948,14 @@ async function analyzeScan(scan, byName=false){
    ?'The estimate took too long or the connection was interrupted. Try again with the app open.'
    :error instanceof TypeError?'Could not reach the scanner. Check your connection and try again.':error.message;
  }finally{
-  clearTimeout(timeout);scan.busy=false;
+  clearTimeout(timeout);scan.busy=false;if(byName&&scan.message&&scan.estimate)scan.kept=name;
   if(sheet===scan){scan.editName=true;R();if(!byName)$('#sh .sheet').scrollTop=0}
  }
 }
+/* The name was changed but its calories were not checked yet. After a failed check the student may still log the numbers shown. */
+const scanOld=s=>!!s.estimate&&s.name.trim()!==s.checked&&(!s.name.trim()||s.name.trim()!==s.kept);
 function saveScan(scan){
- if(scan.busy||!scan.estimate||!scan.name.trim())return;
+ if(scan.busy||scanOld(scan)||!scan.estimate||!scan.name.trim())return;
  const cost=Number(scan.cost);
  if(!String(scan.cost).trim()||!Number.isFinite(cost)||cost<0||cost>100){
   scan.message='Enter the cost in RM, from 0 to 100.';R();$('#scan-cost')?.focus({preventScroll:true});return;
@@ -2059,12 +2056,11 @@ function vRes(){const p=PL,P=S.P,t=p.tr,ce=Math.ceil((t.minAny||0)*2)/2;
 /* ===== TODAY: eat and log ===== */
 const mrow=(id,i,d,mode,next)=>{const lg=V==='app'&&d===wd()?isLg(i,id):null,m=MB[lg&&lg.id]||MB[id],n=lg?lg.n:m.n,k=lg?(lg.nutrition?lg.nutrition.k:lg.id&&MB[lg.id]?MB[lg.id].k:null):m.k;
  return`<div class="li meal"><button class="li-b" data-a="meal" data-v="${m.id}" data-i="${i}" data-d="${d}">${tile(SLI[i])}<span class="tx"><small>${i>2&&ADD_ON.has(m.id)?'Add-on':SL[i]}</small><b>${esc(n)}</b><span class="pr"><strong>${rm(lg?lg.rm:m.rm)}</strong>${k==null?'':` ${nutritionNumber(k)} kcal`}</span>${topTag(m,S.P)}</span><span class="chev">${ic('next',16)}</span></button>${lg?`<button class="go done" data-a="meal" data-v="${m.id}" data-i="${i}" data-d="${d}" aria-label="${esc(n)} logged. View or remove">${ic('ok',17)}<span>Logged</span></button>`:mode==='log'?`<button class="go ${next?'next':''}" data-a="quicklog" data-v="${id}" data-i="${i}" aria-label="Log ${esc(n)}, ${rm(m.rm)}">Log</button>`:`<button class="go rnd" data-a="swap" data-i="${i}" data-d="${d}" aria-label="Swap ${esc(n)}">${ic('swap',20)}</button>`}</div>`};
-/* Order set by the owner: budget, calories, carbs fat protein, health check, scan and history, next meal, today's meals */
+/* Order set by the owner: budget, calories, carbs fat protein, health check, next meal, today's meals. Scan Meal is in the + menu */
 function vHome(){const P=S.P,pl=S.plan,d=wd(),ids=pl.days[d],logs=S.logs.filter(l=>l.d==today());
- const next=ids.findIndex((id,i)=>!isLg(i,id)),changed=JSON.stringify(pl.P)!==JSON.stringify(P),nd=new Date();nd.setDate(nd.getDate()-nutritionDay);const ok=scanConfigured();
+ const next=ids.findIndex((id,i)=>!isLg(i,id)),changed=JSON.stringify(pl.P)!==JSON.stringify(P),nd=new Date();nd.setDate(nd.getDate()-nutritionDay);
  return`${headOf('today-heading','Hi, '+esc(P.name),'','meal',122)}${todayBudgetCard(P.bud,tot(ids),logs)}
  ${nutritionCards(nutritionDay?S.logs.filter(l=>l.d===nd.toLocaleDateString('en-CA')):logs,P)}${dayCheck(ids,P)}
- <div class="today-tools one"><button type="button" data-a="scanopen" ${ok?'':'disabled aria-describedby="scan-access"'}>${ic('scanframe',20)} Scan Meal</button>${ok?'':'<p id="scan-access" class="mut sm">Scan Meal needs your own saved profile (18+).</p>'}</div>
  ${S.sample?note('This is a sample profile','<button class="pill" data-a="edit-all">Use mine</button>'):''}${changed?note('Your details changed','<button class="pill" data-a="gen">Update plan</button>'):budDown()||gapNote(pl,P,d)}
  ${next>=0?`<section class="grp">${smallHead('Next meal to log')}<div class="card list">${mrow(ids[next],next,d,'log',true)}</div></section>`:''}
  <section class="grp">${smallHead('Today’s meals','<button class="lk" data-a="view-logs">Meal History</button>')}<div class="card list">${ids.map((id,i)=>mrow(id,i,d,'log',i===next)).join('')}</div></section>`}
@@ -2140,7 +2136,7 @@ function dataSheet(){if(presenting)return shead('Privacy and data')+'<p>Sample h
 /* The same screen as the one written in the page itself, so nothing changes while the app starts */
 const BOOT_IMG=document.getElementById('boot-img').src;
 const vLoad=()=>`<div class="boot"><img src="${BOOT_IMG}" alt="" width="150" height="170" decoding="sync" draggable="false"><b>SiswaDiet</b><span role="status">Loading…</span></div>`;
-const vAuth=()=>{const up=AM==='up';return`<div class="full auth"><header class="tc"><img class="logo" src="${LOGO}" alt="SiswaDiet logo"><h1>${up?'Create your account':'Welcome to SiswaDiet'}</h1><p class="mut">${up?'Save your meal plan and logs.':'Eat well on a student budget.'}</p></header>${CFG_OK?'':note('Firebase sign-in is not configured.','','e')}<form id="af" class="card" novalidate>${up?'<div class="f"><label for="an">Name</label><input id="an" maxlength="30" autocomplete="nickname"></div>':''}<div class="f"><label for="ae">Email</label><input id="ae" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com"></div><div class="f"><label for="ap">Password</label><input id="ap" type="password" autocomplete="${up?'new-password':'current-password'}" ${up?'placeholder="At least 6 characters"':''}></div>
+const vAuth=()=>{const up=AM==='up';return`<div class="full auth"><header class="tc"><img class="logo" src="${LOGO}" alt="SiswaDiet logo"><h1>${up?'Create your account':'Welcome to SiswaDiet'}</h1><p class="mut">${up?'Save your meal plan and logs.':'Eat well on a student budget.'}</p></header>${CFG_OK?'':note('Firebase sign-in is not configured.','','e')}<form id="af" class="card" novalidate>${up?'<div class="f"><label for="an">Name</label><input id="an" maxlength="30" autocomplete="nickname" placeholder="Enter your name"></div>':''}<div class="f"><label for="ae">Email</label><input id="ae" type="email" inputmode="email" autocomplete="email" placeholder="Enter your email"></div><div class="f"><label for="ap">Password</label><input id="ap" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="${up?'Create a password (min 6)':'Enter your password'}"></div>
  <div class="row sp-b"><label class="chk" for="as"><input type="checkbox" id="as">Show password</label>${up?'':'<button type="button" class="lk" data-a="areset">Forgot password?</button>'}</div><p class="er" id="aer" role="alert"></p><button class="btn" type="submit" id="abtn">${up?'Create account':'Log in'}</button></form><button class="btn s" data-a="amode">${up?'I already have an account':'Create a new account'}</button><p class="foot">Your meal plans stay private to you.</p></div>`};
 const vWel=()=>`<div class="full">${sisi('wave','big')}<section class="pc"><h1>Eat smart.<br>Spend wisely.</h1><p>Meals that fit your goal, food rules and daily budget.</p></section>${S.plan&&!S.sample?`<button class="btn" data-a="cont">Continue as ${esc(S.P.name)}</button>`:'<button class="btn" data-a="start">Get started</button>'}<button class="btn s" data-a="sample">Try a sample profile</button><p class="foot">Signed in as ${esc(U?.email)}</p></div>`;
 
@@ -2323,12 +2319,12 @@ function scanSheet(s){const e=s.estimate,d=s.busy?'disabled':'',scanning=s.busy&
  <div class="cam-foot"><p class="cam-tip"><b>Take a photo</b>Put your whole meal inside the frame</p><div class="cam-btns"><button data-a="gallery63"><span>${ic('gallery63',24)}</span>Gallery</button><button class="shut" id="cam-shot" data-a="camshot" aria-label="Take photo" disabled><i></i></button><i aria-hidden="true"></i></div><p class="cam-note">Google Gemini reads your photo. Keep faces and IDs out.</p></div>`;
  return`<div class="cam-pic ${scanning?'scanning':e||!s.busy?'done':''} ${s.wide?'wide':''}">${s.preview?`<img class="blur" src="${s.preview}" alt="" aria-hidden="true"><img class="shot" src="${s.preview}" alt="Your meal">`:scanning?'':`<div class="cam-ubi">${sisi('meal','big')}</div>`}${scanning?`<div class="cam-fr"><i class="beam" aria-hidden="true"></i><i class="cn" aria-hidden="true"></i></div><strong class="cam-stat" role="status"><i class="spin"></i>${esc(s.message)}</strong>`:''}</div>${scanFiles(d)}
  ${scanning?'':`${s.preview?'<button class="cam-gap" data-a="campeek" aria-label="Show or hide the full photo"></button>':''}<div class="cam-res"><div class="cam-scroll">
- ${s.busy?`<p class="cam-wait" role="status"><i class="spin"></i>${esc(s.message)}</p>`:''}
- <section id="scan-estimate" ${e?'':'hidden'}>${e?`<h2>${esc(e.name)}</h2><p class="sm mut">${esc(e.description)}</p><p class="sm"><b>Portion:</b> ${esc(e.portion)}</p><div class="cam-k"><b>${nutritionNumber(e.kcal)}</b> kcal</div><div class="cam-n"><div><small>Carbs</small><b>${nutritionNumber(e.carbs)} g</b></div><div><small>Fat</small><b>${nutritionNumber(e.fat)} g</b></div><div><small>Protein</small><b>${nutritionNumber(e.protein)} g</b></div></div>`:''}</section>
+ ${s.busy&&!e?`<p class="cam-wait" role="status"><i class="spin"></i>${esc(s.message)}</p>`:''}
+ <section id="scan-estimate" class="${e&&(s.busy||s.name.trim()!==s.checked)?'old':''}" ${e?'':'hidden'}>${e?`<h2>${esc(e.name)}</h2><p class="sm mut">${esc(e.description)}</p><p class="sm cam-por"><b>Portion:</b> ${esc(e.portion)}</p><p class="sm cam-old">Numbers for ${esc(s.checked)}</p><div class="cam-k"><b>${nutritionNumber(e.kcal)}</b> kcal</div><div class="cam-n"><div><small>Carbs</small><b>${nutritionNumber(e.carbs)} g</b></div><div><small>Fat</small><b>${nutritionNumber(e.fat)} g</b></div><div><small>Protein</small><b>${nutritionNumber(e.protein)} g</b></div></div>`:''}</section>
  ${s.message&&!s.busy&&!e?`<p class="er" role="alert">${esc(s.message)}</p>`:''}
- <div class="f"><label for="scan-name">${e?'Wrong meal? Correct it':s.preview?'Type the meal name':'What did you eat?'}</label><div class="row"><input id="scan-name" data-scan="name" maxlength="120" placeholder="Half plate nasi kerabu" value="${esc(s.name)}" ${d}><button class="go" data-a="scanestimate" ${d}>Check</button></div></div>
+ <div class="f"><label for="scan-name">${e?'Wrong meal? Correct it':s.preview?'Type the meal name':'What did you eat?'}</label><div class="row"><input id="scan-name" data-scan="name" maxlength="120" autocomplete="off" enterkeyhint="go" placeholder="Half plate nasi kerabu" value="${esc(s.name)}" ${d}><button class="go" data-a="scanestimate" ${d}>Check</button></div></div>
  <div class="two" ${e?'':'hidden'}><div class="f"><label for="scan-slot">Meal</label><select id="scan-slot" data-scan="slot">${['Breakfast','Lunch','Dinner','Snack'].map((l,i)=>`<option value="${i}" ${i===s.slot?'selected':''}>${l}</option>`).join('')}</select></div><div class="f"><label for="scan-cost">Price (RM)</label><input id="scan-cost" data-scan="cost" type="number" min="0" step=".01" inputmode="decimal" placeholder="8.00" value="${esc(s.cost)}"></div></div>
- ${s.photo&&!s.busy?`<button class="lk" data-a="scanrun">${ic('scanframe',18)} Scan this photo again</button>`:''}<p class="foot">Google Gemini reads your photo or text. It is an estimate and can’t confirm allergens.</p></div><div class="cam-act" ${e?'':'hidden'}>${s.message&&!s.busy&&e?`<p class="er" role="alert">${esc(s.message)}</p>`:''}<button class="btn" data-a="scansave" ${e?'':'hidden disabled'}>Log Meal</button></div></div>`}`}
+ ${s.photo&&!s.busy?`<button class="lk" data-a="scanrun">${ic('scanframe',18)} Scan this photo again</button>`:''}<p class="foot">Google Gemini reads your photo or text. It is an estimate and can’t confirm allergens.</p></div><div class="cam-act" ${e?'':'hidden'}>${s.message&&!s.busy&&e?`<p class="er" role="alert">${esc(s.message)}</p>`:''}<button class="btn" id="scan-go" data-a="${scanOld(s)?'scanestimate':'scansave'}" ${s.busy||!e?'disabled':''}>${s.busy?'Checking…':scanOld(s)?'Check new calories':'Log Meal'}</button></div></div>`}`}
 /* The live back camera. It runs only while the camera page is open, and never uses the front camera. */
 let camS=null,camFor=null;
 const camOff=()=>{camS?.getTracks().forEach(t=>t.stop());camS=null;camFor=null};
@@ -2364,17 +2360,20 @@ const lvl=()=>V==='app'?tabLvl(tab):V==='wiz'?(profileEdit?(originalProfile&&!on
 const pageCls=()=>'app'+(V==='app'?' tabs dashboard '+{home:'today-page',plan:'week-page',explore:'explore-page',prog:'progress-page',prof:'profile-page',active:'sub-page active-page',sleep:'sub-page sleep-page',chat:'chat-page',hydro:'hydro-page hy-home',hydrohist:'hydro-page',hydroset:'hydro-page'}[tab]:'')+(lvl()?' stacked':'');
 function R(){const root=document.documentElement,app=$('#app');
  if(V==='load'&&$('#boot')){$('#boot-t')?.removeAttribute('id');return} /* already on screen: leave it still */
- const chips=$('.scroll')?.scrollLeft||0,top=sheet?.seen?$('#sh .sheet')?.scrollTop||0:0;
+ const chips=$('.scroll')?.scrollLeft||0,top=sheet?.seen?($('#sh .cam-scroll')||$('#sh .sheet'))?.scrollTop||0:0;
  $('meta[name="theme-color"]').content=root.dataset.theme==='dark'?(sheet?'#160B25':'#1A0F28'):sheet?.t==='scan'?'#1B0F2E':sheet?'#6C6279':'#F1E8FA';app.className=pageCls();root.classList.toggle('dashboard-view',V==='app');$('#update-slot').inert=!!sheet;
  app.innerHTML=`<div class="v${foc?' nv':''}" id="vw" tabindex="-1">${presenting&&V==='app'?'<div class="demo-strip">Sample history · Changes are temporary</div>':''}${page()}</div>`;dock();if(chips&&$('.scroll'))$('.scroll').scrollLeft=chips;
  $('#sh').innerHTML=sheet?shv():'';app.inert=!!sheet;if(sheet&&!sheet.seen)$('#toast').innerHTML='';syncSheetScroll(!!sheet);
- if(sheet){if(sheet.t==='log')updateLogEstimate();if(sheet.seen)$('#sh .sheet').scrollTop=top;else $('#sh .x')?.focus({preventScroll:true});sheet.seen=true}else if(foc){$('#vw').focus({preventScroll:true});scrollTo(0,0);foc=0}
+ if(sheet){if(sheet.t==='log')updateLogEstimate();if(sheet.seen)($('#sh .cam-scroll')||$('#sh .sheet')).scrollTop=top;else $('#sh .x')?.focus({preventScroll:true});sheet.seen=true}else if(foc){$('#vw').focus({preventScroll:true});scrollTo(0,0);foc=0}
  shownNow();recPaint();void camSync();
  if(sheet?.t==="act")$("#past-route")?.update?.(thick(store("acts").find(a=>a.id===sheet.id)?.r),0,true)}
 
 /* The keyboard covers the bottom of the screen: lift an open sheet above it */
 {const vv=window.visualViewport,lift=()=>{const b=$('#sh .bk'),k=b&&vv.scale<1.02?Math.max(0,Math.round(b.clientHeight-vv.height-vv.offsetTop)):0,on=k>120,d=document.documentElement;d.style.setProperty('--kb',(on?k:0)+'px');d.style.setProperty('--vt',(on?Math.round(vv.offsetTop):0)+'px');d.style.setProperty('--vh',on?Math.round(vv.height)+'px':'100%');d.classList.toggle('kb',on);if(on&&document.activeElement?.closest?.('.sheet'))document.activeElement.scrollIntoView({block:'nearest'})};
-if(vv){vv.addEventListener('resize',lift);vv.addEventListener('scroll',lift)}}
+if(vv){vv.addEventListener('resize',lift);vv.addEventListener('scroll',lift);
+/* Some phones report the keyboard late, or not at all, when it closes */
+for(const t of['focusin','focusout'])document.addEventListener(t,()=>{for(const ms of[80,350,700])setTimeout(lift,ms)})}}
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||e.isComposing||e.defaultPrevented||!t.matches?.('input')||t.form||/checkbox|radio|file|date/.test(t.type))return;e.preventDefault();if(t.id==='scan-name'&&sheet?.t==='scan'&&(!sheet.estimate||scanOld(sheet))){void analyzeScan(sheet,true);return}t.blur()});
 
 document.addEventListener('input',e=>{if(e.target.id==='why-q'&&sheet?.t==='why'){sheet.q=e.target.value;$('#why-list').innerHTML=whyList(sheet)}});
 /* Swipe a sheet down to close it (only from the top of its content) */
@@ -2907,7 +2906,7 @@ async function typeQ(q){q=q.trim();if(!q||CH.busy)return;CH.draft='';CH.m.push({
 
 /* ===== FLOATING NAVIGATION: stays on the page while screens change, so it can animate ===== */
 const DOCK=document.createElement('div');DOCK.id='dock';DOCK.hidden=true;
-DOCK.innerHTML=`<div class="dk-fade"></div><div class="dk-dim" data-a="x-menu-close"></div><div class="dk-wrap"><div class="dk-menu" id="dk-menu" role="group" aria-label="Quick actions" inert>${[['chat','chat','Ask Ubi'],['active','run','Active'],['sleep','moon','Sleep'],['hydro','drop','Hydro']].map(([k,i,t])=>`<button data-a="go" data-v="${k}">${ic(i,25)}<span>${t}</span></button>`).join('')}</div><nav class="dk" aria-label="Main">${[['home','home'],['plan','plan'],0,['explore','compass'],['prog','prog']].map(x=>x?`<button class="tab" data-a="go" data-v="${x[0]}">${ic(x[1],24)}<span>${MAIN[x[0]]}</span></button>`:`<div><button class="fab" data-a="x-menu" aria-label="More features" aria-expanded="false" aria-controls="dk-menu">${ic('plus',26)}</button></div>`).join('')}<i class="dk-dot" aria-hidden="true"></i></nav></div>`;
+DOCK.innerHTML=`<div class="dk-fade"></div><div class="dk-dim" data-a="x-menu-close"></div><div class="dk-wrap"><div class="dk-menu" id="dk-menu" role="group" aria-label="Quick actions" inert>${[['chat','chat','Ask Ubi'],['active','run','Active'],['','scanframe','Scan Meal'],['sleep','moon','Sleep'],['hydro','drop','Hydro']].map(([k,i,t])=>`<button data-a="${k?'go':'scanopen'}" data-v="${k}">${ic(i,25)}<span>${t}</span></button>`).join('')}</div><nav class="dk" aria-label="Main">${[['home','home'],['plan','plan'],0,['explore','compass'],['prog','prog']].map(x=>x?`<button class="tab" data-a="go" data-v="${x[0]}">${ic(x[1],24)}<span>${MAIN[x[0]]}</span></button>`:`<div><button class="fab" data-a="x-menu" aria-label="More features" aria-expanded="false" aria-controls="dk-menu">${ic('plus',26)}</button></div>`).join('')}<i class="dk-dot" aria-hidden="true"></i></nav></div>`;
 document.body.append(DOCK);
 let menuOn=false,dockTab='';
 function setMenu(on,focus,later){if(on===menuOn)return;menuOn=on;DOCK.classList.toggle('open',on);const m=$('#dk-menu'),b=$('#dock .fab'),a=m.querySelector('[data-v=active]');m.inert=!on;b.setAttribute('aria-expanded',on);b.setAttribute('aria-label',on?'Close menu':'More features');
@@ -3541,14 +3540,15 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
   if(!result.plan?.days){sheet.preview=result;R();return}
   S.P.bud=result.profile.bud;delete S.budWas;delete S.budBack;S.plan=PL=keepEaten(result.plan);day=wd();save();go('app','plan');toast('Plan updated','plan');
  }
- else if(a==='scanopen'&&scanConfigured()){sheet={t:'scan',step:'cam',slot:mealSlotNow(),cost:'',name:'',estimate:null,busy:false};R()}
+ else if(a==='scanopen'&&!scanConfigured()){if(menuOn)setMenu(false,true);toast('Scan Meal needs your own saved profile (18+).','empty')}
+ else if(a==='scanopen'){sheet={t:'scan',step:'cam',slot:mealSlotNow(),cost:'',name:'',estimate:null,busy:false};R()}
  else if(a==='camshot'&&sheet?.t==='scan'){t.disabled=true;void camShot(sheet)}
  else if(a==='scanagain'&&sheet?.t==='scan'&&!sheet.busy){Object.assign(sheet,{step:'cam',photo:null,preview:'',estimate:null,name:'',message:'',editName:false,sure:''});$('#sh .sheet').scrollTop=0;R()}
  else if(a==='campeek'&&sheet?.t==='scan'){$('#sh .cam').classList.toggle('peek')}
  else if((a==='take63'||a==='gallery63')&&sheet?.t==='scan'&&!sheet.busy){$(a==='take63'?'#scan-file':'#scan-upload').click()}
  else if(a==='scanrun'&&sheet?.t==='scan'){void analyzeScan(sheet)}
- else if(a==='scanestimate'&&sheet?.t==='scan'){void analyzeScan(sheet,true)}
- else if(a==='scansave'&&sheet?.t==='scan'){saveScan(sheet)}
+ else if(a==='scanestimate'&&sheet?.t==='scan'){document.activeElement?.blur?.();void analyzeScan(sheet,true)}
+ else if(a==='scansave'&&sheet?.t==='scan'){document.activeElement?.blur?.();saveScan(sheet)}
  else if(a=='foodlog'&&elig(S.P).out.some(m=>m.id===v)){sheet={t:'log',v,i:MB[v].c==='b'?0:MB[v].c==='s'?3:1,extra:true};R()}
  else if(a=='log'){sheet={t:'log',v,i:I};R()}
  else if(a=='selectswap'){sheet.selected=v;R();$('#sh .swap-option.on')?.focus({preventScroll:true})}
@@ -3622,9 +3622,8 @@ document.addEventListener('input',e=>{
  if(field==='cost')sheet.cost=e.target.value;
  if(field==='name'){
   sheet.name=e.target.value;
-  sheet.estimate=null;
-  $('#scan-estimate').hidden=true;
-  $('#sh [data-a="scansave"]').disabled=true;$('#sh .cam-act').hidden=true;
+  /* Only the button and the note change, so the panel keeps its place while the student types */
+  if(sheet.estimate){const old=scanOld(sheet),b=$('#scan-go');$('#scan-estimate').classList.toggle('old',sheet.name.trim()!==sheet.checked);b.dataset.a=old?'scanestimate':'scansave';b.textContent=old?'Check new calories':'Log Meal';if(sheet.message){sheet.message='';$('#sh .cam-act .er')?.remove()}e.target.scrollIntoView({block:'nearest'})}
  }
 });
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(t.id=='as'){$('#ap').type=t.checked?'text':'password';return}if(t.id==='lm'||t.id==='lqty'){if(t.id==='lm')delete $('#lc').dataset.edited;updateLogEstimate(true);return}if(t.id==='lc'){t.dataset.edited='true';return}if(t.id==='add-q'&&sheet){sheet.q=t.value;$('#add-list').innerHTML=addList(t.value);return}if(!k)return;
@@ -3683,7 +3682,7 @@ async function boot(u){
  if(own||fail)save();if(!safePlan())return remindersReady();const redo=!!S.plan?.days&&!S.plan.tr?.hc&&HNa(S.P).some(x=>x!=='meds')&&!missing().length;if(redo&&!replan())return remindersReady();const nw=newWeek();R();remindersReady();if(nw&&!redo)toast('New meals for this week.','plan');if(redo)toast('New meal plan made for your health notes')}
 /* After midnight, show the new day without waiting for a tap */
 let dayOn=today();
-function newDay(){if(dayOn===today()||V!=='app'||sheet||sliding||menuOn||tab==='chat'||REC)return;dayOn=today();day=wd();const nw=newWeek();R();if(nw)toast('New meals for this week.','plan')}
+function newDay(){if(document.activeElement?.matches?.('input,select')||dayOn===today()||V!=='app'||sheet||sliding||menuOn||tab==='chat'||REC)return;dayOn=today();day=wd();const nw=newWeek();R();if(nw)toast('New meals for this week.','plan')}
 setInterval(newDay,20000);addEventListener('focus',newDay);addEventListener('pageshow',newDay);document.addEventListener('visibilitychange',()=>{if(!document.hidden)newDay()});
 if(CFG_OK)onAuthStateChanged(auth,async u=>{if(presenting&&U?.uid!==u?.uid){clearPresentation();location.reload();return}if(!u){clearPresentation();canPresent=false}clearTimeout(tmr);tmr=0;clearTimeout(syncWait);syncMore=false;originalProfile=null;profileEdit=false;oneEdit=false;sheet=null;if(REC&&U?.uid!==u?.uid){recPause();REC=null}U=u;if(u)AM='in';if(!u){S=freshS();PL=null;V='auth';document.documentElement.dataset.theme='';return R()}
  return boot(u)});
