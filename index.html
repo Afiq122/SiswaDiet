@@ -1406,9 +1406,11 @@ function keepEaten(pl){if(!pl?.days||pl.mode==='none')return pl;const L=S.logs.f
  else open.forEach(i=>left-=cents(main[i]));
  let k=eaten+open.reduce((n,i)=>n+MB[main[i]].k,0);
  for(const id of day.slice(3))if(!snacks.some(x=>baseId(x)===baseId(id))&&!main.includes(id)&&!plan.some(l=>l.id&&baseId(l.id)===baseId(id))&&cents(id)<=left&&k+MB[id].k<=T.kHi){snacks.push(id);left-=cents(id);k+=MB[id].k}
+ /* Plain rice, dhal and vegetables go with a meal. When every meal is already eaten, only add food that can be eaten on its own. */
+ const alone=m=>open.length>0||!['pl-nasi-putih','cf-dhal-extra-bowl','fm-stir-fried-vegetables'].includes(baseId(m.id));for(const id of [...snacks])if(!alone(MB[id])&&!plan.some(l=>l.s===3&&l.id&&baseId(l.id)===baseId(id)))snacks.splice(snacks.indexOf(id),1);
  /* Still short of calories or protein: use the money left for up to 2 sides, snacks or drinks that fit the profile */
  const had=snacks.filter(id=>plan.some(l=>l.s===3&&l.id&&baseId(l.id)===baseId(id))),k0=eaten+open.reduce((n,i)=>n+MB[main[i]].k,0),p0=nutritionTotals(L).p+open.reduce((n,i)=>n+MB[main[i]].p,0),pay=Math.round(S.P.bud*100)-spent-open.reduce((n,i)=>n+cents(main[i]),0),miss=l=>Math.max(0,T.kLo-k0-l.reduce((n,m)=>n+m.k,0))+8*Math.max(0,T.pro-p0-l.reduce((n,m)=>n+m.p,0)),now=snacks.filter(id=>!had.includes(id)).map(id=>MB[id]);
- let add=now;if(miss([])>0&&pay>0){const used=new Set([...main,...had].map(baseId)),pool=elig(S.P).out.filter(m=>m.c==='s'&&!used.has(baseId(m.id))&&cents(m.id)<=pay),hn=HNa(S.P),bad0=healthFails([...main,...had],hn),val=l=>miss(l)+(hn.length?Math.max(0,healthFails([...main,...had,...l.map(m=>m.id)],hn)-bad0)*700:0)+l.filter(m=>!fine(m)).length*60+l.reduce((n,m)=>n+m.rm,0)*4;let bv=val(now);
+ let add=now;if(miss([])>0&&pay>0){const used=new Set([...main,...had].map(baseId)),pool=elig(S.P).out.filter(m=>m.c==='s'&&alone(m)&&!used.has(baseId(m.id))&&cents(m.id)<=pay),hn=HNa(S.P),bad0=healthFails([...main,...had],hn),val=l=>miss(l)+(hn.length?Math.max(0,healthFails([...main,...had,...l.map(m=>m.id)],hn)-bad0)*700:0)+l.filter(m=>!fine(m)).length*60+l.reduce((n,m)=>n+m.rm,0)*4;let bv=val(now);
   const test=l=>{if(l.reduce((n,m)=>n+cents(m.id),0)>pay||k0+l.reduce((n,m)=>n+m.k,0)>T.kHi)return;const v=val(l);if(v<bv-1e-6){bv=v;add=l}};
   test([]);pool.forEach((a,i)=>{test([a]);for(let j=i+1;j<pool.length;j++)if(baseId(a.id)!==baseId(pool[j].id)&&!(a.fam&&a.fam===pool[j].fam))test([a,pool[j]])})}
  pl.days[d]=[...main,...had,...add.map(m=>m.id)];return pl}
