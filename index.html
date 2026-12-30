@@ -411,7 +411,8 @@ body{min-height:var(--full);background:linear-gradient(#f1e8fa calc(env(safe-are
 .cam-res{position:absolute;z-index:2;left:0;right:0;bottom:0;max-height:66%;min-height:32%;display:flex;flex-direction:column;background:var(--card);color:var(--ink);border-radius:28px 28px 0 0;box-shadow:0 -10px 30px #1B0F2E55;overflow:hidden;transition:transform .3s ease-out}
 .cam-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:none;-webkit-overflow-scrolling:touch;padding:20px 16px 16px;display:grid;gap:14px;align-content:start}.cam-scroll>*{min-width:0}
 .cam-act{flex:none;padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--bd);background:var(--card);display:grid;gap:8px}.cam-act[hidden]{display:none}.cam-act .er{margin:0}
-:root.kb .cam-res{max-height:none;min-height:0;top:calc(66px + env(safe-area-inset-top))}:root.kb .cam-act{padding-bottom:12px}
+:root.kb .cam-res{max-height:none;min-height:0;top:calc(66px + env(safe-area-inset-top))}:root.kb .cam-act{padding-bottom:22px;border-top:0}
+:root.kb .cam-res{display:block;overflow-y:auto;overscroll-behavior:none;-webkit-overflow-scrolling:touch}:root.kb .cam-scroll{overflow:visible;padding-bottom:4px}
 .cam-res h2{margin:0;font-size:22px}.cam-res p{margin:4px 0 0}.cam.peek .cam-res{transform:translateY(102%)}.cam.peek .cam-pic .shot{transform:none;height:100%}
 .cam-k{margin-top:12px;color:var(--pri);font-weight:700}.cam-k b{font-size:40px;line-height:1.1;letter-spacing:-.03em}.cam-n{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.cam-n div{background:var(--lav);border-radius:16px;padding:10px 12px}.cam-n small{display:block;color:var(--mut)}.cam-n b{font-size:18px}.cam-k,.cam-n{transition:opacity .2s}.old .cam-k,.old .cam-n{opacity:.5}/* the note takes the place of the portion line, so nothing below it moves */.cam-old{display:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}.old .cam-old{display:block}.old .cam-por{display:none}
 .cam-wait{display:flex;align-items:center;gap:10px;font-weight:700}
@@ -424,6 +425,7 @@ body{min-height:var(--full);background:linear-gradient(#f1e8fa calc(env(safe-are
 .f select:not([data-tp]){-webkit-appearance:none;appearance:none;height:50px;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%238a6bc0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
 /* Scrolled text must not run through the phone's clock */
 html.scrolled body::before{content:"";position:fixed;z-index:6;top:0;left:0;right:0;height:env(safe-area-inset-top);background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);pointer-events:none}
+.sw-also{background:var(--lav);border-radius:16px;padding:10px 14px;margin-bottom:10px;font-size:14px;display:grid;gap:4px}.sw-also>b{display:flex;gap:6px;align-items:center;color:var(--pri)}.sw-also p{margin:0}.sw-also small{color:var(--mut);font-weight:700;margin-right:4px}.sw-also s{color:var(--mut)}.sw-also p svg{vertical-align:-2px}
 .bud-ask{display:grid;gap:10px;border:2px solid var(--pri)}.bud-ask h2{font-size:18px;display:flex;align-items:center;gap:8px}.bud-row{display:flex;align-items:center;gap:8px;font-size:17px}.bud-row s{color:var(--mut)}.bud-row b{font-size:24px;color:var(--pri)}.bud-ask .btn{margin:0}
 #sh [id^=rem-]:empty{display:none}.rem-say{font-size:13.5px;color:var(--mut);margin:-4px 0 8px}.rem-say.no{color:var(--ink);font-weight:700}
 .why-now{display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--lav);border-radius:16px;padding:10px 14px}.why-now span{display:grid}
@@ -1825,21 +1827,56 @@ function swapDecision(context,meal){
 }
 function swapContext({d,i},plan=S.plan,profile=S.P){
  const ids=plan.days[d];
- return {ids,slot:i,profile,base:mealStats(ids),filters:elig(profile),target:targets(profile)};
+ return {ids,slot:i,profile,base:mealStats(ids),filters:elig(profile),target:plan.tr?.T||targets(profile)};
 }
+/* How many health checks a day fails: carbs for diabetes, fat for cholesterol, salty meals for blood pressure */
+function healthFails(ids,hn){const ms=ids.map(id=>MB[id]),k=ms.reduce((a,m)=>a+m.k,0)||1;return(hn.includes('diabetes')&&ms.reduce((a,m)=>a+m.cb*4,0)/k>.5?1:0)+(hn.includes('chol')&&ms.reduce((a,m)=>a+m.f*9,0)/k>.35?1:0)+(hn.includes('bp')&&ms.filter(m=>m.na=='high').length>1?1:0)}
+/* The day after a swap. It keeps the budget (R4), the calorie and protein targets and the health checks by changing as little as possible:
+   nothing else, then the snacks or add-ons, then one more meal, then both. Meals already logged today never change.
+   A day that is already short, because the budget is very low, may stay as it is but may never get worse. Returns null when no such day exists. */
+function balancer(context,d,plan){
+ const {ids,slot,profile,filters,target:T,base}=context,hn=HNa(profile),cap=Math.round(profile.bud*100),today_=V==='app'&&plan===S.plan&&d===wd(),fixed=(i,id)=>today_&&!!isLg(i,id);
+ const g0=goalGap(base,T),h0=healthFails(ids,hn),ok=filters.out,ld=ok.filter(m=>m.c==='ld'),bs=ok.filter(m=>m.c==='b'),sn=ok.filter(m=>m.c==='s'),mid=(T.kLo+T.kHi)/2,c100=m=>Math.round(m.rm*100),used=new Map();plan.days.flat().forEach(id=>used.set(id,(used.get(id)||0)+1));
+ const keep=ids.slice(3).filter((id,n)=>n+3!==slot&&fixed(n+3,id)),old=ids.slice(3),sets=pick=>{const must=[...(pick?[pick]:[]),...keep.map(id=>MB[id])],out=[must],free=sn.filter(m=>!must.includes(m)),bad=(a,b)=>a.fam&&a.fam===b.fam;
+  if(must.length<2)for(let i=0;i<free.length;i++){if(must.some(x=>bad(x,free[i])))continue;out.push([...must,free[i]]);if(!must.length)for(let j=i+1;j<free.length;j++)if(!bad(free[i],free[j]))out.push([free[i],free[j]])}
+  return out.map(l=>({l,r:l.reduce((n,m)=>n+c100(m),0),k:l.reduce((n,m)=>n+m.k,0),p:l.reduce((n,m)=>n+m.p,0),ch:old.filter(id=>id!==ids[slot]&&!l.some(m=>m.id===id)).length+l.filter(m=>m!==pick&&!old.includes(m.id)).length,u:l.reduce((n,m)=>n+(old.includes(m.id)?0:used.get(m.id)||0),0)}))};
+ let shared=null;
+ return meal=>{
+  const main=ids.slice(0,3).map(id=>MB[id]);let S1;if(slot<3){main[slot]=meal;S1=shared||(shared=sets(null))}else S1=sets(meal);
+  /* limits of the snack choices, to skip hopeless days quickly */
+  const lim=S1.lim||(S1.lim=S1.reduce((a,x)=>[Math.min(a[0],x.r),Math.min(a[1],x.k),Math.max(a[2],x.k),Math.max(a[3],x.p)],[1e9,1e9,0,0]));
+  const can=[0,1,2].map(i=>i===slot||fixed(i,ids[i])?null:(i?ld:bs));
+  let best=null;
+  const test=(ms,extra,u)=>{if(ms[1]===ms[2])return;const r0=c100(ms[0])+c100(ms[1])+c100(ms[2]);if(r0>cap)return;const k0=ms[0].k+ms[1].k+ms[2].k,p0=ms[0].p+ms[1].p+ms[2].p;if(r0+lim[0]>cap||k0+lim[1]>T.kHi+g0[1]+1e-6||k0+lim[2]<T.kLo-g0[1]-1e-6||p0+lim[3]<T.pro-g0[0]-1e-6||best&&(extra*1000+u*20>=best.cost))return;
+   for(const s of S1){if(r0+s.r>cap)continue;const k=k0+s.k,p=p0+s.p,gp=Math.max(0,T.pro-p),gk=Math.max(T.kLo-k,k-T.kHi,0);if(gp>g0[0]+1e-6||gk>g0[1]+1e-6)continue;
+    const cost=(extra+s.ch)*1000+(u+s.u)*20+Math.abs(k-mid)/10;if(best&&cost>=best.cost)continue;
+    const day=[...ms.map(m=>m.id),...s.l.map(m=>m.id)];if(hn.length&&healthFails(day,hn)>h0)continue;best={ids:day,cost,n:extra+s.ch}}};
+  test(main,0,0);if(best&&best.n<2)return best;
+  for(const i of[0,1,2])if(can[i])for(const m of can[i])if(m!==MB[ids[i]]&&!main.includes(m)){const ms=[...main];ms[i]=m;test(ms,1,used.get(m.id)||0)}
+  if(best)return best;
+  const two=[0,1,2].filter(i=>can[i]);if(two.length===2){const[a,b]=two;for(const x of can[a])if(!main.includes(x))for(const y of can[b])if(y!==x&&!main.includes(y)){const ms=[...main];ms[a]=x;ms[b]=y;test(ms,2,(used.get(x.id)||0)+(used.get(y.id)||0))}}
+  return best}}
+/* The other meals of the day that change with a swap, in plain words */
+function swapExtra(before,after,slot,meal){const out=[];for(const i of[0,1,2])if(i!==slot&&before[i]!==after[i])out.push([SL[i],MB[before[i]],MB[after[i]]]);
+ const gone=before.slice(3).filter((id,n)=>n+3!==slot&&!after.includes(id)),add=after.slice(3).filter(id=>id!==meal.id&&!before.includes(id));
+ while(gone.length||add.length){const a=gone.shift(),b=add.shift();out.push([ADD_ON.has(b||a)?'Add-on':'Snack',a&&MB[a],b&&MB[b]])}return out}
+/* When nothing fits, the lowest budget (in RM 0.50 steps) that opens at least 3 choices for this meal */
+function swapBudget(s){for(const add of[.5,1,1.5,2,3,4,5,7,10]){const bud=Math.ceil((S.P.bud+add)*2)/2;if(swapOptions(s,S.plan,{...S.P,bud}).length>=3)return bud}return 0}
+let _sw={k:'',v:null};
 function swapOptions(s,plan=S.plan,profile=S.P){
- const context=swapContext(s,plan,profile);
- const counts=plan.days.flat().reduce((map,id)=>map.set(id,(map.get(id)||0)+1),new Map());
- return ML.filter(meal=>meal.c===MB[context.ids[s.i]].c&&meal.id!==context.ids[s.i])
-  .map(meal=>({...swapDecision(context,meal),used:counts.get(meal.id)||0}))
-  .filter(option=>!option.reasons.length);
-}
+ const context=swapContext(s,plan,profile),{ids,filters}=context,key=JSON.stringify([s.d,s.i,plan.days,profile.bud,context.target,filters.out.length,filters.out.map(m=>m.id).join(),HNa(profile),V==='app'&&s.d===wd()?S.logs.filter(l=>l.d===today()).map(l=>[l.s,l.id]):0]);
+ if(_sw.k===key)return _sw.v;
+ const cat=MB[ids[s.i]].c,fit=balancer(context,s.d,plan),counts=plan.days.flat().reduce((map,id)=>map.set(id,(map.get(id)||0)+1),new Map()),out=[];
+ out.hidden=0;
+ for(const meal of filters.out){if(meal.c!==cat||ids.includes(meal.id))continue;const day=fit(meal);if(!day){out.hidden++;continue}
+  const stats=mealStats(day.ids);out.push({meal,stats,total:stats.cents/100,base:context.base,reasons:[],used:counts.get(meal.id)||0,ids:day.ids,extra:swapExtra(ids,day.ids,s.i,meal)})}
+ _sw={k:key,v:out};return out}
 function rankSwaps(options,T){
  if(!options.length)return [];
  const cost=(a,b)=>a.stats.cents-b.stats.cents||a.meal.n.localeCompare(b.meal.n);
  const goal=(a,b)=>{
   const ag=goalGap(a.stats,T),bg=goalGap(b.stats,T);
-  return ag[0]-bg[0]||ag[1]-bg[1]||cost(a,b);
+  return ag[0]-bg[0]||ag[1]-bg[1]||a.extra.length-b.extra.length||cost(a,b);
  };
  const winners=[
   ['Best for your goal',[...options].sort(goal)[0]],
@@ -2288,19 +2325,19 @@ function mealSheet(s){const m=MB[s.id],ids=s.d!=null?S.plan.days[s.d]:null,td=V=
  <div class="sheet-foot">${lg?note(`${ic('ok',18)} Logged for ${rm(lg.rm)}`,`<button class="pill" data-a="unlog" data-v="${ids[s.i]}" data-i="${s.i}">Remove</button>`,'k'):td?`<button class="btn" data-a="quicklog" data-v="${m.id}" data-i="${s.i}">Log Meal, ${rm(m.rm)}</button>`:!ids?`<button class="btn" data-a="foodlog" data-v="${m.id}">Log Meal</button>`:''}${ids&&!lg?`<button class="btn ${td?'s':''}" data-a="swap" data-i="${s.i}" data-d="${s.d}">${ic('swap',20)} Swap Meal</button>`:''}${td&&!lg?`<button class="lk" data-a="log" data-v="${m.id}" data-i="${s.i}">I paid a different price</button>`:''}${ids&&!td&&V==='app'?`<button class="lk" data-a="foodlog" data-v="${m.id}">Log this for today</button>`:''}</div>`}
 function addSheet(s){return shead('Add Meal')+`<div class="srch in">${ic('explore',20)}<input id="add-q" type="search" aria-label="Search foods" placeholder="Nasi, telur, roti…" value="${esc(s.q||'')}"></div><div id="add-list" class="opts">${addList(s.q||'')}</div><button class="btn s" data-a="logown">${ic('pencil',19)} Type my own meal</button>`}
 function addList(q){const rs=readSearch(q),t=rs.t,o=elig(S.P).out.filter(rs.test).sort((a,b)=>a.n.localeCompare(b.n));return o.slice(0,t.length?30:8).map(m=>`<button class="opt" data-a="foodlog" data-v="${m.id}">${tile(CI[m.c])}<span><b>${esc(m.n)}</b><small>${mline(m)}</small></span>${ic('plus',20)}</button>`).join('')||'<p class="mut tc">No match. Type your own meal instead.</p>'}
-function reasonInspector(s){const ids=S.plan.days[s.d],m=MB[s.id],c=swapContext(s),o=swapDecision(c,m),bad=o.reasons.length;
+function reasonInspector(s){const ids=S.plan.days[s.d],m=MB[s.id],c=swapContext(s),opt=s.find||m.id===ids[s.i]?null:swapOptions(s).find(x=>x.meal.id===m.id),o=opt||swapDecision(c,m),bad=o.reasons.length||(!opt&&m.id!==ids[s.i]);
+ if(bad&&!o.reasons.length)o.reasons.push('Your day would miss your targets: '+goalStatusText(o.stats,c.target)+'.');
  return shead('Does it fit?')+(s.find?`<div class="f"><label for="why-q">Which food?</label><input id="why-q" type="search" autocomplete="off" placeholder="Satay, nasi lemak…" value="${esc(s.q||'')}"></div><div id="why-list" class="opts">${whyList(s)}</div>`:`<div class="why-now"><span><small class="mut">Food</small><b>${esc(m.n)}</b></span><button class="go" data-a="why-find">Change</button></div>
  <div class="two"><div class="f"><label for="why-day">Day</label><select id="why-day" data-why="d">${DAYS.map((d,i)=>`<option value="${i}" ${i===s.d?'selected':''}>${d}</option>`).join('')}</select></div><div class="f"><label for="why-slot">Replaces</label><select id="why-slot" data-why="i">${ids.map((id,i)=>`<option value="${i}" ${i===s.i?'selected':''}>${SL[i]}</option>`).join('')}</select></div></div>
- <div aria-live="polite">${bad?note(`<b>Doesn’t fit</b>${o.reasons.map(r=>`<p>${esc(r)}</p>`).join('')}`):note(m.id===ids[s.i]?'Already in your plan':`<b>Fits.</b> Day total ${rm(o.total)}.<br>${goalStatusText(o.stats,c.target)}.`,'','k')}</div>`)}
+ <div aria-live="polite">${bad?note(`<b>Doesn’t fit</b>${o.reasons.map(r=>`<p>${esc(r)}</p>`).join('')}`):note(m.id===ids[s.i]?'Already in your plan':`<b>Fits.</b> Day total ${rm(o.total)}.<br>${goalStatusText(o.stats,c.target)}.${opt?.extra.length?`<br>${opt.extra.length} other ${opt.extra.length===1?'item':'items'} that day would change too.`:''}`,'','k')}</div>`)}
 /* Every food is listed here, also hidden ones, because this page explains why a food is hidden */
 function whyList(s){const q=(s.q||'').trim(),rs=readSearch(q),l=(q?ML.filter(rs.test).sort((a,b)=>rs.rank(a)-rs.rank(b)||a.n.localeCompare(b.n)):[...ML].sort((a,b)=>a.n.localeCompare(b.n)));
  return l.slice(0,q?20:158).map(x=>`<button class="opt" data-a="why-pick" data-v="${x.id}">${tile(CI[x.c])}<span><b>${esc(x.n)}</b><small>${mline(x)}</small></span></button>`).join('')||'<p class="mut tc">No match. Try a food or ingredient.</p>'}
 const refocus=id=>{if(matchMedia('(pointer:fine)').matches)$('#'+id)?.focus({preventScroll:true})}; /* on a phone this would open the picker again */
-function swapSheet(s){const c=swapContext(s),o=swapOptions(s),rec=rankSwaps(o,c.target),ri=new Set(rec.map(x=>x.meal.id)),rest=o.filter(x=>!ri.has(x.meal.id)).sort((a,b)=>a.total-b.total),pick=o.find(x=>x.meal.id===s.selected);
+function swapSheet(s){const c=swapContext(s),o=swapOptions(s),rec=rankSwaps(o,c.target),ri=new Set(rec.map(x=>x.meal.id)),rest=o.filter(x=>!ri.has(x.meal.id)).sort((a,b)=>a.total-b.total),pick=o.find(x=>x.meal.id===s.selected),up=o.length?0:swapBudget(s);
  const LBL={'Best for your goal':'Best for goal','Cheapest':'Cheapest','Less repetition':'Something new'};
  const b=x=>`<button class="opt swap-option ${s.selected===x.meal.id?'on':''}" aria-pressed="${s.selected===x.meal.id}" data-a="selectswap" data-v="${x.meal.id}">${tile(CI[x.meal.c])}<span><b>${esc(x.meal.n)}</b><small>${mline(x.meal)}</small></span>${x.labels?`<span class="tag" style="margin:0">${LBL[x.labels[0]]}</span>`:topTag(x.meal,S.P)}</button>`;
- const avail=(Math.round(S.P.bud*100)-c.base.cents+Math.round(MB[c.ids[s.i]].rm*100))/100;
- return shead('Swap '+SL[s.i].toLowerCase())+`<p class="mut">Now: ${esc(MB[c.ids[s.i]].n)}. Up to ${rm(Math.max(0,avail))} for this meal.</p>`+(o.length?`<div class="opts">${rec.map(b).join('')}</div>`:note('Nothing else fits your budget and food choices.'))+(rest.length?`<details ${rest.some(x=>x.meal.id===s.selected)?'open':''}><summary>More meals${ic('next',18)}</summary><div class="opts">${rest.map(b).join('')}</div></details>`:'')+`<button class="lk" data-a="inspect-food" data-i="${s.i}" data-d="${s.d}" data-v="${s.selected||c.ids[s.i]}">Check another food</button><div class="sheet-foot">${pick?`<p class="sm mut">New day: ${nutritionNumber(pick.stats.k)} kcal, ${nutritionNumber(pick.stats.p)} g protein. ${goalStatusText(pick.stats,c.target)}.</p>`:''}${o.length?`<button class="btn" data-a="doswap" ${pick?'':'disabled'}>${pick?`Swap · day total ${rm(pick.total)}`:'Pick a meal'}</button>`:'<button class="btn" data-a="budget-preview">Change budget</button>'}</div>`}
+ return shead('Swap '+SL[s.i].toLowerCase())+`<p class="mut">Now: ${esc(MB[c.ids[s.i]].n)}. ${o.length?goalGap(c.base,c.target).some(g=>g>0)?'Every choice fits your budget.':'Every choice fits your budget and targets.':''}</p>`+(o.length?`<div class="opts">${rec.map(b).join('')}</div>`:(up=>note('No other meal fits your budget and targets.'+(up?' A budget of '+rm(up)+' gives you more choices.':''),''))(up))+(rest.length?`<details ${rest.some(x=>x.meal.id===s.selected)?'open':''}><summary>More meals${ic('next',18)}</summary><div class="opts">${rest.map(b).join('')}</div>${o.hidden?`<p class="sm mut">${o.hidden} more ${o.hidden===1?'meal is':'meals are'} hidden because ${o.hidden===1?'it':'they'} would break your budget or targets.</p>`:''}</details>`:'')+`<button class="lk" data-a="inspect-food" data-i="${s.i}" data-d="${s.d}" data-v="${s.selected||c.ids[s.i]}">Check another food</button><div class="sheet-foot">${pick?`<p class="sm mut">New day: ${nutritionNumber(pick.stats.k)} kcal, ${nutritionNumber(pick.stats.p)} g protein. ${goalStatusText(pick.stats,c.target)}.</p>`:''}${pick?.extra.length?`<div class="sw-also"><b>${ic('swap',17)} Also changes, to keep you on track</b>${pick.extra.map(([l,a,z])=>`<p><small>${l}</small> ${a&&z?`<s>${esc(a.n)}</s> ${ic('next',14)} <b>${esc(z.n)}</b>`:z?`Add <b>${esc(z.n)}</b>, ${rm(z.rm)}`:`Remove <b>${esc(a.n)}</b>`}</p>`).join('')}</div>`:''}${o.length?`<button class="btn" data-a="doswap" ${pick?'':'disabled'}>${pick?`Swap · day total ${rm(pick.total)}`:'Pick a meal'}</button>`:'<button class="btn" data-a="budget-preview" data-v="'+(up||'')+'">'+(up?'Try '+rm(up):'Change budget')+'</button>'}</div>`}
 function budgetSheet(s){const pv=s.preview,n=pv?.plan,pr=pv?.profile?.bud,cur=S.P.bud,sg=best(analyse(S.P)),g=n?.days?gap(n,pv.profile,wd()):'';
  const need=n?.days?(sg??Math.ceil(Math.max(n.tr.minGoal||0,n.tr.minFull||0)*2)/2):0;
  const avg=p=>p.days.reduce((a,x)=>a+tot(x),0)/p.days.length;
@@ -2352,9 +2389,11 @@ async function camSync(){const scan=sheet?.t==='scan'&&sheet.step==='cam'&&!docu
   camS=st;st.getVideoTracks()[0].addEventListener('ended',()=>{if(camS===st){camOff();if(sheet===scan&&scan.step==='cam')camSay('The camera stopped. Open it again, or choose a photo.',true)}});await show();
  }catch(e){if(camFor!==scan)return;if(sheet===scan&&scan.step==='cam')e.name==='NotAllowedError'||e.name==='SecurityError'?camSay('SiswaDiet can’t use the camera yet. Allow it in your browser settings, or use a button below.',true):e.name==='OverconstrainedError'||e.name==='NotFoundError'?camSay('No back camera found on this device. Choose a photo instead.'):camSay('The camera could not open. Use a button below.',true)}}
 document.addEventListener('visibilitychange',()=>{if(sheet?.t==='scan')void camSync()});
-/* Only the panel's own list scrolls. At its top or bottom, and everywhere else, a drag does nothing, so no gap can be pulled open. */
-{let y=0;document.addEventListener('touchstart',e=>{y=e.touches[0].clientY},{passive:true});
-document.addEventListener('touchmove',e=>{if(sheet?.t!=='scan'||!e.cancelable)return;const c=e.target.closest?.('.cam-scroll'),now=e.touches[0].clientY,dy=now-y;y=now;if(!c||(dy>0&&c.scrollTop<=0)||(dy<0&&c.scrollTop+c.clientHeight>=c.scrollHeight-1))e.preventDefault()},{passive:false})}
+/* The part of the scan panel that scrolls: its list, or the whole panel while the keyboard is open */
+const camBox=()=>$(document.documentElement.classList.contains('kb')?'#sh .cam-res':'#sh .cam-scroll');
+/* Everywhere outside it a drag does nothing, so no gap can be pulled open. It starts 1 px from its ends, because a phone cancels the whole drag when it starts exactly at an end. */
+document.addEventListener('touchstart',e=>{if(sheet?.t!=='scan')return;const c=camBox();if(!c||!c.contains(e.target))return;const m=c.scrollHeight-c.clientHeight;if(m>2){if(c.scrollTop<=0)c.scrollTop=1;else if(c.scrollTop>=m)c.scrollTop=m-1}},{passive:true});
+document.addEventListener('touchmove',e=>{if(sheet?.t!=='scan'||!e.cancelable)return;const c=camBox();if(!c||!c.contains(e.target)||c.scrollHeight-c.clientHeight<=2)e.preventDefault()},{passive:false});
 /* Keeps exactly what the student saw on the screen */
 async function camShot(scan){const v=$('#cam-v');if(!camS||!v?.videoWidth||scan.busy)return;const W=v.videoWidth,H=v.videoHeight,k=Math.max(v.clientWidth/W,v.clientHeight/H),w=Math.min(W,v.clientWidth/k),h=Math.min(H,v.clientHeight/k),c=document.createElement('canvas');c.width=Math.round(w);c.height=Math.round(h);c.getContext('2d').drawImage(v,(W-w)/2,(H-h)/2,w,h,0,0,c.width,c.height);
  const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.92));if(b&&sheet===scan&&scan.step==='cam')void selectScanPhoto(scan,b)}
@@ -2394,11 +2433,11 @@ const lvl=()=>V==='app'?tabLvl(tab):V==='wiz'?(profileEdit?(originalProfile&&!on
 const pageCls=()=>'app'+(V==='app'?' tabs dashboard '+{home:'today-page',plan:'week-page',explore:'explore-page',prog:'progress-page',prof:'profile-page',active:'sub-page active-page',sleep:'sub-page sleep-page',chat:'chat-page',hydro:'hydro-page hy-home',hydrohist:'hydro-page',hydroset:'hydro-page'}[tab]:'')+(lvl()?' stacked':'');
 function R(){const root=document.documentElement,app=$('#app');
  if(V==='load'&&$('#boot')){$('#boot-t')?.removeAttribute('id');return} /* already on screen: leave it still */
- const chips=$('.scroll')?.scrollLeft||0,top=sheet?.seen?($('#sh .cam-scroll')||$('#sh .sheet'))?.scrollTop||0:0;
+ const chips=$('.scroll')?.scrollLeft||0,top=sheet?.seen?(camBox()||$('#sh .sheet'))?.scrollTop||0:0;
  $('meta[name="theme-color"]').content=root.dataset.theme==='dark'?(sheet?'#160B25':'#1A0F28'):sheet?.t==='scan'?'#1B0F2E':sheet?'#6C6279':'#F1E8FA';app.className=pageCls();root.classList.toggle('dashboard-view',V==='app');$('#update-slot').inert=!!sheet;
  app.innerHTML=`<div class="v${foc?' nv':''}" id="vw" tabindex="-1">${presenting&&V==='app'?'<div class="demo-strip">Sample history · Changes are temporary</div>':''}${page()}</div>`;dock();if(chips&&$('.scroll'))$('.scroll').scrollLeft=chips;
  $('#sh').innerHTML=sheet?shv():'';app.inert=!!sheet;if(sheet&&!sheet.seen)$('#toast').innerHTML='';syncSheetScroll(!!sheet);
- if(sheet){if(sheet.t==='log')updateLogEstimate();if(sheet.seen)($('#sh .cam-scroll')||$('#sh .sheet')).scrollTop=top;else $('#sh .x')?.focus({preventScroll:true});sheet.seen=true}else if(foc){$('#vw').focus({preventScroll:true});scrollTo(0,0);foc=0}
+ if(sheet){if(sheet.t==='log')updateLogEstimate();if(sheet.seen)(camBox()||$('#sh .sheet')).scrollTop=top;else $('#sh .x')?.focus({preventScroll:true});sheet.seen=true}else if(foc){$('#vw').focus({preventScroll:true});scrollTo(0,0);foc=0}
  shownNow();recPaint();void camSync();
  if(sheet?.t==="act")$("#past-route")?.update?.(thick(store("acts").find(a=>a.id===sheet.id)?.r),0,true)}
 
@@ -2445,6 +2484,12 @@ const weights=()=>[...store('weights')].sort((a,b)=>a.d<b.d?-1:1);
 function lineChart(w){const W=320,H=120,v=w.map(x=>x.w),lo=Math.min(...v),hi=Math.max(...v),pad=Math.max(.8,(hi-lo)*.25),a=lo-pad,b=hi+pad,t0=+new Date(w[0].d),t1=+new Date(w[w.length-1].d);
  const p=w.map(x=>[10+(W-20)*(+new Date(x.d)-t0)/((t1-t0)||1),H-10-(H-20)*(x.w-a)/(b-a)].map(n=>+n.toFixed(1)));
  return`<svg class="wline" viewBox="0 0 ${W} ${H}" role="img" aria-label="Weight from ${kg(v[0])} on ${shortD(w[0].d)} to ${kg(v[v.length-1])} on ${shortD(w[w.length-1].d)}"><path class="wl-b" d="M10 ${H-10}H${W-10}M10 ${H/2}H${W-10}M10 10H${W-10}"/><path class="wl-l" d="M${p.map(q=>q.join(' ')).join('L')}"/>${p.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="${i===p.length-1?5.5:3.5}"/>`).join('')}</svg><div class="row sp-b sm mut"><span>${shortD(w[0].d)}</span><span>${shortD(w[w.length-1].d)}</span></div>`}
+/* A log that changed the profile keeps the old profile weight in pw, so removing that log can put it back */
+function setProfileWeight(e,before){if(S.P.w===e.w)return;e.pw=before&&before.pw!=null&&S.P.w===before.w?before.pw:S.P.w;S.P.w=e.w}
+/* Returns [weight now in the profile, a function that undoes it], or null when the profile does not depend on this log */
+function dropWeight(e){if(e.pw==null)return null;const later=store('weights').find(x=>x.pw===e.w&&x!==e);
+ if(S.P.w===e.w){const was=S.P.w;S.P.w=e.pw;return[e.pw,()=>{S.P.w=was}]}
+ if(later){later.pw=e.pw;return[null,()=>{later.pw=e.w}]}return null}
 function weightCard(){const w=weights().slice(-12),l=w[w.length-1],f=w[0],c=l?+(l.w-f.w).toFixed(1):0;
  return`<section class="card weight-card" aria-labelledby="wt-t"><div class="row sp"><h3 id="wt-t">${ic('scale',22)} Weight</h3>${w.length?'<button class="lk" data-a="x-weights">History</button>':''}</div>${l?`<p class="wnow"><b>${kg(l.w)}</b> <span class="mut sm">${w.length>1?(c?(c>0?'+':'−')+kg(Math.abs(c)):'No change')+' since '+shortD(f.d):dayName(l.d)}</span></p>${w.length>1?lineChart(w):'<p class="sm mut">Log again next week to see your line.</p>'}`:'<p class="mut sm">Log it once a week to see your line.</p>'}${tips('weight')}<button class="btn s" data-a="x-weight">${ic('plus',20)} Log weight</button></section>`}
 function weightSheet(){const l=weights().pop();return shead('Log weight')+`<div class="f"><label for="xw">Weight (kg)</label><input id="xw" class="big" type="number" inputmode="decimal" step="0.1" min="25" max="250" value="${l?l.w:S.P.w||''}"></div><div class="f"><label for="xwd">Date</label><input id="xwd" type="date" max="${today()}" value="${today()}"></div><label class="chk" for="xwp"><input type="checkbox" id="xwp">Also update my profile weight</label><p class="sm mut">Your meal plan only changes if you tick this and then update your plan.</p><p class="er" id="xe" role="alert"></p><div class="sheet-foot"><button class="btn" data-a="x-saveweight">Save</button></div>`}
@@ -3049,7 +3094,7 @@ if(ownSwipe){const x1=32;let g=null,raf=0;
  document.addEventListener('touchend',()=>done(true));document.addEventListener('touchcancel',()=>done(false))}
 
 /* A pop-up holds the page still without changing its size. Shrinking the page is what left a strip under pop-ups on iPhone. */
-{const hold=e=>{if(!sheet)return;const s=e.target.closest?.('.sheet');if((!s||(s.scrollHeight<=s.clientHeight+1&&!e.target.closest('.scroll,input[type=range]')))&&e.cancelable)e.preventDefault()};document.addEventListener('touchmove',hold,{passive:false});document.addEventListener('wheel',hold,{passive:false})}
+{const hold=e=>{if(!sheet||sheet.t==='scan'&&sheet.step==='res')return; /* the scan panel has its own rule, see camBox */const s=e.target.closest?.('.sheet');if((!s||(s.scrollHeight<=s.clientHeight+1&&!e.target.closest('.scroll,input[type=range]')))&&e.cancelable)e.preventDefault()};document.addEventListener('touchmove',hold,{passive:false});document.addEventListener('wheel',hold,{passive:false})}
 
 /* ===== EVENTS ===== */
 const xe=t=>{const e=$('#xe');if(e)e.textContent=t},open2=(t,s)=>{opener={a:t.dataset.a,v:t.dataset.v,i:t.dataset.i,d:t.dataset.d};sheet=s;R()};
@@ -3065,8 +3110,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  if(a==='x-weight')open2(t,{t:'weight'});else if(a==='x-weights')open2(t,{t:'weights'});
  else if(a==='x-saveweight'){const w=Math.round(parseFloat($('#xw').value)*10)/10,d=$('#xwd').value;if(!(w>=25&&w<=250))return fired('R95')&&xe('Enter a weight from 25 to 250 kg.');if(!okDate(d))return xe('Choose today or a past date.');
   const lw=(weights().filter(x=>x.d!==d).pop()||{}).w||S.P.w,dw=lw?Math.round((w-lw)*10)/10:0;if(lw&&Math.abs(dw)>lw*.1&&sheet.sure!==w){sheet.sure=w;return xe('That is '+Math.abs(dw)+' kg '+(dw>0?'more':'less')+' than before. If it is right, tap Save again.')}
-  if(store('weights').some(x=>x.d===d))fired('R96');S.weights=store('weights').filter(x=>x.d!==d);S.weights.push({d,w});if($('#xwp').checked)S.P.w=w;save();sheet=null;R();toast('Weight saved')}
- else if(a==='x-useweight'){const w=weights().pop(),o=S.P.w;if(!w)return;S.P.w=w.w;save();R();toast('Profile weight updated','',()=>{S.P.w=o})}
+  if(store('weights').some(x=>x.d===d))fired('R96');const before=store('weights').find(x=>x.d===d),e={d,w};S.weights=store('weights').filter(x=>x.d!==d);S.weights.push(e);if($('#xwp').checked)setProfileWeight(e,before);else if(before?.pw!=null){if(S.P.w===before.w)S.P.w=before.pw}save();sheet=null;R();toast('Weight saved')}
+ else if(a==='x-useweight'){const w=weights().pop(),o=S.P.w,pw=w?.pw;if(!w)return;setProfileWeight(w);save();R();toast('Profile weight updated','',()=>{S.P.w=o;if(pw==null)delete w.pw;else w.pw=pw})}
  else if(a==='x-type'){recType=v;pickedProfile=S.P;R()}
  else if(a==='x-start'){if(REC)return;REC={type:recType,t:Date.now(),d:0,ms:0,at:0,on:false,segs:[],watch:null,msg:''};recOn();foc=1;R()}
  else if(a==='x-pause'){recPause();REC.msg='';R()}
@@ -3081,7 +3126,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  else if(a==='x-act')open2(t,{t:'act',id:v});else if(a==='x-more'){ACN+=20;R()}else if(a==='x-share')presenting?toast('Sharing is off for sample activities.'):void shareAct(v);
  else if(a==='x-sleep')open2(t,{t:'sleep'});
  else if(a==='x-savesleep'){const b=$('#xsb').value,w=$('#xsw').value,d=$('#xsd').value;if(!b||!w)return xe('Enter both times.');const m=sleepMin(b,w);if(m<15||m>960)return fired('R91')&&xe('That is '+hm(m)+'. Please check both times.');if(!okDate(d))return xe('Choose today or a past date.');if(d===today()&&hyToMin(w)>hyMin())return xe('It is not '+t12(w)+' yet. Enter the time you woke up.');S.sleep=store('sleep').filter(x=>x.d!==d);S.sleep.push({d,b,w,m});save();const bad=d===today()&&m<360;sheet=bad?{t:'sleepwarn'}:null;R();if(!bad)toast('Sleep saved. '+(m<420?'A bit low.':m<=540?'Normal. Well done!':'A bit long.'),'sleep')}
- else if(a==='x-del'){const k=t.dataset.k,l=store(k),i=l.findIndex(x=>(k==='acts'?x.id:x.d)===v);if(i<0)return;const[x]=l.splice(i,1);save();if(sheet?.t==='act')sheet=null;R();toast('Removed','',()=>{store(k).push(x)})}
+ else if(a==='x-del'){const k=t.dataset.k,l=store(k),i=l.findIndex(x=>(k==='acts'?x.id:x.d)===v);if(i<0)return;const[x]=l.splice(i,1),back=k==='weights'?dropWeight(x):null;save();if(sheet?.t==='act')sheet=null;R();toast(back?.[0]!=null?'Removed. Profile weight is '+kg(back[0])+' again':'Removed','',()=>{store(k).push(x);back?.[1]()})}
  else if(a==='x-q')void tapQ(v);
  else if(a==='x-food')open2(t,{t:'meal',id:v});
 });
@@ -3626,10 +3671,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  else if(a=='doswap'){
   const selected=swapOptions(sheet).find(option=>option.meal.id==sheet.selected);
   if(!selected)return;
-  S.plan.days[sheet.d][sheet.i]=selected.meal.id;S.fl=S.fl||{};S.fl.swap=1;
-  const T=targets(S.P);
+  const d=sheet.d,old=[...S.plan.days[d]],mode=S.plan.mode,T=S.plan.tr.T||targets(S.P);S.plan.days[d]=[...selected.ids];S.fl=S.fl||{};S.fl.swap=1;
   S.plan.mode=S.plan.days.every(ids=>goalGap(mealStats(ids),T).every(gap=>gap===0))?'full':'partial';
-  save();sheet=null;R();toast('Swapped. Day total '+rm(selected.total),'plan');
+  save();sheet=null;R();const n=selected.extra.length;toast('Swapped'+(n?', and '+n+' more changed':'')+'. Day total '+rm(selected.total),'plan',()=>{S.plan.days[d]=old;S.plan.mode=mode});
  }
  else if(a==='view-logs'){sheet={t:'logs'};R()}
  else if(a==='remove-log'&&sheet?.t==='logs'&&S.logs[I]){
