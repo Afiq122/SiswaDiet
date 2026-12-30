@@ -388,6 +388,34 @@ body{min-height:var(--full);background:linear-gradient(#f1e8fa calc(env(safe-are
 .fr.scanning .cn{display:block;position:absolute;inset:14px;pointer-events:none;--c:#fff;background:linear-gradient(var(--c),var(--c)) 0 0/28px 4px,linear-gradient(var(--c),var(--c)) 0 0/4px 28px,linear-gradient(var(--c),var(--c)) 100% 0/28px 4px,linear-gradient(var(--c),var(--c)) 100% 0/4px 28px,linear-gradient(var(--c),var(--c)) 0 100%/28px 4px,linear-gradient(var(--c),var(--c)) 0 100%/4px 28px,linear-gradient(var(--c),var(--c)) 100% 100%/28px 4px,linear-gradient(var(--c),var(--c)) 100% 100%/4px 28px;background-repeat:no-repeat;animation:cn 1.1s ease-in-out infinite alternate}
 .fr.scanning>img{filter:brightness(.82)}@keyframes beam{from{transform:translateY(-100%)}to{transform:translateY(0)}}@keyframes cn{to{inset:22px}}
 @media(prefers-reduced-motion:reduce){.fr.scanning .beam,.fr.scanning .cn{animation:none}.fr.scanning .beam{transform:translateY(-45%)}}
+/* ===== SCAN MEAL: full-screen camera, then the result over the photo ===== */
+.cam-bk{background:#1B0F2E;align-items:stretch}.cam-bk::after{display:none}
+.sheet.cam{width:min(100%,520px);height:calc(100dvh - var(--kb,0px));max-height:none!important;border-radius:0;padding:0!important;gap:0;display:block;background:#1B0F2E;color:#fff;overflow:auto}.cam.live{overflow:hidden}
+.cam-top{position:sticky;z-index:4;top:0;height:calc(82px + env(safe-area-inset-top));margin-bottom:calc(-82px - env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px 26px;background:linear-gradient(#1B0F2Ecc,#1B0F2E00);pointer-events:none}.cam-top>*{pointer-events:auto}
+.cam-top h2{font-size:18px;color:#fff;margin:0}.cam-top .x{position:static;width:44px;height:44px;margin:0;border:0;border-radius:50%;display:grid;place-items:center;background:#1B0F2E99;color:#fff}.cam-sp{width:44px}
+.cam-re{display:inline-flex;align-items:center;gap:6px;min-height:44px;border:0;border-radius:99px;padding:0 14px;background:#1B0F2E99;color:#fff;font-weight:700;font-size:14px}
+#cam-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#1B0F2E}
+.cam-fr{position:absolute;z-index:2;left:50%;top:42%;width:min(78vw,340px,42dvh);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:26px;border:2px solid #ffffff40;box-shadow:0 0 0 200vmax #1B0F2E66;pointer-events:none}.cam-fr.off{display:none}
+.cam-fr .cn{position:absolute;inset:-4px;border-radius:28px;border:5px solid #fff;--g:62px;-webkit-mask:linear-gradient(#000,#000) 0 0/var(--g) var(--g),linear-gradient(#000,#000) 100% 0/var(--g) var(--g),linear-gradient(#000,#000) 0 100%/var(--g) var(--g),linear-gradient(#000,#000) 100% 100%/var(--g) var(--g);-webkit-mask-repeat:no-repeat;mask:linear-gradient(#000,#000) 0 0/var(--g) var(--g),linear-gradient(#000,#000) 100% 0/var(--g) var(--g),linear-gradient(#000,#000) 0 100%/var(--g) var(--g),linear-gradient(#000,#000) 100% 100%/var(--g) var(--g);mask-repeat:no-repeat}
+.cam-fr .beam{position:absolute;left:-22px;right:-22px;top:50%;height:4px;border-radius:4px;background:#fff;box-shadow:0 0 14px 3px #a879ff,0 0 40px 10px #a879ff80;animation:sweep 2.2s cubic-bezier(.45,0,.55,1) infinite alternate}
+@keyframes sweep{from{top:6%}to{top:93%}}.scanning .cam-fr .cn{border-color:#c9a8ff;animation:cn2 1s ease-in-out infinite alternate}@keyframes cn2{to{inset:4px}}
+.cam-foot{position:absolute;z-index:3;left:0;right:0;bottom:0;padding:44px 18px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(#1B0F2E00,#1B0F2Ef2 42%);text-align:center}
+.cam-tip{margin:0 0 14px;font-size:14px;color:#fff}.cam-tip b{display:block;font-size:17px;margin-bottom:2px}.cam-note{margin:12px 0 0;font-size:12px;color:#ffffffcc}
+.cam-btns{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center}.cam-btns>button:not(.shut){background:none;border:0;color:#fff;font-weight:700;font-size:13px;display:grid;justify-items:center;gap:5px;min-width:72px}.cam-btns span{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#ffffff26}
+.shut{width:80px;height:80px;border-radius:50%;border:4px solid #fff;background:none;padding:6px;transition:opacity .2s}.shut i{display:block;width:100%;height:100%;border-radius:50%;background:var(--p1,#7748ac);background:linear-gradient(140deg,#9a6be0,#6630a8);transition:transform .12s}.shut:active i{transform:scale(.88)}.shut:disabled{opacity:.4}
+.cam-msg{position:absolute;z-index:3;left:24px;right:24px;top:44%;transform:translateY(-50%);text-align:center;display:grid;gap:12px;justify-items:center}.cam-msg p{margin:0;font-size:16px;max-width:300px}.cam-msg .btn{width:min(100%,280px)}.cam-msg .btn.s{background:#ffffff1f;color:#fff;border-color:#ffffff66}
+.cam-pic{position:sticky;top:0;height:100%;margin-bottom:calc(-100dvh + var(--kb,0px));overflow:hidden;background:#1B0F2E}.cam-pic .blur{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(22px) brightness(.6)}
+.cam-pic .shot{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;transition:transform .35s ease-out,height .35s ease-out}.cam-pic.scanning .shot{filter:brightness(.85)}.cam-pic.done .shot{transform:translateY(-15dvh)}.cam-pic.done.wide .shot{transform:none;height:58%}
+.cam-pic .cam-fr{top:46%}.cam-stat{position:absolute;z-index:3;left:50%;bottom:calc(44px + env(safe-area-inset-bottom));transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;gap:10px;background:#1B0F2Ecc;color:#fff;border-radius:99px;padding:13px 20px}
+.cam-ubi{position:absolute;left:0;right:0;top:0;height:54%;display:grid;place-items:center}.cam-ubi .sisi{height:170px}
+.cam-gap{position:relative;z-index:1;height:52dvh;outline-offset:-6px}.cam-res{position:relative;z-index:2;background:var(--card);color:var(--ink);border-radius:28px 28px 0 0;min-height:48dvh;padding:14px 16px calc(20px + env(safe-area-inset-bottom));display:grid;gap:14px;align-content:start;box-shadow:0 -10px 30px #1B0F2E55;transition:transform .3s ease-out}
+.cam-res .grab{margin:0 auto}.cam-res h2{margin:0;font-size:22px}.cam-res p{margin:4px 0 0}.cam.peek{overflow:hidden}.cam.peek .cam-res{transform:translateY(100%)}.cam.peek .cam-gap{height:100dvh}.cam.peek .cam-pic .shot{transform:none;height:100%}
+.cam-k{margin-top:12px;color:var(--pri);font-weight:700}.cam-k b{font-size:40px;line-height:1.1;letter-spacing:-.03em}.cam-n{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.cam-n div{background:var(--lav);border-radius:16px;padding:10px 12px}.cam-n small{display:block;color:var(--mut)}.cam-n b{font-size:18px}
+.cam-wait{display:flex;align-items:center;gap:10px;font-weight:700}
+@media(min-width:700px){.cam-res{border-radius:28px 28px 0 0}}
+@media(prefers-reduced-motion:reduce){.cam-fr .beam{animation:none}.scanning .cam-fr .cn{animation:none}.cam-pic .shot,.cam-res{transition:none}}
+/* Time boxes */
+.tb{display:inline-flex;align-items:center;gap:4px;min-width:0}.tb i{font-style:normal;font-weight:700}.tb select,.push-panel .tb select{appearance:none;-webkit-appearance:none;width:auto;flex:1 1 0;min-width:46px;min-height:48px;padding:0 6px;border-radius:14px;text-align:center;text-align-last:center;font-weight:700;font-variant-numeric:tabular-nums}.f .tb,.push-panel .two .tb{display:flex;width:100%}.push-panel .two .tb{margin-top:6px}.push-panel .prow .tb{margin-left:auto}@media(max-width:359px){.two:has(.tb){grid-template-columns:1fr}.push-panel .prow .tb select{min-width:40px;padding:0 2px}}
 .bud-ask{display:grid;gap:10px;border:2px solid var(--pri)}.bud-ask h2{font-size:18px;display:flex;align-items:center;gap:8px}.bud-row{display:flex;align-items:center;gap:8px;font-size:17px}.bud-row s{color:var(--mut)}.bud-row b{font-size:24px;color:var(--pri)}.bud-ask .btn{margin:0}
 #sh [id^=rem-]:empty{display:none}.rem-say{font-size:13.5px;color:var(--mut);margin:-4px 0 8px}.rem-say.no{color:var(--ink);font-weight:700}
 .why-now{display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--lav);border-radius:16px;padding:10px 14px}.why-now span{display:grid}
@@ -1015,7 +1043,7 @@ const XR=[["R1", "IF a meal contains one of the student's allergens, OR its alle
 ["R72", "IF a message mentions self-harm THEN show helplines and do not use AI"],
 ["R73", "IF a message sounds like an emergency THEN say to call 999. IF it asks about medicine THEN say to ask a doctor or pharmacist. Do not use AI for either"],
 ["R74", "IF a message mentions an eating problem THEN give support, no food advice, and do not use AI"],
-["R75", "IF a ready question is tapped OR a typed question matches one THEN answer from the rules and do not use AI"],
+["R75", "IF a ready question is tapped OR a typed question matches one THEN answer from the rules and do not use AI. IF a typed question is not about food, health, the budget or this app THEN say so and do not use AI"],
 ["R76", "IF asked what to eat now THEN show only meals that pass R1 to R3, fit the money left (or the amount typed) and suit the time of day"],
 ["R77", "IF asked about overspending THEN show the cheapest filling meals for the rest of the day and say not to skip meals"],
 ["R78", "IF an AI reply names a food the student cannot eat THEN show a warning, and give cards only for allowed meals"],
@@ -1833,21 +1861,23 @@ async function prepareScanPhoto(file){
 }
 async function selectScanPhoto(scan,file){
  if(!file||scan.busy)return;
- scan.name='';scan.editName=false;scan.busy=true;scan.message='Preparing photo…';scan.photo=null;scan.preview='';scan.estimate=null;R();
+ scan.name='';scan.editName=false;scan.busy=true;scan.step='load';scan.cost=scan.cost||'';scan.message='Preparing photo…';scan.photo=null;scan.preview='';scan.estimate=null;R();
  try{
   scan.photo=await prepareScanPhoto(file);
   scan.preview=await new Promise((resolve,reject)=>{
    const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('Could not preview that photo.'));reader.readAsDataURL(scan.photo);
   });
+  const im=new Image();im.src=scan.preview;await im.decode().catch(()=>{});scan.wide=im.width>=im.height;
   scan.message='';
  }catch(error){scan.message=error.message}
- finally{scan.busy=false;if(sheet===scan)R()}
+ scan.busy=false;scan.step='res';if(sheet!==scan)return;
+ if(scan.photo)await analyzeScan(scan);else R();
 }
 async function analyzeScan(scan, byName=false){
  if(!scanConfigured()||!U||scan.busy||(!byName&&!scan.photo))return;
  const name=byName?scan.name.trim():'';scan.editName=byName;
  if(byName&&!name){scan.message='Enter the meal name first.';R();$('#scan-name')?.focus({preventScroll:true});return}
- scan.busy=true;scan.estimate=null;scan.message=byName?'Estimating from name…':'Scanning your meal…';R();if(!byName)$('#sh .fr')?.scrollIntoView({block:'nearest'});
+ scan.busy=true;scan.estimate=null;scan.message=byName?'Estimating from name…':'Scanning your meal…';R();if(!byName)$('#sh .sheet').scrollTop=0;
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),65000);
  try{
@@ -1884,7 +1914,7 @@ async function analyzeScan(scan, byName=false){
    :error instanceof TypeError?'Could not reach the scanner. Check your connection and try again.':error.message;
  }finally{
   clearTimeout(timeout);scan.busy=false;
-  if(sheet===scan){scan.editName=true;R();$('#scan-estimate')?.scrollIntoView({block:'nearest'})}
+  if(sheet===scan){scan.editName=true;R();if(!byName)$('#sh .sheet').scrollTop=0}
  }
 }
 function saveScan(scan){
@@ -2245,15 +2275,40 @@ function logSheet(s){const m=elig(S.P).out.find(x=>x.id===s.v),sl=s.i!=null?Math
  ${s.extra?`<div class="f"><label for="ld">Day</label><select id="ld"><option value="${today()}">Today</option><option value="${dayBack(1)}">Yesterday</option></select></div>`:''}<div id="log-portions" class="f"><label for="lqty">Servings</label><input id="lqty" type="number" inputmode="decimal" step="any" min="0.25" max="10" value="1"><p id="lportion" class="sm mut"></p></div><p id="lest" class="sm mut" aria-live="polite"></p>${m?'':`<p class="sm mut">Only the name is checked for allergens.</p>${scanConfigured()?'<button class="lk" data-a="scanopen">Need calories? Use Scan Meal</button>':''}`}<p id="le" class="er" role="alert"></p><div class="sheet-foot"><button class="btn" data-a="savelog">Log Meal</button></div>`}
 function howSheet(){const activePlan=V==='res'?PL:S.plan||PL,t=activePlan?.tr,used=[...usedRules(activePlan),...adviceIds()];return shead('How meals are chosen')+`<p>SiswaDiet uses your profile, recent logs and the food catalogue to rank daily combinations.</p><ul class="tips"><li><b>R1 Allergies:</b> known matches and incomplete ingredient records are excluded when allergies are selected</li><li><b>R2 Diet:</b> only what you eat</li><li><b>R3 Dislikes:</b> skipped</li><li><b>R4 Budget:</b> a day never goes over</li><li><b>R5 Variety:</b> fewer repeats</li><li><b>R6 Goal:</b> closest to your calories and protein</li></ul>${t?`<p class="note k"><span>${t.ok} of ${t.all} meals fit you</span></p>`:''}
  <details><summary>All ${XR.length} rules${ic('next',18)}</summary>${t?`<p class="sm mut">${t.ok} of ${t.all} meals kept. Removed: ${(t.rej||{}).allergen||0} for allergens, ${(t.rej||{}).unknown||0} with unclear allergens, ${(t.rej||{}).diet||0} for diet, ${(t.rej||{}).dislike||0} disliked. ${nutritionNumber(t.n||0)} possible combinations, ${nutritionNumber(t.fit||0)} passed the selected checks. Target: ${t.T.pro} g protein, ${t.T.kLo}–${t.T.kHi} kcal.${t.minGoal!=null?` Cheapest day that reaches it: ${rm(t.minGoal)}.`:''} Rules in bold were used for you.</p>`:''}${[['Meals and guidance',1,65],['Badges and challenges',66,71],['Ask Ubi',72,79],['Active',80,87],['Sleep',88,94],['Weight',95,101],['Activity plan',102,103]].map(([h,a,b])=>`<h3 class="mt">${h}</h3><ul class="tips sm">${XR.slice(a-1,b).map(([id,x])=>{const on=used.includes(id);return`<li>${on?'<b>':''}${id}: ${esc(x)}${on?'</b>':''}</li>`}).join('')}</ul>`).join('')}</details><p class="foot">Prices and nutrition are estimates. Ask a doctor or dietitian about health conditions.</p>`}
-function scanSheet(s){const e=s.estimate,d=s.busy?'disabled':'';
- return shead('Scan Meal')+`<div class="fr ${s.preview?'pic':''} ${s.busy&&s.preview&&!s.editName&&s.photo?'scanning':''}">${s.preview?`<img src="${s.preview}" alt="Your meal"><i class="beam" aria-hidden="true"></i><i class="cn" aria-hidden="true"></i>`:sisi('meal','big').replace('class="sisi','style="height:160px" class="sisi')}${s.busy?`<strong role="status"><i class="spin"></i>${esc(s.message)}</strong>`:''}</div><input hidden id="scan-file" data-scan="photo" type="file" accept="image/*" capture="environment" ${d}><input hidden id="scan-upload" data-scan="photo" type="file" accept="image/*" ${d}>
- ${s.preview?`<button class="btn ${e?'s':''}" data-a="scanrun" ${d}>${ic('scanframe',20)} ${e?'Scan again':'Identify this meal'}</button>`:''}<div class="two"><button class="btn ${s.preview?'s':''}" data-a="take63" ${d}>${ic('camera63',20)} Photo</button><button class="btn s" data-a="gallery63" ${d}>${ic('gallery63',20)} Gallery</button></div>
- <div class="f"><label for="scan-name">${e?'Wrong meal? Correct it':'Or type the meal'}</label><div class="row"><input id="scan-name" data-scan="name" maxlength="120" placeholder="Half plate nasi kerabu" value="${esc(s.name)}" ${d}><button class="go" data-a="scanestimate" ${d}>Check</button></div></div>${s.message&&!s.busy?`<p class="er" role="alert">${esc(s.message)}</p>`:''}
- <section id="scan-estimate" ${e?'':'hidden'}>${e?`<h2>${esc(e.name)}</h2><p class="sm mut">${esc(e.description)}</p><p class="sm"><b>Portion:</b> ${esc(e.portion)}</p><div class="four mt"><div><b>${nutritionNumber(e.kcal)}</b>kcal</div><div><b>${nutritionNumber(e.protein)} g</b>protein</div><div><b>${nutritionNumber(e.carbs)} g</b>carbs</div><div><b>${nutritionNumber(e.fat)} g</b>fat</div></div>`:''}</section>
- <div class="two" ${e?'':'hidden'}><div class="f"><label for="scan-slot">Meal</label><select id="scan-slot" data-scan="slot">${['Breakfast','Lunch','Dinner','Snack'].map((l,i)=>`<option value="${i}" ${i===s.slot?'selected':''}>${l}</option>`).join('')}</select></div><div class="f"><label for="scan-cost">Price (RM)</label><input id="scan-cost" data-scan="cost" type="number" min="0" step=".01" inputmode="decimal" value="${esc(s.cost)}"></div></div>
- <button class="btn" data-a="scansave" ${e?'':'hidden disabled'}>Log Meal</button><p class="foot">Google Gemini reads your photo or text. Keep faces and IDs out. It can’t confirm allergens.</p>`}
+const scanFiles=d=>`<input hidden id="scan-file" data-scan="photo" type="file" accept="image/*" capture="environment" ${d}><input hidden id="scan-upload" data-scan="photo" type="file" accept="image/*" ${d}>`;
+function scanSheet(s){const e=s.estimate,d=s.busy?'disabled':'',scanning=s.busy&&!s.editName&&(!!s.photo||s.step==='load');
+ const top=t=>`<div class="cam-top"><button class="x" data-a="close" aria-label="Close">${ic('x',22)}</button><h2 id="sh-t">${t}</h2>${s.step==='res'&&!s.busy?`<button class="cam-re" data-a="scanagain">${ic('camera63',18)} Retake</button>`:'<span class="cam-sp"></span>'}</div>`;
+ if(s.step==='cam')return top('Scan Meal')+`<video id="cam-v" playsinline muted autoplay aria-label="Back camera"></video><div class="cam-fr" id="cam-fr"><i class="beam" aria-hidden="true"></i><i class="cn" aria-hidden="true"></i></div>
+ <div class="cam-msg" id="cam-msg" role="status" hidden></div>${scanFiles(d)}
+ <div class="cam-foot"><p class="cam-tip"><b>Take a photo</b>Put your whole meal inside the frame</p><div class="cam-btns"><button data-a="gallery63"><span>${ic('gallery63',24)}</span>Gallery</button><button class="shut" id="cam-shot" data-a="camshot" aria-label="Take photo" disabled><i></i></button><button data-a="scantype"><span>${ic('pencil',22)}</span>Type it</button></div><p class="cam-note">Google Gemini reads your photo. Keep faces and IDs out.</p></div>`;
+ return`<div class="cam-pic ${scanning?'scanning':e||!s.busy?'done':''} ${s.wide?'wide':''}">${s.preview?`<img class="blur" src="${s.preview}" alt="" aria-hidden="true"><img class="shot" src="${s.preview}" alt="Your meal">`:`<div class="cam-ubi">${sisi('meal','big')}</div>`}${scanning?`<div class="cam-fr"><i class="beam" aria-hidden="true"></i><i class="cn" aria-hidden="true"></i></div><strong class="cam-stat" role="status"><i class="spin"></i>${esc(s.message)}</strong>`:''}</div>${top(scanning?'Scanning':'Your meal')}${scanFiles(d)}
+ ${scanning?'':`<div class="cam-gap" ${s.preview?'data-a="campeek" role="button" tabindex="0" aria-label="Show the full photo"':''}></div><div class="cam-res"><i class="grab" aria-hidden="true"></i>
+ ${s.busy?`<p class="cam-wait" role="status"><i class="spin"></i>${esc(s.message)}</p>`:''}
+ <section id="scan-estimate" ${e?'':'hidden'}>${e?`<h2>${esc(e.name)}</h2><p class="sm mut">${esc(e.description)}</p><p class="sm"><b>Portion:</b> ${esc(e.portion)}</p><div class="cam-k"><b>${nutritionNumber(e.kcal)}</b> kcal</div><div class="cam-n"><div><small>Carbs</small><b>${nutritionNumber(e.carbs)} g</b></div><div><small>Fat</small><b>${nutritionNumber(e.fat)} g</b></div><div><small>Protein</small><b>${nutritionNumber(e.protein)} g</b></div></div>`:''}</section>
+ ${s.message&&!s.busy?`<p class="er" role="alert">${esc(s.message)}</p>`:''}
+ <div class="f"><label for="scan-name">${e?'Wrong meal? Correct it':s.preview?'Type the meal name':'What did you eat?'}</label><div class="row"><input id="scan-name" data-scan="name" maxlength="120" placeholder="Half plate nasi kerabu" value="${esc(s.name)}" ${d}><button class="go" data-a="scanestimate" ${d}>Check</button></div></div>
+ <div class="two" ${e?'':'hidden'}><div class="f"><label for="scan-slot">Meal</label><select id="scan-slot" data-scan="slot">${['Breakfast','Lunch','Dinner','Snack'].map((l,i)=>`<option value="${i}" ${i===s.slot?'selected':''}>${l}</option>`).join('')}</select></div><div class="f"><label for="scan-cost">Price (RM)</label><input id="scan-cost" data-scan="cost" type="number" min="0" step=".01" inputmode="decimal" placeholder="8.00" value="${esc(s.cost)}"></div></div>
+ <button class="btn" data-a="scansave" ${e?'':'hidden disabled'}>Log Meal</button>${s.photo&&!s.busy?`<button class="btn s" data-a="scanrun">${ic('scanframe',20)} Scan again</button>`:''}<p class="foot">Google Gemini reads your photo or text. It is an estimate and can’t confirm allergens.</p></div>`}`}
+/* The live back camera. It runs only while the camera page is open, and never uses the front camera. */
+let camS=null,camFor=null;
+const camOff=()=>{camS?.getTracks().forEach(t=>t.stop());camS=null;camFor=null};
+function camSay(text,phone){const m=$('#cam-msg');if(!m)return;m.hidden=false;$('#cam-fr').classList.add('off');$('.cam-tip').hidden=true;m.innerHTML=`${ic('camera63',34)}<p>${text}</p>${phone?'<button class="btn" data-a="take63">Open phone camera</button>':''}<button class="btn s" data-a="gallery63">Choose from gallery</button>`}
+async function camSync(){const scan=sheet?.t==='scan'&&sheet.step==='cam'&&!document.hidden?sheet:null;if(!scan)return camOff();
+ const show=async()=>{const v=$('#cam-v');if(!v||!camS)return;if(v.srcObject!==camS)v.srcObject=camS;try{await v.play()}catch(e){}const b=$('#cam-shot');if(b)b.disabled=false};
+ if(camFor===scan){if(camS)void show();return}
+ camOff();camFor=scan;
+ try{if(!navigator.mediaDevices?.getUserMedia)throw Object.assign(Error(),{name:'NoCamera'});
+  const st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{exact:'environment'},width:{ideal:1280},height:{ideal:1280}}});
+  if(camFor!==scan||sheet!==scan||scan.step!=='cam')return st.getTracks().forEach(t=>t.stop());
+  camS=st;st.getVideoTracks()[0].addEventListener('ended',()=>{if(camS===st){camOff();if(sheet===scan&&scan.step==='cam')camSay('The camera stopped. Open it again, or choose a photo.',true)}});await show();
+ }catch(e){if(camFor!==scan)return;if(sheet===scan&&scan.step==='cam')e.name==='NotAllowedError'||e.name==='SecurityError'?camSay('SiswaDiet can’t use the camera yet. Allow it in your browser settings, or use a button below.',true):e.name==='OverconstrainedError'||e.name==='NotFoundError'?camSay('No back camera found on this device. Choose a photo instead.'):camSay('The camera could not open. Use a button below.',true)}}
+document.addEventListener('visibilitychange',()=>{if(sheet?.t==='scan')void camSync()});
+/* Keeps exactly what the student saw on the screen */
+async function camShot(scan){const v=$('#cam-v');if(!camS||!v?.videoWidth||scan.busy)return;const W=v.videoWidth,H=v.videoHeight,k=Math.max(v.clientWidth/W,v.clientHeight/H),w=Math.min(W,v.clientWidth/k),h=Math.min(H,v.clientHeight/k),c=document.createElement('canvas');c.width=Math.round(w);c.height=Math.round(h);c.getContext('2d').drawImage(v,(W-w)/2,(H-h)/2,w,h,0,0,c.width,c.height);
+ const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.92));if(b&&sheet===scan&&scan.step==='cam')void selectScanPhoto(scan,b)}
+const mealSlotNow=()=>{const h=new Date().getHours();return h<11?0:h<16?1:h>=18&&h<22?2:3};
 
-const shv=()=>`<div class="bk" data-a="bk"><div class="sheet ${sheet.seen?'':'open'}" role="dialog" aria-modal="true" aria-labelledby="sh-t"><i class="grab" aria-hidden="true"></i>${{meal:mealSheet,swap:swapSheet,log:logSheet,scan:scanSheet,reminders:remindersSheet,how:howSheet,why:reasonInspector,budget:budgetSheet,achievement:achievementSheet,logs:loggedMealsSheet,gap:gapSheet,data:dataSheet,add:addSheet,weight:weightSheet,weights:weightsSheet,finish:finishSheet,manual:manualSheet,act:actSheet,sleep:sleepSheet,guide:guideSheet,hywater:hyWaterSheet}[sheet.t](sheet)}</div></div>`;
+const shv=()=>sheet.t==='scan'?`<div class="bk cam-bk"><div class="sheet cam ${sheet.seen?'':'open'} ${sheet.step==='cam'?'live':''}" role="dialog" aria-modal="true" aria-labelledby="sh-t">${scanSheet(sheet)}</div></div>`:`<div class="bk" data-a="bk"><div class="sheet ${sheet.seen?'':'open'}" role="dialog" aria-modal="true" aria-labelledby="sh-t"><i class="grab" aria-hidden="true"></i>${{meal:mealSheet,swap:swapSheet,log:logSheet,reminders:remindersSheet,how:howSheet,why:reasonInspector,budget:budgetSheet,achievement:achievementSheet,logs:loggedMealsSheet,gap:gapSheet,data:dataSheet,add:addSheet,weight:weightSheet,weights:weightsSheet,finish:finishSheet,manual:manualSheet,act:actSheet,sleep:sleepSheet,guide:guideSheet,hywater:hyWaterSheet}[sheet.t](sheet)}</div></div>`;
 /* What is on screen, how deep it is, and its class. Depth 0 has no back button. */
 const vRetry=()=>`<div class="full">${sisi('empty','big')}<h1 tabindex="-1">Couldn’t load your data</h1><p class="mut" role="alert">Your saved data is safe. Check your internet, then try again.</p><button class="btn" data-a="retryload">Try again</button><button class="lk" data-a="exit">Log out</button></div>`;
 const page=()=>({load:vLoad,retry:vRetry,auth:vAuth,welcome:vWel,wiz:vWiz,rev:vRev,ana:vAna,res:vRes,app:()=>({home:vHome,plan:vPlan,explore:vExp,prog:vProg,prof:vProf,active:vActive,sleep:vSleep,chat:vChat,hydro:vHydro,hydrohist:vHyHist,hydroset:vHySet}[tab])()}[V])();
@@ -2265,11 +2320,11 @@ const pageCls=()=>'app'+(V==='app'?' tabs dashboard '+{home:'today-page',plan:'w
 function R(){const root=document.documentElement,app=$('#app');
  if(V==='load'&&$('#boot')){$('#boot-t')?.removeAttribute('id');return} /* already on screen: leave it still */
  const chips=$('.scroll')?.scrollLeft||0,top=sheet?.seen?$('#sh .sheet')?.scrollTop||0:0;
- $('meta[name="theme-color"]').content=root.dataset.theme==='dark'?(sheet?'#160B25':'#1A0F28'):sheet?'#6C6279':'#F1E8FA';app.className=pageCls();root.classList.toggle('dashboard-view',V==='app');$('#update-slot').inert=!!sheet;
+ $('meta[name="theme-color"]').content=root.dataset.theme==='dark'?(sheet?'#160B25':'#1A0F28'):sheet?.t==='scan'?'#1B0F2E':sheet?'#6C6279':'#F1E8FA';app.className=pageCls();root.classList.toggle('dashboard-view',V==='app');$('#update-slot').inert=!!sheet;
  app.innerHTML=`<div class="v${foc?' nv':''}" id="vw" tabindex="-1">${presenting&&V==='app'?'<div class="demo-strip">Sample history · Changes are temporary</div>':''}${page()}</div>`;dock();if(chips&&$('.scroll'))$('.scroll').scrollLeft=chips;
  $('#sh').innerHTML=sheet?shv():'';app.inert=!!sheet;if(sheet&&!sheet.seen)$('#toast').innerHTML='';syncSheetScroll(!!sheet);
  if(sheet){if(sheet.t==='log')updateLogEstimate();if(sheet.seen)$('#sh .sheet').scrollTop=top;else $('#sh .x')?.focus({preventScroll:true});sheet.seen=true}else if(foc){$('#vw').focus({preventScroll:true});scrollTo(0,0);foc=0}
- shownNow();recPaint();
+ shownNow();recPaint();void camSync();
  if(sheet?.t==="act")$("#past-route")?.update?.(thick(store("acts").find(a=>a.id===sheet.id)?.r),0,true)}
 
 /* The keyboard covers the bottom of the screen: lift an open sheet above it */
@@ -2279,7 +2334,7 @@ if(vv){vv.addEventListener('resize',lift);vv.addEventListener('scroll',lift)}}
 document.addEventListener('input',e=>{if(e.target.id==='why-q'&&sheet?.t==='why'){sheet.q=e.target.value;$('#why-list').innerHTML=whyList(sheet)}});
 /* Swipe a sheet down to close it (only from the top of its content) */
 {let y0=null,dy=0,el=null;
-document.addEventListener('touchstart',e=>{el=e.target.closest('.sheet');dy=0;y0=el&&el.scrollTop<=0&&!e.target.closest('active-route,input,select')?e.touches[0].clientY:null},{passive:true});
+document.addEventListener('touchstart',e=>{el=e.target.closest('.sheet:not(.cam)');dy=0;y0=el&&el.scrollTop<=0&&!e.target.closest('active-route,input,select')?e.touches[0].clientY:null},{passive:true});
 document.addEventListener('touchmove',e=>{if(y0===null||!el)return;dy=e.touches[0].clientY-y0;if(el.scrollTop>0||dy<0){if(dy<0&&el.style.transform)el.style.transform='';dy=0;return}if(dy>8){el.style.transition='none';el.style.transform=`translateY(${dy-8}px)`;if(e.cancelable)e.preventDefault()}},{passive:false});
 document.addEventListener('touchend',()=>{if(el&&dy>0){el.style.transition='';if(dy>100)closeSheet();else el.style.transform=''}y0=null;el=null;dy=0});}
 
@@ -2289,6 +2344,13 @@ document.addEventListener('touchend',()=>{if(el&&dy>0){el.style.transition='';if
    They keep their own records (S.weights, S.acts, S.sleep) and never change the meal plan.
    ===================================================================== */
 Object.assign(IC,{chat:'<path d="M12 4c5 0 9 3 9 7s-4 7-9 7c-1 0-2-.1-2.9-.4L4.5 20l1.1-3.7C4 15 3 13.1 3 11c0-4 4-7 9-7z"/><path d="M8.2 11h.01M12 11h.01M15.8 11h.01"/>',send:'<path d="M5 12h13m-6-6 6 6-6 6"/>',run:'<circle cx="14" cy="4.5" r="1.6"/><path d="m4 17.5 4.5.7 1-2M15.5 21v-4.2L11.6 14l1.2-5.6M7 12V9.2l5.3-.9 2.9 3 3 1"/>',ride:'<circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="m6 16 4-8h5l3 8M9 10l5 6M14 5h3"/>',ball:'<circle cx="12" cy="12" r="9"/><path d="m12 8 4 3-1.500 5h-5L8 11zM12 3v5m9 3-5 0M3 11h5"/>'.replace('1.500','1.5'),swim:'<path d="M3 17c2-1.500 4-1.500 6 0s4 1.500 6 0 4-1.500 6 0M6 12l6-5 4 5"/><circle cx="18" cy="8" r="2"/>'.replaceAll('1.500','1.5'),scale:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 10a5 5 0 0 1 8 0M12 10l1.500-2"/>'.replace('1.500','1.5'),pause:'<path d="M9 6v12M15 6v12"/>',play:'<path d="M8 5v14l11-7z"/>',share:'<path d="M12 15V4m-4 4 4-4 4 4M5 13v6h14v-6"/>'});
+/* The phone's own time wheel flips AM and PM while the hour is scrolled. Here each part is its own list. The hidden box keeps the 24-hour time. */
+function timeBox(attr,v,label,id=''){const ok=/^\d\d:\d\d$/.test(v||''),[h,m]=ok?v.split(':').map(Number):[-1,-1],p2=n=>String(n).padStart(2,'0'),
+ sel=(k,name,list,cur)=>`<select data-tp="${k}" ${k==='h'&&id?`id="${id}-h"`:''} aria-label="${label}, ${name}">${ok?'':'<option value="" selected>--</option>'}${list.map(([x,t])=>`<option value="${x}" ${ok&&x===cur?'selected':''}>${t}</option>`).join('')}</select>`;
+ return`<span class="tb" role="group" aria-label="${label}"><input type="hidden" data-tb ${attr} value="${ok?v:''}">${sel('h','hour',Array.from({length:12},(_,i)=>[i+1,i+1]),(h%12)||12)}<i aria-hidden="true">:</i>${sel('m','minute',Array.from({length:60},(_,i)=>[i,p2(i)]),m)}${sel('p','AM or PM',[[0,'AM'],[1,'PM']],h>=12?1:0)}</span>`}
+document.addEventListener('change',e=>{const b=e.target.dataset?.tp&&e.target.closest('.tb');if(!b)return;const g=k=>b.querySelector('[data-tp='+k+']').value,i=b.querySelector('[data-tb]');if(g('h')==='')return;
+ if(g('m')==='')b.querySelector('[data-tp=m]').value='0';if(g('p')==='')b.querySelector('[data-tp=p]').value='0';
+ i.value=String(+g('h')%12+(+g('p')?12:0)).padStart(2,'0')+':'+String(g('m')).padStart(2,'0');i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))});
 const store=k=>S[k]||(S[k]=[]),newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const kg=n=>(+n).toFixed(1).replace('.0','')+' kg',shortD=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}),dayName=d=>d===today()?'Today':new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
 const hm=m=>{m=Math.round(m);const h=Math.floor(m/60);return h?h+' h'+(m%60?' '+m%60+' min':''):m+' min'};
@@ -2540,7 +2602,7 @@ function drinkGuide(){
 function guideSheet({k}){
  const night=k==='sleep',z=night?nightPlan():movePlan(k);
  return shead(night?'Sleep schedule':TY[k][0]+' target')+(night?`
- <div class="f"><label for="gwake">Wake-up time</label><input id="gwake" type="time" value="${esc(z.wake)}"></div>
+ <div class="f"><label for="gwake-h">Wake-up time</label>${timeBox('id="gwake"',z.wake,'Wake-up time','gwake')}</div>
  <div class="f"><label for="gtime">Time in bed</label><select id="gtime">${[420,435,450,465,480,495,510,525,540].filter(m=>z.age<65||m<=480).map(m=>`<option value="${m}" ${z.duration===m?'selected':''}>${hm(m)}</option>`).join('')}</select></div>
  <p class="mut sm">Your bedtime reminder stays separate. Change it in Profile → Reminders.</p>`:`
  <div class="f"><label for="gfree">When are you free?</label><select id="gfree">${Object.entries(FREE).map(([v,[l]])=>`<option value="${v}" ${v===z.free?'selected':''}>${l}</option>`).join('')}</select></div>
@@ -2599,7 +2661,7 @@ function vSleep(){const l=sleeps(),n=l[0],wk=Array.from({length:7},(_,i)=>{const
  ${nightGuide()}<button class="btn" data-a="x-sleep">${ic('moon',20)} ${n&&n.d===today()?'Edit last night':'Log last night'}</button>
  ${got.length?`<section class="card grp"><div class="row sp"><h2>Last 7 nights</h2><span class="mut sm">Average ${hm(avg)}</span></div><div class="bars" role="img" aria-label="${wk.map(x=>dayName(x.d)+': '+(x.s?hm(x.s.m):'not logged')).join(', ')}"><i class="goal7" style="bottom:${23+nightPlan().duration/6.6}px"></i>${wk.map(x=>`<div><b>${x.s?(x.s.m/60).toFixed(1).replace('.0',''):''}</b><span class="${x.s?(x.s.m<nightPlan().duration?'low':''):'no'}" style="height:${x.s?Math.min(100,x.s.m/6.6):2}px"></span><small>${x.d===today()?'<b class="now">Today</b>':new Date(x.d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short'})}</small></div>`).join('')}</div><p class="sm mut">Your target · ${hm(nightPlan().duration)} · Usual bedtime ${t12(bedAvg(got.map(x=>x.s)))}</p></section>`:''}${tips('sleep')}
  ${l.length?`<section class="grp">${smallHead('History')}<div class="card list">${l.slice(0,14).map(s=>`<div class="li"><div class="li-b"><span><b>${hm(s.m)}</b><small>${dayName(s.d)} · ${t12(s.b)} to ${t12(s.w)}</small></span></div>${delBtn('sleep',s.d,'sleep on '+dayName(s.d))}</div>`).join('')}</div></section>`:''}<p class="foot">CDC guidance for your age: ${nightPlan().band} per night.</p>`}
-function sleepSheet(){const n=sleeps()[0];return shead('Log sleep')+`<div class="two"><div class="f"><label for="xsb">Went to bed</label><input id="xsb" type="time" value="${n?n.b:'23:30'}"></div><div class="f"><label for="xsw">Woke up</label><input id="xsw" type="time" value="${n?n.w:'07:00'}"></div></div><div class="f"><label for="xsd">Woke up on</label><input id="xsd" type="date" max="${today()}" value="${today()}"></div><p id="xsm" class="tc" aria-live="polite"><b>${hm(sleepMin(n?n.b:'23:30',n?n.w:'07:00'))}</b></p><p class="er" id="xe" role="alert"></p><div class="sheet-foot"><button class="btn" data-a="x-savesleep">Save</button></div>`}
+function sleepSheet(){const n=sleeps()[0];return shead('Log sleep')+`<div class="two"><div class="f"><label for="xsb-h">Went to bed</label>${timeBox('id="xsb"',n?n.b:'23:30','Went to bed','xsb')}</div><div class="f"><label for="xsw-h">Woke up</label>${timeBox('id="xsw"',n?n.w:'07:00','Woke up','xsw')}</div></div><div class="f"><label for="xsd">Woke up on</label><input id="xsd" type="date" max="${today()}" value="${today()}"></div><p id="xsm" class="tc" aria-live="polite"><b>${hm(sleepMin(n?n.b:'23:30',n?n.w:'07:00'))}</b></p><p class="er" id="xe" role="alert"></p><div class="sheet-foot"><button class="btn" data-a="x-savesleep">Save</button></div>`}
 
 /* ===== ADVICE RULES R83-R101 =====
    1. gather facts from the logs  2. test every rule  3. settle conflicts ("beats")  4. show the tip with its reason.
@@ -2704,6 +2766,55 @@ function foodAsk(q){if(!ASK_FOOD.test(q))return null;const P=S.P,low=q.toLowerCa
  if(!good.length){const m=all.sort((a,b)=>rs.rank(a)-rs.rank(b))[0],bad=al.filter(k=>m.al.includes(k));if(!bad.length&&rej[m.id]==='unknown')return{sure:1,t:`**I’m not sure.** I can’t confirm that ${m.n} is free from ${al.map(k=>LB[k].toLowerCase()).join(' or ')||'allergens'}, so I hide it to be safe. Please ask the seller.${tip}`,pose:'empty'};return{sure:rej[m.id]!=='dislike',t:`**No.** ${m.n}: ${bad.length?bad.map(you).join(' and '):ruleReason(rej[m.id],m,P)}${bad.length?'.':''}${tip}`,pose:'empty'}}
  const cut=all.length-good.length,left=nowState().left,top=good.slice(0,3),many=+(rest.length&&(low.match(/\b(\d{1,2})\b(?! ?(kcal|kg|g|ml|days?|hari|minutes?))/)||[])[1])||0,mid=nowState().mid,red=top.find(m=>!fine(m));
  return{sure:!!told.length,t:`${many>1&&top[0].k*many>mid?`**Yes, but not ${many}.** `:'**Yes**, '}${many>1&&top[0].k*many>mid?(top.length===1?'This one fits':'These fit'):top.length===1?'this one fits':'these fit'} your allergy and food rules.${cut?` I left out ${cut} that ${cut===1?'does':'do'} not.`:''}${top[0].rm>left?` You have ${rm(Math.max(0,left))} left today.`:''}${many>1?` ${many} portions is about ${nutritionNumber(Math.round(top[0].k*many))} kcal. Your target for the whole day is ${nutritionNumber(mid)} kcal.`:''}${red?` Take care: ${healthTags(red,P).find(x=>x[0]==='r')[1].toLowerCase()} in ${red.n}.`:''}${tip}`,m:top.map(m=>m.id)}}
+/* ----- General health questions: what to choose and what to limit. General Malaysian healthy-eating advice, not a treatment. ----- */
+const COND={
+ diabetes:{re:/\b(diabet\w*|kencing manis|(high )?blood sugar|gula (dalam )?darah|sakit gula)\b/i,name:'diabetes',good:['Vegetables or ulam, about half the plate','Fish, chicken without skin, egg, tofu or tempeh','A small portion of rice or noodles, about a quarter of the plate','Plain water or unsweetened drinks'],bad:['Sweet drinks, like teh tarik, sirap and bubble tea','Big plates of rice, noodles or roti','Kuih, cakes and condensed milk']},
+ bp:{re:/\b(high blood|blood pressure|hypertensi\w*|darah tinggi)\b/i,name:'high blood pressure',good:['Fresh vegetables and fruit','Steamed or grilled fish and chicken','Plain rice with less gravy'],bad:['Instant noodles and salty soup','Salted fish, ikan bilis, belacan and salted egg','Extra kicap, sambal and gravy','Sausages, nuggets and other processed meat']},
+ chol:{re:/\b((high )?cholest\w*|kolesterol)\b/i,name:'high cholesterol',good:['Grilled, steamed or soup dishes','Fish, tofu, tempeh and beans','Vegetables, fruit and oats'],bad:['Deep-fried food','Santan dishes, like rendang and lemak curry','Chicken skin, fatty meat and organ meat']}};
+const condsIn=q=>Object.keys(COND).filter(k=>COND[k].re.test(q));
+const EATS=/\b(eat|eating|food|foods|meal|meals|diet|menu|drink|avoid|limit|makan|makanan|minum|elak|pantang|boleh|lunch|dinner|breakfast|snack|rice|nasi)\b/i;
+function healthAsk(q){const c=condsIn(q);if(!c.length||!EATS.test(q))return null;const P={...S.P,hn:[...new Set([...HNa(S.P),...c])]},miss=c.filter(k=>!HNa(S.P).includes(k)),names=c.map(k=>COND[k].name).join(' and ');
+ let rest=q.toLowerCase().replace(/[’']/g,'');for(const k of c)rest=rest.replace(new RegExp(COND[k].re.source,'gi'),' ');
+ rest=rest.replace(ASK_WORDS,' ').replace(/\b(what|which|kind|kinds|type|types|food|foods|meal|meals|eat|eating|makan|makanan|menu|diet|avoid|limit|not|cannot|cant|dont|good|best|better|suitable|sesuai|bagus|baik|apa|yang|untuk|ada|saya|people|person|someone|patient|pesakit|orang|student|friend|kawan|mother|father|mak|ayah|there|who|want|need|like|suggest|recommend|cadangkan|give|tell|about|also|and|dan|atau|or|of|in|a|an|high|low|jenis|elak|pantang|lunch|dinner|breakfast|snack|how|bagaimana|macam|mana|should|supposed|nak|need|having)\b/gi,' ').replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
+ const tip=(miss.length?`\nAdd ${miss.map(k=>LB[k].toLowerCase()).join(' and ')} in Profile, so your plan follows it.`:'')+'\nThis is general advice. Ask a doctor or dietitian for your own limits.',red=m=>healthTags(m,P).filter(x=>x[0]==='r');
+ if(rest){const rs=readSearch(rest),hit=rs.t.length&&!rs.note.some(x=>x.startsWith('No “'))?ML.filter(rs.test).sort((a,b)=>rs.rank(a)-rs.rank(b)||a.rm-b.rm):[],{rej}=elig(P);
+  if(hit.length){const ok=hit.filter(m=>!rej[m.id]),safe=ok.filter(m=>!red(m).length);if(!ok.length)return null;
+   return safe.length?{t:`${safe.slice(0,3).every(m=>healthTags(m,P).every(x=>x[0]==='g'))&&safe.length===ok.length?'**Yes**, this fits '+names+' well.':'**Okay in moderation** with '+names+'. Keep the portion small and add vegetables. These are the better choices.'}${safe.length<ok.length?` Limit the others, like ${ok.find(m=>red(m).length).n}: ${red(ok.find(m=>red(m).length))[0][1].toLowerCase()}.`:''}${tip}`,m:safe.slice(0,3).map(m=>m.id)}
+    :{t:`**Only sometimes.** ${ok[0].n}: ${red(ok[0])[0][1].toLowerCase()}. ${red(ok[0])[0][2]} Have a small portion with vegetables and protein.${tip}`,m:ok.slice(0,1).map(m=>m.id)}}}
+ const left=nowState().left,pick=elig(P).out.filter(m=>m.c!=='s'&&!red(m).length).map(m=>({m,v:healthTags(m,P).filter(x=>x[0]==='g').length*20-(m.rm>left?30:0)-m.rm+Math.min(m.p,30)*.3})).sort((a,b)=>b.v-a.v).slice(0,3).map(x=>x.m.id);
+ return{t:`With **${names}**, these are good choices:\n${[...new Set(c.flatMap(k=>COND[k].good))].slice(0,c.length>1?6:4).map(x=>'• '+x).join('\n')}\n**Limit these:**\n${[...new Set(c.flatMap(k=>COND[k].bad))].slice(0,c.length>1?6:4).map(x=>'• '+x).join('\n')}${tip}${pick.length?'\n**From your food list, these fit:**':''}`,m:pick}}
+/* ----- "A meal with about 500 kcal", "under 400 kalori", "easy to get" ----- */
+const EASY=/\b(easy|easily|simple|common|senang|mudah|dapat|obtain|find|quick|cepat)\b/i,COMMON=/nasi lemak|nasi goreng|mee goreng|roti canai|chicken rice|nasi ayam|nasi campur|maggi|bihun|sandwich|fried rice|mee|capati|chapati|tosai|thosai/i;
+function kcalAsk(q){const m=q.toLowerCase().replace(/(\d),(\d{3})/g,'$1$2').match(/(\d{2,4})\s*(?:k?cals?|calor\w*|kalori)\b/);if(!m)return null;const n=+m[1];if(n<50||n>1500||/\b(burn|bakar|run|jog|walk|exercise|lose|target|need|per day|a day|sehari)\b/i.test(q))return null;
+ const cap=+(q.match(/\brm\s?(\d+(?:\.\d{1,2})?)/i)||[])[1]||0,mode=/\b(under|below|less|bawah|kurang|max|maximum|within|not more)\b/i.test(q)?'u':/\b(over|above|more than|at least|lebih|minimum|atas)\b/i.test(q)?'o':'n',snack=/\b(snack|snek|kudapan)\b/i.test(q),easy=EASY.test(q);
+ const pool=elig(S.P).out.filter(x=>(snack?x.c==='s':x.c!=='s'||n<250)&&(!cap||x.rm<=cap)),near=w=>pool.filter(x=>mode==='u'?x.k<=n:mode==='o'?x.k>=n:Math.abs(x.k-n)<=w);
+ let l=near(50);if(l.length<3)l=near(100);if(!l.length)return{t:`Nothing in your food list has ${mode==='u'?'under':mode==='o'?'over':'about'} ${nutritionNumber(n)} kcal${cap?' for '+rm(cap)+' or less':''}. Try another number.`,pose:'empty'};
+ l=l.map(x=>({x,v:Math.abs(x.k-n)+(fine(x)?0:60)-(easy&&COMMON.test(x.n)?70:0)+x.rm*2})).sort((a,b)=>a.v-b.v).slice(0,3).map(y=>y.x);const left=nowState().left;
+ return{t:`These have ${mode==='u'?'**'+nutritionNumber(n)+' kcal or less**':mode==='o'?'**'+nutritionNumber(n)+' kcal or more**':'about **'+nutritionNumber(n)+' kcal**'} and fit your food rules.${easy?' They are common at campus cafes and mamak stalls.':''}${l.every(x=>x.rm>left)?` They cost more than the ${rm(Math.max(0,left))} you have left today.`:''}`,m:l.map(x=>x.id)}}
+/* ----- "How many calories in nasi lemak?" ----- */
+function factAsk(q){if(!/\b(how (many|much)|berapa|what is the|calories? (in|of|for)|kalori (dalam|untuk)?|price of|harga)\b/i.test(q))return null;const w=q.toLowerCase().match(/\b(calories?|kcal|kalori|protein|carbs?|karbo\w*|fat|lemak(?= (dalam|in))|price|cost|harga|rm|ringgit)\b/);if(!w)return null;
+ const rest=q.toLowerCase().replace(w[0],' ').replace(/\b(how|many|much|berapa|what|is|are|the|in|of|for|does|do|a|an|one|plate|bowl|piece|have|has|contain|contains|dalam|untuk|ada|satu|sepinggan|semangkuk|sebiji|kat|di|ke|nutrition|there|it|get)\b/g,' ').replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();if(rest.length<3)return null;
+ const rs=readSearch(rest);if(!rs.t.length||rs.note.some(x=>x.startsWith('No “')))return null;const l=ML.filter(rs.test).sort((a,b)=>rs.rank(a)-rs.rank(b)||a.n.length-b.n.length).slice(0,3);if(!l.length)return null;const ok=new Set(elig(S.P).out.map(m=>m.id)),bad=l.filter(m=>!ok.has(m.id));
+ return{t:l.map(m=>`• **${m.n}:** ${Math.round(m.k)} kcal, ${Math.round(m.p)} g protein, ${Math.round(m.cb)} g carbs, ${Math.round(m.f)} g fat, ${rm(m.rm)}`).join('\n')+(bad.length?`\n${bad.map(m=>m.n).join(' and ')} ${bad.length>1?'do':'does'} not fit your food rules.`:'')+'\nThese are estimates for one portion.',m:l.filter(m=>ok.has(m.id)).map(m=>m.id)}}
+/* ----- Ubi only talks about food, health, money for food and this app. Anything else never reaches the AI. ----- */
+const TOPIC=new RegExp('\\b('+[
+ 'eat\\w*|ate|food\\w*|meals?|makan\\w*|minum\\w*|drink\\w*|breakfast|brekfast|lunch|dinner|supper|snack\\w*|snek|sarapan|diet\\w*|menu|recipes?|resepi|cook\\w*|masak\\w*|hungry|lapar|kenyang|full|portion|serving|dish|cuisine|cafes?|canteen|kafe|kantin|mamak|warung|restaurants?|halal|vegan|vegetarian',
+ 'calor\\w*|kcal|kalori|protein\\w*|carbs?|carbohydrate\\w*|karbo\\w*|fats?|lemak|fibre|fiber|sugar\\w*|gula|salt\\w*|garam|sodium|vitamin\\w*|minerals?|iron|zinc|calcium|nutri\\w*|khasiat|water|hydrat\\w*|dehydrat\\w*|caffeine|coffee|kopi|tea|teh|alcohol|supplement\\w*|whey|creatine|oil|minyak|fruit\\w*|buah\\w*|vegetables?|veggies?|sayur\\w*|rice|nasi|noodles?|mee|roti|bread|meat|daging|chicken|ayam|fish|ikan|eggs?|telur|beans?|kacang|milk|susu|soup|sup|sambal|santan|kuih|cakes?|dessert|junk|fried|goreng|grilled|bakar|organic',
+ 'health\\w*|unhealthy|sihat|kesihatan|weights?|berat|bmi|obes\\w*|overweight|underweight|slim|kurus|gemuk|body|badan|muscles?|otot|gain|bulk\\w*|sick|sakit|ill|illness|disease|penyakit|symptoms?|simptom|pain|headache|pening|fever|demam|flu|cough|batuk|stomach|perut|gastri\\w*|digest\\w*|constipat\\w*|sembelit|diarrh\\w*|cirit|vomit\\w*|muntah|nause\\w*|allerg\\w*|alahan|alergi|diabet\\w*|kencing manis|blood|darah|pressure|cholest\\w*|kolesterol|heart|jantung|kidneys?|buah pinggang|liver|hati|gout|an(a)?emi\\w*|pregnan\\w*|mengandung|period|haid|pcos|skin|kulit|acne|jerawat|hair|immune|doctor|doktor|clinic|klinik|hospital|dietitian|puasa|fasting|ramadan',
+ 'sleep\\w*|slept|tidur|insomnia|tired|letih|penat|energy|tenaga|stress\\w*|tekanan|sad|sedih|anxi\\w*|mood|lonely|burnout|focus|exercis\\w*|senam\\w*|bersenam|workouts?|gym|fit|fitness|cardio|strength|push.?ups?|sit.?ups?|squats?|jog\\w*|running|lari|berlari|walk\\w*|jalan kaki|swim\\w*|cycling|badminton|futsal|steps|active|aktif|stretch\\w*',
+ 'budget|bajet|belanja|spend\\w*|spent|ringgit|rm ?\\d+|money|duit|wang|cheap\\w*|murah|expensive|mahal|price\\w*|cost\\w*|harga|jimat|save|afford\\w*',
+ 'ubi|siswa ?diet|this app|the app|apps?|your rules|rules?|peraturan|plan|plans|pelan|swap|reminders?|notification|scan|badges?|hydro|progress|profile|profil|log(ged)? (a |my |in|out)?(meal|water|food|sleep|weight)|streak|challenge'
+].join('|')+')\\b','i');
+const OFF_TOPIC=/\b(fuzzy|neural net\w*|machine learning|deep learning|expert systems?|certainty factor|python|java(script)?|html|css|php|sql|source code|coding|programming|(write|buat|tulis|create|make) (me |us )?(a |an |some |the |my )?(code|program|essay|esei|poem|sajak|pantun|story|cerita|song|lagu|lyrics|email|letter|surat|resume|assignment|report)|homework|kerja rumah|assignment|translate|terjemah\w*|aeroplanes?|airplanes?|kapal terbang|rocket|football score|world cup|bitcoin|crypto\w*|president|prime minister|perdana menteri|election|pilihan raya|politic\w*|politik|capital of|ibu negara|quantum|solve this|equation|algebra|calculus)\b/i;
+const HELLO=/^(hi+|hey+|hello+|helo+|hye|yo|salam|assalam\w*|good (morning|afternoon|evening|night)|selamat (pagi|petang|malam|tengah ?hari)|thanks?( you)?|thank u|tq|terima kasih|ok(ay|ey)?|bye|good|nice|great|cool|baik|who are you|what are you|what can you do|help|tolong|siapa (kau|awak|kamu|ubi)|apa (kau|awak|ubi) boleh (buat|bantu))\b/i;
+function offTopic(q){const x=q.toLowerCase().replace(/[’']/g,'').replace(/[a-z]+/g,w=>TYPO[w]||w).trim();if(OFF_TOPIC.test(x))return true;if(HELLO.test(x)&&x.split(/\s+/).length<=6)return false;if(TOPIC.test(x)||condsIn(x).length||[...REAL_WORDS].some(w=>new RegExp('\\b'+w+'\\b').test(x)))return false;
+ const w=x.split(/[^a-z]+/).filter(Boolean);if(w.some(y=>y.length>4&&!NOT_FOOD.has(y)&&foodVocab().includes(y)))return false;
+ if(/\brun\b/.test(x)&&/\b(i|my|saya|aku)\b/.test(x))return false;
+ const last=[...CH.m].reverse().find(m=>!m.me);if(last&&last.tag!=='Outside my topic'&&w.length&&w.length<=6&&(w.length<=2&&/^(why|kenapa|how|yes|no|ya|tak|more|lagi|really|sure|which|mana|when|bila)\b/.test(x)||/\b(that|this one|these|those|it|them|another|more|else|other|itu|ini|tu|lain|lagi|tadi|instead)\b/.test(x)))return false;
+ return true}
+const NOT_FOOD=new Set('plain large small extra piece pieces handful with without brown white black green sweet pearl house style'.split(' '));
+const allergySaid=q=>/\b(allergic|allergy|alergi|alahan)\b/i.test(q);
+const REFUSE=()=>({tag:'Outside my topic',t:'I can only help with **food, health, your food budget and this app**, so I can’t answer that one. Try asking me something like these:',b:[['eat',QA.eat[0]],['cheap',QA.cheap[0]],['week',QA.week[0]]],pose:'empty'});
 const nearest=q=>NEAR.find(x=>x[1].test(q))?.[0];
 /* These never wait for AI */
 function urgent(q){
@@ -2713,7 +2824,7 @@ function urgent(q){
  if(/\b(medicines?|medications?|meds|drugs?|pills?|ubat|antibiotics?|painkillers?|panadol|paracetamol|ibuprofen|aspirin|metformin|insulin|warfarin|\w+statin)\b/i.test(q))return{r:'R73',t:'I can’t check food and medicine together. Please ask your **doctor or pharmacist** first. Don’t stop or change your medicine on your own.',tag:'From your rules',calm:1};
  return null}
 function chatContext(q){const s=nowState(),{out,rej}=elig(s.P),w=q.toLowerCase().split(/[^a-z]+/).filter(x=>x.length>2),hit=m=>w.some(x=>searchAlias(m).toLowerCase().includes(x));
- const foods=[...out].sort((a,b)=>hit(b)-hit(a)||(b.rm<=s.left)-(a.rm<=s.left)||a.rm-b.rm).slice(0,60).map(m=>[m.id,m.n,m.rm,Math.round(m.k),Math.round(m.p)]);
+ const kq=+(q.match(/(\d{2,4})\s*(?:k?cal|kalori)/i)||[])[1]||0;const foods=[...out].sort((a,b)=>hit(b)-hit(a)||(kq?Math.abs(a.k-kq)-Math.abs(b.k-kq):0)||(b.rm<=s.left)-(a.rm<=s.left)||a.rm-b.rm).slice(0,60).map(m=>[m.id,m.n,m.rm,Math.round(m.k),Math.round(m.p)]);
  return{today:DAYL[wd()],hour:new Date().getHours(),budget:s.P.bud,spent:s.spent,left:s.left,kcalTarget:s.mid,kcalEaten:Math.round(s.n.k),proteinTarget:Math.round(s.T.pro),proteinEaten:Math.round(s.n.p),goal:GN(),diet:LB[s.P.diet],allergies:s.P.al.map(x=>LB[x]),dislikes:s.P.dl.map(x=>LB[x]),health:HNa(s.P).map(x=>LB[x]),planToday:s.ids.map((id,i)=>[SL[i],MB[id].n,isLg(i,id)?'logged':'not logged']),foods,notAllowed:ML.filter(m=>rej[m.id]&&hit(m)).slice(0,15).map(m=>[m.n,rej[m.id]])}}
 async function askAI(q){
  if(S.sample)throw Error('Typed questions need your own saved profile. You can still tap the questions below.');
@@ -2728,17 +2839,19 @@ async function askAI(q){
 function ruleCheck(a){const{out,rej}=elig(S.P),ok=new Set(out.map(m=>m.id)),low=a.t.toLowerCase(),bad=ML.filter(m=>rej[m.id]&&rej[m.id]!=='dislike'&&low.includes(m.n.split(/ \(|,/)[0].toLowerCase())&&!out.some(o=>o.n.toLowerCase().startsWith(m.n.split(/ \(|,/)[0].toLowerCase()))).slice(0,2);
  return{t:a.t,m:[...new Set(a.ids)].filter(id=>ok.has(id)).slice(0,3),tag:'AI answer',warn:bad.map(m=>m.n+': '+ruleReason(rej[m.id],m,S.P)).join(' ')}}
 const fmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
-const bubble=x=>x.me?`<div class="msg me"><p>${fmt(x.t)}</p></div>`:`<div class="msg"><small class="src">${ic(x.tag==='AI answer'?'chat':x.tag==='Try again'?'alert':'ok',14)}${x.tag}${x.r&&!x.calm?' · '+x.r:''}</small><p>${fmt(x.t)}</p>${x.warn?`<p class="warn">${ic('alert',16)}<span><b>Rule check (R78).</b> ${esc(x.warn)}</span></p>`:''}${x.m?.length?`<div class="mcards">${x.m.map(id=>`<button data-a="${x.plan!=null?'meal':'x-food'}" data-v="${id}" ${x.plan!=null?`data-i="${x.plan}" data-d="${wd()}"`:''}><span><b>${esc(MB[id].n)}</b><small>${mline(MB[id])}</small></span>${ic('next',18)}</button>`).join('')}</div>`:''}${x.b?`<div class="chs">${x.b.map(b=>b[0]==='how'?`<button class="ch" data-a="how">${b[1]}</button>`:`<button class="ch" data-a="x-q" data-v="${b[0]}">${b[1]}</button>`).join('')}</div>`:''}</div>`;
+const bubble=x=>x.me?`<div class="msg me"><p>${fmt(x.t)}</p></div>`:`<div class="msg"><small class="src">${ic(x.tag==='AI answer'?'chat':x.tag==='Try again'||x.tag==='Outside my topic'?'alert':'ok',14)}${x.tag}${x.r&&!x.calm?' · '+x.r:''}</small><p>${fmt(x.t)}</p>${x.warn?`<p class="warn">${ic('alert',16)}<span><b>Rule check (R78).</b> ${esc(x.warn)}</span></p>`:''}${x.m?.length?`<div class="mcards">${x.m.map(id=>`<button data-a="${x.plan!=null?'meal':'x-food'}" data-v="${id}" ${x.plan!=null?`data-i="${x.plan}" data-d="${wd()}"`:''}><span><b>${esc(MB[id].n)}</b><small>${mline(MB[id])}</small></span>${ic('next',18)}</button>`).join('')}</div>`:''}${x.b?`<div class="chs">${x.b.map(b=>b[0]==='how'?`<button class="ch" data-a="how">${b[1]}</button>`:`<button class="ch" data-a="x-q" data-v="${b[0]}">${b[1]}</button>`).join('')}</div>`:''}</div>`;
 const qChips=()=>{const k=Object.keys(QA).filter(x=>!QA[x][2]&&(x!=='health'||HNa(S.P).length));return k.map(x=>`<button class="ch" data-a="x-q" data-v="${x}" ${CH.busy?'disabled':''}>${QA[x][0]}</button>`).join('')};
 const typing='<div class="msg typing" role="status" aria-label="Ubi is thinking"><i></i><i></i><i></i></div>';
-const chatList=()=>`${CH.m.length?CH.m.map(bubble).join(''):`<div class="msg hello"><p>Hi ${esc(S.P.name||'')}! Tap a question, or type your own.</p></div><div class="chs qs">${qChips()}</div>`}${CH.busy?typing:''}`;
+const chatList=()=>`${CH.m.length?CH.m.map(bubble).join(''):`<div class="msg hello"><p>Hi ${esc(S.P.name||'')}! Tap a question, or ask me about food, health or your budget.</p></div><div class="chs qs">${qChips()}</div>`}${CH.busy?typing:''}`;
 const vChat=()=>`<div class="chat"><header class="chat-top"><button class="lk" data-back data-a="go" data-v="${FROM}" aria-label="Back to ${MAIN[FROM]}">${ic('back',24)}</button><div><h1>Ask Ubi</h1><p id="ubi-s" role="status">Ready to help</p></div><div class="ubi idle" id="ubi" aria-hidden="true"><img src="${SPR.hero}" alt="" draggable="false"></div></header><div class="chat-log" id="chat-log" aria-live="polite">${chatList()}</div><div class="chat-in"><div class="chs scroll" id="chat-q" ${CH.m.length?'':'hidden'}>${qChips()}</div><form id="chat-f"><input id="chat-t" maxlength="300" autocomplete="off" enterkeyhint="send" aria-label="Type a question" placeholder="Type your own question" value="${esc(CH.draft)}"><button class="snd" aria-label="Send">${ic('send',22)}</button></form><p class="foot">AI can be wrong. It uses Google Gemini and sees your budget, food and health notes.</p></div></div>`;
 function ubi(state,pose,text){const u=$('#ubi');if(!u)return;clearTimeout(ubiTimer);const im=u.firstElementChild,src=SPR[MAP[pose]||pose]||SPR.hero;u.className='ubi '+state;if(im.getAttribute('src')!==src)im.src=src;$('#ubi-s').textContent=text||'Ready to help';if(state==='talk')ubiTimer=setTimeout(()=>ubi('idle',pose==='thinking'?'wave':pose),1700)}
 function paintChat(){const l=$('#chat-log');if(!l)return;l.innerHTML=chatList();const q=$('#chat-q');q.hidden=!CH.m.length;q.querySelectorAll('button').forEach(b=>b.disabled=CH.busy);$('.snd').disabled=CH.busy;const last=l.lastElementChild;if(last&&CH.m.length)l.scrollTop=last.offsetHeight>l.clientHeight-80?last.offsetTop-l.offsetTop-10:l.scrollHeight}
 function say(a){CH.m.push(a);if(CH.m.length>40)CH.m=CH.m.slice(-40);CH.busy=false;paintChat();ubi(a.calm?'still':'talk',a.pose||(a.m?.length?'meal':'wave'),a.calm?'Here for you':'Here you go')}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function tapQ(k){if(CH.busy||!QA[k])return;CH.m.push({me:1,t:QA[k][0]});CH.busy=true;paintChat();ubi('think','thinking','Checking your rules');const u=U;await wait(650);if(U!==u)return;let a;try{a=QA[k][1]()}catch(e){a={t:'I couldn’t work that out. Try another question.'}}fired('R75');if(QR[k])fired(QR[k]);say({tag:'From your rules',r:QR[k],...a})}
-async function typeQ(q){q=q.trim();if(!q||CH.busy)return;CH.draft='';CH.m.push({me:1,t:q});CH.busy=true;const t=$('#chat-t');if(t)t.value='';paintChat();const u=U,g=urgent(q);if(g){fired(g.r);return say(g)}const own=matchRule(q);if(own){ubi('think','thinking','Checking your rules');await wait(650);if(U!==u)return;let a;try{a=QA[own.k][1](own.cap??undefined)}catch(e){a=null}if(a){fired('R75');if(QR[own.k])fired(QR[own.k]);return say({tag:'From your rules',r:QR[own.k],...a})}}let fa=null;try{fa=foodAsk(q)}catch(e){}if(fa?.sure){ubi('think','thinking','Checking your rules');await wait(650);if(U!==u)return;return say({tag:'From your rules',r:'R75',...fa})}
+async function typeQ(q){q=q.trim();if(!q||CH.busy)return;CH.draft='';CH.m.push({me:1,t:q});CH.busy=true;const t=$('#chat-t');if(t)t.value='';paintChat();const u=U,g=urgent(q);if(g){fired(g.r);return say(g)}const own=matchRule(q);if(own){ubi('think','thinking','Checking your rules');await wait(650);if(U!==u)return;let a;try{a=QA[own.k][1](own.cap??undefined)}catch(e){a=null}if(a){fired('R75');if(QR[own.k])fired(QR[own.k]);return say({tag:'From your rules',r:QR[own.k],...a})}}if(offTopic(q)){await wait(450);if(U!==u)return;fired('R75');return say(REFUSE())}
+ const own2=(()=>{for(const f of[healthAsk,kcalAsk,factAsk]){try{const a=f(q);if(a)return a}catch(e){}}})();if(own2&&!(allergySaid(q))){ubi('think','thinking','Checking your rules');await wait(650);if(U!==u)return;fired('R75');return say({tag:'From your rules',r:'R75',...own2})}
+ let fa=null;try{fa=foodAsk(q)}catch(e){}if(fa?.sure){ubi('think','thinking','Checking your rules');await wait(650);if(U!==u)return;return say({tag:'From your rules',r:'R75',...fa})}
  ubi('think','thinking','Thinking');
  try{const a=await askAI(q);if(U!==u)return;const c=ruleCheck(a);if(c.warn)fired('R78');say(c)}
  catch(e){if(U!==u)return;if(fa)return fired('R79'),say({tag:'From your rules',r:'R79',...fa});
@@ -2956,7 +3069,7 @@ function vHyHist(){if(!HH.d||HH.d>today())HH.d=today();const t=today(),d=HH.d,da
 
 /* Settings */
 const hySw=(k,on,t,s)=>`<button class="li-b hy-sw" role="switch" aria-checked="${!!on}" data-a="hy-tog" data-v="${k}"><span style="flex:1"><b>${t}</b>${s?`<small>${s}</small>`:''}</span><i class="sw"></i></button>`;
-const hyTimeF=(id,l,v)=>`<div class="f"><label for="${id}">${l}</label><input id="${id}" type="time" data-hy="${id}" value="${v}"></div>`;
+const hyTimeF=(id,l,v)=>`<div class="f"><label for="${id}-h">${l}</label>${timeBox(`id="${id}" data-hy="${id}"`,v,l,id)}</div>`;
 function vHySet(){const s=H().set,r=s.rem,a=H().ach,st=hyStats(),cus=![30,60,120].includes(r.every);return`${hyTop('Hydro settings','hydro')}
  <section class="hy-sec"><h2>Daily target</h2>${hySugBox(s.goal,s.unit)}${hyStep('hy-goal',s.goal,'Daily target in ml')}<p class="er" id="hy-e1" role="alert"></p><p class="sm mut">A new target starts today. Past days keep their own. ${HY_NOTE}</p></section>
  <section class="hy-sec"><h2>Show amounts in</h2>${hyChips('hy-unit',s.unit,'Unit',['ml','L'],v=>v==='L'?'Litres (L)':'Millilitres (ml)')}</section>
@@ -2967,7 +3080,7 @@ function vHySet(){const s=H().set,r=s.rem,a=H().ach,st=hyStats(),cus=![30,60,120
 const hyRemNote=()=>hasPush()?'Notifications are on. Change quiet hours in Profile → Reminders. Calendar alerts run separately.':'For lock screen alerts, enable notifications in Profile → Reminders. Calendar alerts run separately.';
 
 /* Add or edit sheet */
-function hyWaterSheet(s){const q=[...new Set([...H().set.quick,H().set.fav,350,750])].sort((a,b)=>a-b).slice(0,6);return shead(s.id?'Edit water':'Add water')+hyStep('hy-ml',s.ml,'Amount in ml')+`<div class="chs hy-ch" role="group" aria-label="Amounts">${q.map(v=>`<button class="ch ${v===s.ml?'on':''}" data-a="hy-pre" data-v="${v}">${hyAmt(v)}</button>`).join('')}</div><div class="two"><div class="f"><label for="hy-d">Date</label><input id="hy-d" type="date" max="${today()}" value="${s.date}"></div><div class="f"><label for="hy-t">Time</label><input id="hy-t" type="time" value="${s.time}"></div></div><p class="er" id="xe" role="alert"></p><div class="sheet-foot"><button class="btn" data-a="hy-save">${s.id?'Save':'Add Water'}</button></div>`}
+function hyWaterSheet(s){const q=[...new Set([...H().set.quick,H().set.fav,350,750])].sort((a,b)=>a-b).slice(0,6);return shead(s.id?'Edit water':'Add water')+hyStep('hy-ml',s.ml,'Amount in ml')+`<div class="chs hy-ch" role="group" aria-label="Amounts">${q.map(v=>`<button class="ch ${v===s.ml?'on':''}" data-a="hy-pre" data-v="${v}">${hyAmt(v)}</button>`).join('')}</div><div class="two"><div class="f"><label for="hy-d">Date</label><input id="hy-d" type="date" max="${today()}" value="${s.date}"></div><div class="f"><label for="hy-t-h">Time</label>${timeBox('id="hy-t"',s.time,'Time','hy-t')}</div></div><p class="er" id="xe" role="alert"></p><div class="sheet-foot"><button class="btn" data-a="hy-save">${s.id?'Save':'Add Water'}</button></div>`}
 
 /* ----- reminders ----- */
 /* SiswaDiet Web Push. Settings belong to this browser and signed-in account. */
@@ -3092,7 +3205,7 @@ async function pushAction(action){
 document.addEventListener('change',e=>{
  const i=e.target,k=i.dataset.rem;if(!k||!U)return;
  const p=reminderPrefs(),r=H().set.rem;
- if(i.type==='time'&&!/^\d\d:\d\d$/.test(i.value))return;
+ if('tb' in i.dataset&&!/^\d\d:\d\d$/.test(i.value))return;
  const value=i.type==='checkbox'?i.checked:i.tagName==='SELECT'?+i.value:i.value;
  if(k.startsWith('water')){
   r[k.slice(5)]=i.type==='checkbox'?+value:value;
@@ -3104,7 +3217,7 @@ document.addEventListener('change',e=>{
  pushNote='';remLocal();
  /* A phone reports every stop of the time wheel. Save it, change only the text under it, and send it once the student has stopped:
     drawing the page again here would close the wheel. */
- if(i.type==='time'){remTexts();if(hasPush())pushStatus('Saving…');remSend(1500);return}
+ if('tb' in i.dataset){remTexts();if(hasPush())pushStatus('Saving…');remSend(1500);return}
  if(hasPush())pushNote='Saving…';
  remSend(300);R();
 });
@@ -3128,7 +3241,7 @@ function remindersReady(){if(presenting)return;
 function remindersSheet(){if(presenting)return shead('Reminders')+'<p>Open the regular app to change your notifications.</p>';
  const p=reminderPrefs(),r=H().set.rem,hint=supportHint(),on=hasPush();
  const toggle=(k,label,v)=>`<label class="pswitch"><input type="checkbox" role="switch" data-rem="${k}" ${v?'checked':''}><span class="sw"></span>${label}</label>`;
- const time=(k,l,v)=>`<input type="time" aria-label="${l}" data-rem="${k}" value="${esc(v)}">`;
+ const time=(k,l,v)=>timeBox(`data-rem="${k}"`,v,l);
  const select=(k,l,v,options)=>`<select data-rem="${k}" aria-label="${l}">${options.map(([n,t])=>`<option value="${n}" ${+v===n?'selected':''}>${t}</option>`).join('')}</select>`;
  const intervals=[...new Set([30,60,90,120,180,240,r.every])].sort((a,b)=>a-b);
  return shead('Reminders')+`<div class="push-panel">
@@ -3381,7 +3494,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
   if(!result.plan?.days){sheet.preview=result;R();return}
   S.P.bud=result.profile.bud;delete S.budWas;delete S.budBack;S.plan=result.plan;PL=result.plan;day=wd();save();go('app','plan');toast('Plan updated','plan');
  }
- else if(a==='scanopen'&&scanConfigured()){sheet={t:'scan',slot:1,cost:'',name:'',estimate:null,busy:false};R()}
+ else if(a==='scanopen'&&scanConfigured()){sheet={t:'scan',step:'cam',slot:mealSlotNow(),cost:'',name:'',estimate:null,busy:false};R()}
+ else if(a==='camshot'&&sheet?.t==='scan'){t.disabled=true;void camShot(sheet)}
+ else if(a==='scantype'&&sheet?.t==='scan'){sheet.step='res';sheet.editName=true;R();$('#scan-name')?.focus({preventScroll:true})}
+ else if(a==='scanagain'&&sheet?.t==='scan'&&!sheet.busy){Object.assign(sheet,{step:'cam',photo:null,preview:'',estimate:null,name:'',message:'',editName:false,sure:''});R()}
+ else if(a==='campeek'&&sheet?.t==='scan'){$('#sh .cam').classList.toggle('peek')}
  else if((a==='take63'||a==='gallery63')&&sheet?.t==='scan'&&!sheet.busy){$(a==='take63'?'#scan-file':'#scan-upload').click()}
  else if(a==='scanrun'&&sheet?.t==='scan'){void analyzeScan(sheet)}
  else if(a==='scanestimate'&&sheet?.t==='scan'){void analyzeScan(sheet,true)}
