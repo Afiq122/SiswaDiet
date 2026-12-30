@@ -945,7 +945,7 @@ const sizeName=(n,q)=>n+(q===1.5?', large portion':q===1?'':' × '+q),LARGE=/(, 
 const OLD=ML.map(m=>({n:m.n,al:m.al}));Object.assign(MB['nx-sundal-b'],{rm:5,k:562,p:18.3,cb:94,f:13,ing:['rice','chickpea','coconut']});/* every earlier name, so a typed name still gives its allergy warning */
 for(const [id,x] of Object.entries(NAMES))Object.assign(MB[id],{en:MB[id].n,was:MB[id].n},x);
 for(const id of ['fm-yong-tau-foo','fm-penang-prawn-mee','fm-sarawak-laksa'])MB[id].c='ld';/* sold as lunch or dinner */
-Object.assign(MB['pl-chicken-breast'],{n:'Grilled chicken breast (plain)',portion:'100 g, no sauce or marinade',unk:false,review:''});/* plain, so its ingredients are known */
+MB.kcp.rm=3;/* stall and pasar malam price for a small cup */Object.assign(MB['pl-chicken-breast'],{n:'Grilled chicken breast (plain)',portion:'100 g, no sauce or marinade',unk:false,review:''});/* plain, so its ingredients are known */
 for(const [id,to] of Object.entries(GONE)){const i=ML.indexOf(MB[id]);if(i>=0)ML.splice(i,1);const was=MB[id];for(const k in MB)if(MB[k]===was)MB[k]=MB[to]}
 for(const [id,[of,q]] of Object.entries(SIZES)){const b=MB[of];if(!MB[id])ML.push(MB[id]={id,c:b.c,origin:b.origin,trust:b.trust,source:b.source});const m=MB[id],one=x=>+(x*q).toFixed(1);
  Object.assign(m,{of,q,n:sizeName(b.n,q),rm:+(b.rm*q).toFixed(2),k:Math.round(b.k*q),p:one(b.p),cb:one(b.cb),f:one(b.f),al:b.al,unk:b.unk,lv:b.lv,ing:b.ing,na:b.na,fam:b.fam||of,review:b.review,portion:(q===1.5?'Large portion, 1.5 times the normal. Normal: ':q+' servings. One serving: ')+(b.portion||'1 plate')});b.fam=b.fam||of}
@@ -1456,7 +1456,9 @@ function ownBudget(){delete S.budBack;const w=S.budWas;if(!w)return;if(w.to!==S.
 const budCard=(title,from,to,why,act,keep)=>`<section class="card bud-ask" role="status"><h2>${ic('wallet',22)} ${title}</h2><p class="bud-row"><s>${rm(from)}</s>${ic('next',18)}<b>${rm(to)}</b> <span class="mut">a day</span></p><p class="sm">${why}</p><button class="btn" data-a="${act}" data-v="${to}">Use ${rm(to)}</button><button class="btn s" data-a="${keep}">Keep ${rm(from)}</button></section>`;
 const budBackOn=()=>S.budBack&&S.budWas&&S.budWas.to===S.P.bud;
 const budDown=()=>budBackOn()?budCard('You can lower your budget',S.P.bud,S.budBack,'Your food choices now fit your old budget again.','budback','budkeep'):'';
-const budNeed=p=>{const t=p.tr,n=Math.max(t.minGoal||0,t.minFull||0);return n>S.P.bud?Math.ceil(n*2)/2:0};
+/* Every card suggests the same amount: the best budget, never only the lowest one that works */
+const bestNeed=n=>Math.max(Math.ceil(n*2)/2,bestBud(S.P));
+const budNeed=p=>{const t=p.tr,n=Math.max(t.minGoal||0,t.minFull||0);return n>S.P.bud?bestNeed(n):0};
 let budSkip=null;
 const budUp=(p,g)=>{const up=budNeed(p);return g&&up&&budSkip!==S.P.bud?budCard('Your budget needs to go up',S.P.bud,up,(['al','hn','dl'].some(k=>(S.P[k]||[]).some(x=>x!=='none'&&x!=='skip'))||S.P.diet!=='omni'?'Your allergies, health or food choices leave fewer meals. ':'')+'This amount can reach your targets.','setbudgen','budskip')+'<button class="lk" data-a="gap" data-d="'+day+'">See what is missing</button>':''};
 const budgetNote=()=>S.budWas&&S.budWas.to===S.P.bud&&!budBackOn()?note(`Your budget is now <b>${rm(S.P.bud)}</b>. It was ${rm(S.budWas.from)}.`):'';
@@ -2159,7 +2161,7 @@ function budgetChoices(sg,selected,action){
 function bfeed(){const b=S.P.bud,t=tier(b),sg=best();if(A.none)return note('Too few meals match. Remove some dislikes.','','e');if(!t)return'';
  const day=Math.max(1,Math.round(b/30*2)/2),low=Math.ceil((A.minAny||0)*2)/2,use=v=>`<button class="pill" data-a="setbud" data-v="${v}">Use ${r2(v)}</button>`;
  if(b>100)return note(`Is ${r2(b)} for a month? That is about ${rm(day)} a day.`,use(day));
- return{none:note(`Too low for a full day. The cheapest is ${rm(A.minAny)}.`,use(low),'e'),part:note(A.minGoal!=null?`Covers your meals. Your goal needs about ${rm(A.minGoal)}.`:'Covers your meals, but your food choices can’t fully reach your goal.'),tight:note(`Works. ${rm(sg||b)} suits your goal better.`,'','k'),good:b<(A.minFull||0)?note(`Works. ${rm(sg)} suits your goal better.`,'','k'):note('Good for your goal, with plenty of variety.','','k')}[t]}
+ return{none:note(`Too low for a full day. The cheapest is ${rm(A.minAny)}.`,use(low),'e'),part:note(A.minGoal!=null?`Covers your meals. Your goal needs about ${rm(sg||A.minGoal)}.`:'Covers your meals, but your food choices can’t fully reach your goal.'),tight:note(`Works. ${rm(sg||b)} suits your goal better.`,'','k'),good:b<(A.minFull||0)?note(`Works. ${rm(sg)} suits your goal better.`,'','k'):note('Good for your goal, with plenty of variety.','','k')}[t]}
 const b4=()=>{A=analyse(S.P);const sg=best();return`<div class="f"><label for="bud">RM per day</label><input id="bud" class="big" data-k="bud" type="number" inputmode="decimal" step="0.01" min="0.01" value="${S.P.bud??''}" placeholder="0">${er('bud')}</div>
 <div class="chs bq">${budgetChoices(sg,S.P.bud,'setbud')}</div><div id="bfeed">${bfeed()}</div>`};
 function vWiz(){const bad=Object.keys(errs).length,lab=originalProfile||profileEdit?(oneEdit||step==4?'Save':'Next'):reviewEdit?'Save':step<4?'Next':'Review';
@@ -2174,7 +2176,7 @@ function gap(plan,P,d){const T=plan.tr.T||targets(P),s=mealStats(plan.days[d]),[
  if(plan.mode==='partial'&&(p||k))return [k?nutritionNumber(k)+' kcal '+(s.k<T.kLo?'below':'above')+' range':'',p?nutritionNumber(p)+' g short of protein':''].filter(Boolean).join(' · ');
  return budgetShort(plan,P)?'Budget is a little low for your goal':''}
 const gapNote=(plan,P,d)=>{if(V==='app'&&d===wd()&&plan.mode!=='partial'&&S.logs.some(l=>l.d===today()&&!l.extra)){const T=plan.tr.T||targets(P),n=Math.round(T.kLo-mealStats(plan.days[d]).k);if(n>=50)return note('Today’s meals are about '+nutritionNumber(n)+' kcal below your range. If you are still hungry, pick something in Explore.')}const g=gap(plan,P,d);return g?note(g,`<button class="pill" data-a="gap" data-d="${d}">Fix</button>`):''};
-function gapSheet(s){const t=S.plan.tr,T=t.T,ids=S.plan.days[s.d],x=nutritionTotals(ids.map(id=>({id}))),need=Math.max(t.minGoal||0,t.minFull||0),up=need>S.P.bud?Math.ceil(need*2)/2:0,md=(T.kLo+T.kHi)/2;
+function gapSheet(s){const t=S.plan.tr,T=t.T,ids=S.plan.days[s.d],x=nutritionTotals(ids.map(id=>({id}))),need=Math.max(t.minGoal||0,t.minFull||0),up=need>S.P.bud?bestNeed(need):0,md=(T.kLo+T.kHi)/2;
  const ln=(n,a,m,u)=>`<div><div class="row sp-b"><b>${n}</b><span class="mut">${nutritionNumber(a)} of ${nutritionNumber(m)} ${u}</span></div>${bar(a,m)}</div>`;
  return shead(DAYL[s.d]+'’s plan')+ln('Calories',x.k,Math.round(md),'kcal')+ln('Protein',x.p,T.pro,'g')+ln('Carbs',x.cb,Math.round(md*aim(HNa(S.P))[0]/4),'g')+ln('Fat',x.f,Math.round(md*aim(HNa(S.P))[1]/9),'g')+(up?`<p>A day closer to your targets was found at about ${rm(up)}. Check the preview before changing your budget.</p><button class="btn" data-a="${V==='res'?'setbudgen':'budget-preview'}" data-v="${up}">Try ${rm(up)}</button>`:t.minGoal==null?`<p>No combination met all current targets and checks, even without a price cap. Review your preferences while keeping your allergy restrictions.</p>`:'<button class="btn" data-a="gen">Make a new plan</button>')+`<button class="btn s" data-a="${V==='res'?'edit':'profileedit'}" data-v="3">Change food choices</button>`}
 const goalNote=g=>g.warn?note(esc(g.warn),g.keep?'<button class="pill" data-a="goalbal">Use Maintain</button>':''):'';
