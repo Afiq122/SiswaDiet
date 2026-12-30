@@ -390,8 +390,8 @@ body{min-height:var(--full);background:linear-gradient(#f1e8fa calc(env(safe-are
 @media(prefers-reduced-motion:reduce){.fr.scanning .beam,.fr.scanning .cn{animation:none}.fr.scanning .beam{transform:translateY(-45%)}}
 /* ===== SCAN MEAL: full-screen camera, then the result over the photo ===== */
 .cam-bk{background:#1B0F2E;align-items:stretch}.cam-bk::after{display:none}
-.sheet.cam{width:min(100%,520px);height:calc(100dvh - var(--kb,0px));max-height:none!important;border-radius:0;padding:0!important;gap:0;display:block;background:#1B0F2E;color:#fff;overflow:auto}.cam.live{overflow:hidden}
-.cam-top{position:sticky;z-index:4;top:0;height:calc(82px + env(safe-area-inset-top));margin-bottom:calc(-82px - env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px 26px;background:linear-gradient(#1B0F2Ecc,#1B0F2E00);pointer-events:none}.cam-top>*{pointer-events:auto}
+.sheet.cam{width:min(100%,520px);height:calc(100dvh - var(--kb,0px));max-height:none!important;border-radius:0;padding:0!important;gap:0;display:block;background:#1B0F2E;color:#fff;overflow:auto}.cam.live{overflow:hidden}.cam-foot,.cam-msg{will-change:transform}
+.cam-top{position:absolute;z-index:8;top:0;left:50%;width:min(100%,520px);transform:translate3d(-50%,0,0);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px 26px;background:linear-gradient(#1B0F2Ecc,#1B0F2E00);pointer-events:none}.cam-top>*{pointer-events:auto}
 .cam-top h2{font-size:18px;color:#fff;margin:0}.cam-top .x{position:static;width:44px;height:44px;margin:0;border:0;border-radius:50%;display:grid;place-items:center;background:#1B0F2E99;color:#fff}.cam-sp{width:44px}
 .cam-re{display:inline-flex;align-items:center;gap:6px;min-height:44px;border:0;border-radius:99px;padding:0 14px;background:#1B0F2E99;color:#fff;font-weight:700;font-size:14px}
 #cam-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#1B0F2E}
@@ -983,7 +983,7 @@ const XR=[["R1", "IF a meal contains one of the student's allergens, OR its alle
 ["R12", "IF age >= 18 THEN age category = adult"],
 ["R13", "IF gender = male THEN gender offset = +5"],
 ["R14", "IF gender = female THEN gender offset = −161"],
-["R15", "IF gender is not given THEN gender offset = −78 (halfway between male and female)"],
+["R15", "IF gender = prefer not to say THEN gender offset = −78 (halfway between male and female)"],
 ["R16", "IF BMI = underweight AND goal = lose weight THEN block goal"],
 ["R17", "IF BMI = obese AND goal = gain weight THEN block goal"],
 ["R18", "IF BMI = overweight AND goal = gain weight THEN show warning"],
@@ -1158,7 +1158,7 @@ function val(s,P){const e={};
   if(!GOALS.some(([id])=>id===currentGoal(P.goal)))e.goal='Choose a goal.';
   else if(goalNeedsAdult(P.goal)&&P.age<18)e.goal='Weight change goals are for adults 18+. Pick another goal.';
   else{const gw=goalWarn(P);if(gw.block)e.goal=gw.block}
-  if(!['man','woman'].includes(P.gen))e.gen='Choose Male or Female.';
+  if(!['man','woman','skip'].includes(P.gen))e.gen='Choose one option.';
  }
  if(s==1){if(!P.act)e.act='Choose your activity level.';}
  if(s==2&&!P.al.length)e.al='Select “None” or your allergies.';
@@ -1310,7 +1310,28 @@ const planOk=()=>{if(!S.plan?.days||!S.P.diet)return true;const ok=new Set(elig(
 const thisWeek=()=>monOf(today());
 /* Meals from recent plans. Older plans count half as much each time, so favourites can come back later. */
 function pastMeals(pl){const o={};if(!pl?.days)return o;for(const [k,v] of Object.entries(pl.past||{}))if(v>=.6)o[k]=v/2;pl.days.flat().forEach(id=>o[id]=(o[id]||0)+1);return o}
-function replan(){const p=build(S.P,S.plan?.past);if(p.mode==='none'){gen();return false}p.wk=thisWeek();p.past=S.plan?.past||{};S.plan=PL=p;save();return true}
+/* What the student already logged today stays in today's plan. New meals only fill what is still open, within the money and calories left. */
+function keepEaten(pl){if(!pl?.days||pl.mode==='none')return pl;const L=S.logs.filter(l=>l.d===today());if(!L.length)return pl;
+ const d=wd(),ok=new Set(elig(S.P).out.map(m=>m.id)),plan=L.filter(l=>!l.extra),day=[...pl.days[d]],T=pl.tr.T||targets(S.P),spent=Math.round(L.reduce((n,l)=>n+l.rm*100,0)),eaten=nutritionTotals(L).k,open=[0,1,2].filter(i=>!plan.some(l=>l.s===i));
+ for(const l of plan)if(l.s<3&&l.id&&ok.has(l.id))day[l.s]=l.id;
+ const main=day.slice(0,3),snacks=[...new Set(plan.filter(l=>l.s===3&&l.id&&ok.has(l.id)).map(l=>l.id))],cents=id=>Math.round(MB[id].rm*100);let left=Math.round(S.P.bud*100)-spent;
+ const clash=i=>main.some((id,j)=>j!==i&&id===main[i]);
+ if(open.length&&(open.reduce((n,i)=>n+cents(main[i]),0)>left||open.some(clash))){const share=Math.max(250,((T.kLo+T.kHi)/2-eaten)/open.length);
+  open.forEach((i,n)=>{const pool=elig(S.P).out.filter(m=>m.c===(i?'ld':'b')&&!main.some((id,j)=>j!==i&&id===m.id)),can=pool.filter(m=>cents(m.id)<=left/(open.length-n)).sort((a,b)=>(fine(b)-fine(a))*200+Math.abs(a.k-share)-Math.abs(b.k-share))[0]||pool.sort((a,b)=>a.rm-b.rm)[0];if(can)main[i]=can.id;left-=cents(main[i])})}
+ else open.forEach(i=>left-=cents(main[i]));
+ let k=eaten+open.reduce((n,i)=>n+MB[main[i]].k,0);
+ for(const id of day.slice(3))if(!snacks.includes(id)&&!main.includes(id)&&!plan.some(l=>l.id===id)&&cents(id)<=left&&k+MB[id].k<=T.kHi){snacks.push(id);left-=cents(id);k+=MB[id].k}
+ pl.days[d]=[...main,...snacks];return pl}
+/* After a profile change: what the student had before, so they can keep it */
+let CHG=null;
+const midK=T=>Math.round((T.kLo+T.kHi)/2),bestBud=P=>{try{return best(analyse(P))||0}catch(e){return 0}};
+function noteChange(was){const old=S.plan;if(!old?.days||!was)return CHG=null;const t0=targets(was),t1=targets(S.P);CHG={old,was,k0:midK(t0),k1:midK(t1),b0:bestBud(was),b1:bestBud(S.P),low:true}}
+const canKeep=()=>{if(!CHG||!sameJ(HNa(CHG.was),HNa(S.P)))return false;const ok=new Set(elig(S.P).out.map(m=>m.id));return CHG.old.days.every(ids=>ids.every(id=>ok.has(id))&&tot(ids)<=S.P.bud+.001)};
+function changeCard(){if(!CHG)return'';const{was,k0,k1}=CHG,P=S.P,what=[was.act!==P.act&&`Activity is now <b>${LB[P.act]}</b>.`,was.goal!==P.goal&&`Goal is now <b>${GN()}</b>.`,was.w!==P.w&&`Weight is now <b>${P.w} kg</b>.`,was.bud!==P.bud&&`Budget is now <b>${rm(P.bud)}</b>.`].filter(Boolean).slice(0,2).join(' '),ate=S.logs.some(l=>l.d===today()&&!l.extra),keep=canKeep();
+ return`<section class="card bud-ask" id="chg-card" role="status"><h2>${ic('plan',22)} ${Math.abs(k1-k0)>=20?`You need ${k1<k0?'fewer':'more'} calories now`:'Your meals changed'}</h2>${Math.abs(k1-k0)>=20?`<p class="bud-row"><s>${nutritionNumber(k0)}</s>${ic('next',18)}<b>${nutritionNumber(k1)}</b> <span class="mut">kcal a day</span></p>`:''}<p class="sm">${what?what+' ':''}${ate?'Meals you logged today stay the same. ':''}${keep?'Use the new meals, or keep the ones you had.':'These meals fit your new answers.'}</p><button class="btn" data-a="done">Use the new plan</button>${keep?'<button class="btn s" data-a="keepold">Keep my old plan</button>':''}</section>`}
+/* Fewer needs can also mean a smaller budget. It never goes under what was already spent today. */
+const budLower=()=>{if(!CHG?.low||!CHG.b1||CHG.b1>=CHG.b0||S.budWas)return'';const to=Math.max(CHG.b1,Math.ceil(spentToday()*2)/2);return to<=S.P.bud-1?budCard('You can lower your budget',S.P.bud,to,'You need less food now, so this amount still reaches your targets.','budlower','lowskip'):''};
+function replan(){const p=keepEaten(build(S.P,S.plan?.past));if(p.mode==='none'){gen();return false}p.wk=thisWeek();p.past=S.plan?.past||{};S.plan=PL=p;save();return true}
 /* Same rules and targets, but meals from recent plans score lower. In the same week, days that have passed (and today, once a meal is logged) stay. */
 function freshPlan(sameWeek){const old=S.plan,past=pastMeals(old),p=build(S.P,past,old.days);if(p.mode==='none')return null;
  const from=sameWeek?wd()+(S.logs.some(l=>l.d===today())?1:0):0,ok=new Set(elig(S.P).out.map(m=>m.id));if(from>6)return{late:true};
@@ -1606,7 +1627,7 @@ const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="no
 function tog(k,v){let a=S.P[k];const ex=['none','skip'];a=a.includes(v)?a.filter(x=>x!=v):ex.includes(v)&&(k=='al'||k=='hn')?[v]:[...a.filter(x=>!(k=='al'||k=='hn')||!ex.includes(x)),v];S.P[k]=a}
 const tier=b=>!(b>0)?null:b<A.minAny?'none':!A.good.some(c=>c.rm<=b)?'part':new Set(A.good.filter(c=>c.rm<=b).flatMap(c=>c.m.map(m=>m.id))).size<12?'tight':'good';
 const missing=()=>[0,1,2,3,4].filter(s=>Object.keys(val(s,S.P)).length);
-function run(){const pl=build(S.P,S.plan?.past);pl.wk=thisWeek();pl.past=S.plan?.past||{};const t=pl.tr,rj=Object.values(t.rej).reduce((a,b)=>a+b,0);PL=pl;if(pl.mode!='none')S.plan=pl;day=wd();save();
+function run(){const pl=keepEaten(build(S.P,S.plan?.past));pl.wk=thisWeek();pl.past=S.plan?.past||{};const t=pl.tr,rj=Object.values(t.rej).reduce((a,b)=>a+b,0);PL=pl;if(pl.mode!='none')S.plan=pl;day=wd();save();
  STP=[`${t.all} meals checked`,`${rj} removed for your food rules`,`${nutritionNumber(t.fit)} options passed the selected checks at ${rm(S.P.bud)}`,pl.mode=='none'?'No full day found':'Week built'];
  const f=matchMedia('(prefers-reduced-motion:reduce)').matches,tk=()=>{if(V!='ana')return;anaN++;R();anaN<4?setTimeout(tk,f?0:600):setTimeout(()=>{V='res';foc=1;R()},f?0:700)};setTimeout(tk,f?0:400)}
 function gen(){if(V!=='res'&&V!=='ana')resFrom=V==='app'?tab:V==='wiz'?'prof':V;V='ana';anaN=0;STP=[];R();setTimeout(run,40)}
@@ -1859,17 +1880,17 @@ async function prepareScanPhoto(file){
   return blob;
  }finally{URL.revokeObjectURL(url)}
 }
+/* The two newest photo links are kept. Older ones are freed. */
+const picURLs=[],picURL=f=>{const u=URL.createObjectURL(f);picURLs.push(u);if(picURLs.length>2)URL.revokeObjectURL(picURLs.shift());return u};
 async function selectScanPhoto(scan,file){
  if(!file||scan.busy)return;
- scan.name='';scan.editName=false;scan.busy=true;scan.step='load';scan.cost=scan.cost||'';scan.message='Preparing photo…';scan.photo=null;scan.preview='';scan.estimate=null;R();
+ scan.name='';scan.editName=false;scan.busy=true;scan.step='load';scan.cost=scan.cost||'';scan.message='Scanning your meal…';scan.photo=null;scan.preview=picURL(file);scan.estimate=null;R();
  try{
   scan.photo=await prepareScanPhoto(file);
-  scan.preview=await new Promise((resolve,reject)=>{
-   const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('Could not preview that photo.'));reader.readAsDataURL(scan.photo);
-  });
+  scan.preview=picURL(scan.photo);
   const im=new Image();im.src=scan.preview;await im.decode().catch(()=>{});scan.wide=im.width>=im.height;
   scan.message='';
- }catch(error){scan.message=error.message}
+ }catch(error){scan.message=error.message;scan.preview=''}
  scan.busy=false;scan.step='res';if(sheet!==scan)return;
  if(scan.photo)await analyzeScan(scan);else R();
 }
@@ -1877,7 +1898,7 @@ async function analyzeScan(scan, byName=false){
  if(!scanConfigured()||!U||scan.busy||(!byName&&!scan.photo))return;
  const name=byName?scan.name.trim():'';scan.editName=byName;
  if(byName&&!name){scan.message='Enter the meal name first.';R();$('#scan-name')?.focus({preventScroll:true});return}
- scan.busy=true;scan.estimate=null;scan.message=byName?'Estimating from name…':'Scanning your meal…';R();if(!byName)$('#sh .sheet').scrollTop=0;
+ scan.busy=true;scan.estimate=null;scan.message=byName?'Estimating from name…':'Scanning your meal…';if(byName||!$('#sh .cam-pic.scanning')){R();if(!byName)$('#sh .sheet').scrollTop=0}
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),65000);
  try{
@@ -1961,7 +1982,7 @@ const STEP=['About you','Your day','Health','Food','Budget'],SV=['wave','plan','
 const b0=()=>{const P=S.P;return`${fld('name','Name',P.name,'maxlength="30" autocomplete="nickname" required')}
 <div class="tiles" style="grid-template-columns:repeat(3,minmax(0,1fr))">${fld('age','Age',P.age,'type="number" inputmode="numeric" min="18" max="80" required')}${fld('w','Weight (kg)',P.w,'type="number" inputmode="decimal" min="25" max="250" step="any" required')}${fld('h','Height (cm)',P.h,'type="number" inputmode="decimal" min="100" max="230" step="any" required')}</div>
 <div class="f"><span class="lb">Goal</span><div class="tiles">${GOALS.map(([id,t])=>card('goal',id,t,'',goalNeedsAdult(id)&&Number(P.age)>0&&Number(P.age)<18,GI[id])).join('')}</div>${er('goal')}</div>
-<div class="f"><span class="lb" id="gl">Gender <span class="mut">(for calorie estimate)</span></span><div class="chs" role="group" aria-labelledby="gl">${['man','woman'].map(v=>chS('gen',v,LB[v])).join('')}</div>${er('gen')}</div>`};
+<div class="f"><span class="lb" id="gl">Gender <span class="mut">(for calorie estimate)</span></span><div class="chs" role="group" aria-labelledby="gl">${['man','woman','skip'].map(v=>chS('gen',v,LB[v])).join('')}</div>${er('gen')}</div>`};
 const b1=()=>`<div class="f"><span class="lb">How active are you?</span><div class="tiles">${ACTS.map(([v,t])=>card('act',v,t.replace(' active','').replace('Lightly','Light').replace('Moderately','Moderate').replace('Very','Very active'),AT[v],0,AI[v])).join('')}</div>${er('act')}</div>
 <details class="card" ${S.P.ex||S.P.exf||S.P.sleep?'open':''}><summary>Exercise and sleep <span class="mut">(optional)</span>${ic('next',18)}</summary><div class="two">${sel('ex',['Exercise',[['','Choose'],['strength','Strength'],['cardio','Cardio'],['sports','Sports'],['walk','Walking'],['other','Other'],['none','None']]])}${sel('exf',['Days a week',[['','Choose'],['0','Never'],['1-2','1–2'],['3-4','3–4'],['5+','5+']]])}${sel('sleep',['Sleep a night',[['','Choose'],['<6','Under 6 h'],['6-7','6–7 h'],['7-8','7–8 h'],['8+','8+ h']]])}</div></details><div id="act-note">${actNote(S.P)}</div>`;
 /* "None" and "Never" mean the same thing, so the two boxes always agree */
@@ -2012,9 +2033,9 @@ const mline=m=>`${rm(m.rm)} · ${nutritionNumber(m.k)} kcal`;
 function vRes(){const p=PL,P=S.P,t=p.tr,ce=Math.ceil((t.minAny||0)*2)/2;
  const bk=`<button class="lk" data-back data-a="back" style="justify-self:start;margin-bottom:-14px">${ic('back',20)} Back</button>`;
  if(p.mode=='none')return`${bk}${headOf('plain-heading','Almost there','','empty',106)}${hero('','No full day found','','','t')}<section class="card"><p>${p.why=='pool'?'Too few meals match your food choices. Try removing a dislike.':`The cheapest breakfast, lunch and dinner cost ${rm(t.minAny)}.`}</p><p class="mut sm mt">Allergy rules are never relaxed.</p></section>${p.why=='budget'?`<button class="btn" data-a="setbudgen" data-v="${ce}">Use ${rm(ce)} a day</button>`:''}<button class="btn s" data-a="edit" data-v="4">Change budget</button><button class="btn s" data-a="edit" data-v="3">Change food choices</button>`;
- return`${bk}${headOf('plain-heading',p.mode=='partial'?'A plan that fits your budget':'Your meal plan is ready!','',p.mode=='partial'?'budget':'celebrate',106)}${hero(DAYL[day],rm(tot(p.days[day])),`planned of ${rm(P.bud)} budget`,dayPills())}${budDown()||budUp(p,gap(p,P,day))||budgetNote()+gapNote(p,P,day)}${warns(P)}
+ return`${bk}${headOf('plain-heading',CHG?'Your new plan':p.mode=='partial'?'A plan that fits your budget':'Your meal plan is ready!','',p.mode=='partial'?'budget':'celebrate',106)}${hero(DAYL[day],rm(tot(p.days[day])),`planned of ${rm(P.bud)} budget`,dayPills())}${changeCard()}${budDown()||budUp(p,gap(p,P,day))||budLower()||budgetNote()+gapNote(p,P,day)}${warns(P)}
  <section class="card list">${p.days[day].map((id,i)=>mrow(id,i,day,'swap')).join('')}</section>${planReason(p,day)}${dayCheck(p.days[day],P)}
- <button class="btn" data-a="done">Start</button>${S.sample?'':'<button class="btn s" data-a="resedit">Change my answers</button>'}<details class="card"><summary>About this plan${ic('next',18)}</summary>${ruleNotes(P)||''}<button class="lk" data-a="how">See the rules</button></details>${EST}`}
+ ${CHG?'':'<button class="btn" data-a="done">Start</button>'}${S.sample||CHG?'':'<button class="btn s" data-a="resedit">Change my answers</button>'}<details class="card"><summary>About this plan${ic('next',18)}</summary>${ruleNotes(P)||''}<button class="lk" data-a="how">See the rules</button></details>${EST}`}
 
 /* ===== TODAY: eat and log ===== */
 const mrow=(id,i,d,mode,next)=>{const lg=V==='app'&&d===wd()?isLg(i,id):null,m=MB[lg&&lg.id]||MB[id],n=lg?lg.n:m.n,k=lg?(lg.nutrition?lg.nutrition.k:lg.id&&MB[lg.id]?MB[lg.id].k:null):m.k;
@@ -2275,13 +2296,13 @@ function logSheet(s){const m=elig(S.P).out.find(x=>x.id===s.v),sl=s.i!=null?Math
  ${s.extra?`<div class="f"><label for="ld">Day</label><select id="ld"><option value="${today()}">Today</option><option value="${dayBack(1)}">Yesterday</option></select></div>`:''}<div id="log-portions" class="f"><label for="lqty">Servings</label><input id="lqty" type="number" inputmode="decimal" step="any" min="0.25" max="10" value="1"><p id="lportion" class="sm mut"></p></div><p id="lest" class="sm mut" aria-live="polite"></p>${m?'':`<p class="sm mut">Only the name is checked for allergens.</p>${scanConfigured()?'<button class="lk" data-a="scanopen">Need calories? Use Scan Meal</button>':''}`}<p id="le" class="er" role="alert"></p><div class="sheet-foot"><button class="btn" data-a="savelog">Log Meal</button></div>`}
 function howSheet(){const activePlan=V==='res'?PL:S.plan||PL,t=activePlan?.tr,used=[...usedRules(activePlan),...adviceIds()];return shead('How meals are chosen')+`<p>SiswaDiet uses your profile, recent logs and the food catalogue to rank daily combinations.</p><ul class="tips"><li><b>R1 Allergies:</b> known matches and incomplete ingredient records are excluded when allergies are selected</li><li><b>R2 Diet:</b> only what you eat</li><li><b>R3 Dislikes:</b> skipped</li><li><b>R4 Budget:</b> a day never goes over</li><li><b>R5 Variety:</b> fewer repeats</li><li><b>R6 Goal:</b> closest to your calories and protein</li></ul>${t?`<p class="note k"><span>${t.ok} of ${t.all} meals fit you</span></p>`:''}
  <details><summary>All ${XR.length} rules${ic('next',18)}</summary>${t?`<p class="sm mut">${t.ok} of ${t.all} meals kept. Removed: ${(t.rej||{}).allergen||0} for allergens, ${(t.rej||{}).unknown||0} with unclear allergens, ${(t.rej||{}).diet||0} for diet, ${(t.rej||{}).dislike||0} disliked. ${nutritionNumber(t.n||0)} possible combinations, ${nutritionNumber(t.fit||0)} passed the selected checks. Target: ${t.T.pro} g protein, ${t.T.kLo}–${t.T.kHi} kcal.${t.minGoal!=null?` Cheapest day that reaches it: ${rm(t.minGoal)}.`:''} Rules in bold were used for you.</p>`:''}${[['Meals and guidance',1,65],['Badges and challenges',66,71],['Ask Ubi',72,79],['Active',80,87],['Sleep',88,94],['Weight',95,101],['Activity plan',102,103]].map(([h,a,b])=>`<h3 class="mt">${h}</h3><ul class="tips sm">${XR.slice(a-1,b).map(([id,x])=>{const on=used.includes(id);return`<li>${on?'<b>':''}${id}: ${esc(x)}${on?'</b>':''}</li>`}).join('')}</ul>`).join('')}</details><p class="foot">Prices and nutrition are estimates. Ask a doctor or dietitian about health conditions.</p>`}
+const scanTop=s=>`<div class="cam-top"><button class="x" data-a="close" aria-label="Close">${ic('x',22)}</button><h2 id="sh-t">${s.step==='cam'?'Scan Meal':s.busy&&!s.editName?'Scanning':'Your meal'}</h2>${s.step==='res'&&!s.busy?`<button class="cam-re" data-a="scanagain">${ic('camera63',18)} Retake</button>`:'<span class="cam-sp"></span>'}</div>`;
 const scanFiles=d=>`<input hidden id="scan-file" data-scan="photo" type="file" accept="image/*" capture="environment" ${d}><input hidden id="scan-upload" data-scan="photo" type="file" accept="image/*" ${d}>`;
 function scanSheet(s){const e=s.estimate,d=s.busy?'disabled':'',scanning=s.busy&&!s.editName&&(!!s.photo||s.step==='load');
- const top=t=>`<div class="cam-top"><button class="x" data-a="close" aria-label="Close">${ic('x',22)}</button><h2 id="sh-t">${t}</h2>${s.step==='res'&&!s.busy?`<button class="cam-re" data-a="scanagain">${ic('camera63',18)} Retake</button>`:'<span class="cam-sp"></span>'}</div>`;
- if(s.step==='cam')return top('Scan Meal')+`<video id="cam-v" playsinline muted autoplay aria-label="Back camera"></video><div class="cam-fr" id="cam-fr"><i class="beam" aria-hidden="true"></i><i class="cn" aria-hidden="true"></i></div>
+ if(s.step==='cam')return`<video id="cam-v" playsinline muted autoplay aria-label="Back camera"></video><div class="cam-fr" id="cam-fr"><i class="beam" aria-hidden="true"></i><i class="cn" aria-hidden="true"></i></div>
  <div class="cam-msg" id="cam-msg" role="status" hidden></div>${scanFiles(d)}
  <div class="cam-foot"><p class="cam-tip"><b>Take a photo</b>Put your whole meal inside the frame</p><div class="cam-btns"><button data-a="gallery63"><span>${ic('gallery63',24)}</span>Gallery</button><button class="shut" id="cam-shot" data-a="camshot" aria-label="Take photo" disabled><i></i></button><button data-a="scantype"><span>${ic('pencil',22)}</span>Type it</button></div><p class="cam-note">Google Gemini reads your photo. Keep faces and IDs out.</p></div>`;
- return`<div class="cam-pic ${scanning?'scanning':e||!s.busy?'done':''} ${s.wide?'wide':''}">${s.preview?`<img class="blur" src="${s.preview}" alt="" aria-hidden="true"><img class="shot" src="${s.preview}" alt="Your meal">`:`<div class="cam-ubi">${sisi('meal','big')}</div>`}${scanning?`<div class="cam-fr"><i class="beam" aria-hidden="true"></i><i class="cn" aria-hidden="true"></i></div><strong class="cam-stat" role="status"><i class="spin"></i>${esc(s.message)}</strong>`:''}</div>${top(scanning?'Scanning':'Your meal')}${scanFiles(d)}
+ return`<div class="cam-pic ${scanning?'scanning':e||!s.busy?'done':''} ${s.wide?'wide':''}">${s.preview?`<img class="blur" src="${s.preview}" alt="" aria-hidden="true"><img class="shot" src="${s.preview}" alt="Your meal">`:scanning?'':`<div class="cam-ubi">${sisi('meal','big')}</div>`}${scanning?`<div class="cam-fr"><i class="beam" aria-hidden="true"></i><i class="cn" aria-hidden="true"></i></div><strong class="cam-stat" role="status"><i class="spin"></i>${esc(s.message)}</strong>`:''}</div>${scanFiles(d)}
  ${scanning?'':`<div class="cam-gap" ${s.preview?'data-a="campeek" role="button" tabindex="0" aria-label="Show the full photo"':''}></div><div class="cam-res"><i class="grab" aria-hidden="true"></i>
  ${s.busy?`<p class="cam-wait" role="status"><i class="spin"></i>${esc(s.message)}</p>`:''}
  <section id="scan-estimate" ${e?'':'hidden'}>${e?`<h2>${esc(e.name)}</h2><p class="sm mut">${esc(e.description)}</p><p class="sm"><b>Portion:</b> ${esc(e.portion)}</p><div class="cam-k"><b>${nutritionNumber(e.kcal)}</b> kcal</div><div class="cam-n"><div><small>Carbs</small><b>${nutritionNumber(e.carbs)} g</b></div><div><small>Fat</small><b>${nutritionNumber(e.fat)} g</b></div><div><small>Protein</small><b>${nutritionNumber(e.protein)} g</b></div></div>`:''}</section>
@@ -2293,6 +2314,7 @@ function scanSheet(s){const e=s.estimate,d=s.busy?'disabled':'',scanning=s.busy&
 let camS=null,camFor=null;
 const camOff=()=>{camS?.getTracks().forEach(t=>t.stop());camS=null;camFor=null};
 function camSay(text,phone){const m=$('#cam-msg');if(!m)return;m.hidden=false;$('#cam-fr').classList.add('off');$('.cam-tip').hidden=true;m.innerHTML=`${ic('camera63',34)}<p>${text}</p>${phone?'<button class="btn" data-a="take63">Open phone camera</button>':''}<button class="btn s" data-a="gallery63">Choose from gallery</button>`}
+document.addEventListener('error',e=>{if(e.target.matches?.('.cam-pic img'))e.target.style.visibility='hidden'},true);
 async function camSync(){const scan=sheet?.t==='scan'&&sheet.step==='cam'&&!document.hidden?sheet:null;if(!scan)return camOff();
  const show=async()=>{const v=$('#cam-v');if(!v||!camS)return;if(v.srcObject!==camS)v.srcObject=camS;try{await v.play()}catch(e){}const b=$('#cam-shot');if(b)b.disabled=false};
  if(camFor===scan){if(camS)void show();return}
@@ -2308,7 +2330,7 @@ async function camShot(scan){const v=$('#cam-v');if(!camS||!v?.videoWidth||scan.
  const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.92));if(b&&sheet===scan&&scan.step==='cam')void selectScanPhoto(scan,b)}
 const mealSlotNow=()=>{const h=new Date().getHours();return h<11?0:h<16?1:h>=18&&h<22?2:3};
 
-const shv=()=>sheet.t==='scan'?`<div class="bk cam-bk"><div class="sheet cam ${sheet.seen?'':'open'} ${sheet.step==='cam'?'live':''}" role="dialog" aria-modal="true" aria-labelledby="sh-t">${scanSheet(sheet)}</div></div>`:`<div class="bk" data-a="bk"><div class="sheet ${sheet.seen?'':'open'}" role="dialog" aria-modal="true" aria-labelledby="sh-t"><i class="grab" aria-hidden="true"></i>${{meal:mealSheet,swap:swapSheet,log:logSheet,reminders:remindersSheet,how:howSheet,why:reasonInspector,budget:budgetSheet,achievement:achievementSheet,logs:loggedMealsSheet,gap:gapSheet,data:dataSheet,add:addSheet,weight:weightSheet,weights:weightsSheet,finish:finishSheet,manual:manualSheet,act:actSheet,sleep:sleepSheet,guide:guideSheet,hywater:hyWaterSheet}[sheet.t](sheet)}</div></div>`;
+const shv=()=>sheet.t==='scan'?`<div class="bk cam-bk" role="dialog" aria-modal="true" aria-labelledby="sh-t"><div class="sheet cam ${sheet.seen?'':'open'} ${sheet.step==='cam'?'live':''}">${scanSheet(sheet)}</div>${scanTop(sheet)}</div>`:`<div class="bk" data-a="bk"><div class="sheet ${sheet.seen?'':'open'}" role="dialog" aria-modal="true" aria-labelledby="sh-t"><i class="grab" aria-hidden="true"></i>${{meal:mealSheet,swap:swapSheet,log:logSheet,reminders:remindersSheet,how:howSheet,why:reasonInspector,budget:budgetSheet,achievement:achievementSheet,logs:loggedMealsSheet,gap:gapSheet,data:dataSheet,add:addSheet,weight:weightSheet,weights:weightsSheet,finish:finishSheet,manual:manualSheet,act:actSheet,sleep:sleepSheet,guide:guideSheet,hywater:hyWaterSheet}[sheet.t](sheet)}</div></div>`;
 /* What is on screen, how deep it is, and its class. Depth 0 has no back button. */
 const vRetry=()=>`<div class="full">${sisi('empty','big')}<h1 tabindex="-1">Couldn’t load your data</h1><p class="mut" role="alert">Your saved data is safe. Check your internet, then try again.</p><button class="btn" data-a="retryload">Try again</button><button class="lk" data-a="exit">Log out</button></div>`;
 const page=()=>({load:vLoad,retry:vRetry,auth:vAuth,welcome:vWel,wiz:vWiz,rev:vRev,ana:vAna,res:vRes,app:()=>({home:vHome,plan:vPlan,explore:vExp,prog:vProg,prof:vProf,active:vActive,sleep:vSleep,chat:vChat,hydro:vHydro,hydrohist:vHyHist,hydroset:vHySet}[tab])()}[V])();
@@ -3435,7 +3457,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  else if(a=='next'){
   errs=val(step,S.P);
   if(Object.keys(errs).length){R();$('#vw .er')?.scrollIntoView({block:'center'});return}
-  if(originalProfile&&step<4&&!oneEdit){step++;go('wiz')}else if(profileEdit){const was=originalProfile,food=!!S.plan&&!!was&&(['al','diet','dl','hn'].some(x=>!sameJ(was[x],S.P[x]))||planInputs(was)!==planInputs(S.P));if(!oneEdit)S.sample=false;originalProfile=null;profileEdit=false;oneEdit=false;if(food){budSkip=null;ownBudget()}save();if(food){gen();return}go('app','prof');toast('Saved')}
+  if(originalProfile&&step<4&&!oneEdit){step++;go('wiz')}else if(profileEdit){const was=originalProfile,food=!!S.plan&&!!was&&(['al','diet','dl','hn'].some(x=>!sameJ(was[x],S.P[x]))||planInputs(was)!==planInputs(S.P));if(!oneEdit)S.sample=false;originalProfile=null;profileEdit=false;oneEdit=false;if(food){budSkip=null;ownBudget();noteChange(was)}save();if(food){gen();return}go('app','prof');toast('Saved')}
   else if(reviewEdit){reviewEdit=false;save();go('rev')}
   else if(step<4){step++;S.setupStep=step;save();go('wiz')}
   else{S.setupStep=step;save();go('rev')}
@@ -3444,14 +3466,17 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  else if(a==='edit-all'){originalProfile=S.P;S.P=JSON.parse(JSON.stringify(originalProfile));profileEdit=true;reviewEdit=false;step=0;errs={};go('wiz')}
  else if(a=='profileedit'){sheet=null;originalProfile=S.P;S.P=JSON.parse(JSON.stringify(originalProfile));oneEdit=true;profileEdit=true;reviewEdit=false;step=+v;errs={};go('wiz')}
  else if(a=='edit'){sheet=null;reviewEdit=V=='rev'||V=='res';step=+v;errs={};go('wiz')}
- else if(a=='gen'){sheet=null;const m=missing();if(!m.length){ownBudget();gen()}else{originalProfile=S.P;S.P=JSON.parse(JSON.stringify(originalProfile));oneEdit=true;profileEdit=true;reviewEdit=false;step=m[0];errs=val(step,S.P);go('wiz')}}
+ else if(a=='gen'){sheet=null;CHG=null;const m=missing();if(!m.length){ownBudget();gen()}else{originalProfile=S.P;S.P=JSON.parse(JSON.stringify(originalProfile));oneEdit=true;profileEdit=true;reviewEdit=false;step=m[0];errs=val(step,S.P);go('wiz')}}
  else if(a=='setbudgen'){sheet=null;raiseBudget(+v);gen()}
  else if(a==='budback'){S.P.bud=+v;delete S.budWas;delete S.budBack;gen()}
  else if(a==='budkeep'){delete S.budWas;delete S.budBack;save();R();toast('Budget stays at '+rm(S.P.bud),'budget')}
  else if(a==='budskip'){budSkip=S.P.bud;R();toast('Budget stays at '+rm(S.P.bud),'budget')}
  else if(a=='goalbal'){S.P.goal='maintain';gen()}
  else if(a=='resedit'){resFrom==='rev'?go('rev'):go('app','prof')}
- else if(a=='done'){day=wd();go('app','home')}
+ else if(a==='keepold'&&CHG&&canKeep()){const o=CHG.old,P=JSON.parse(JSON.stringify(S.P)),T=targets(P);S.plan=PL={...o,P,tr:{...o.tr,T},mode:o.days.every(ids=>goalGap(mealStats(ids),T).every(g=>g===0))?'full':'partial'};CHG=null;day=wd();save();go('app','home');toast('Your old plan stays','plan')}
+ else if(a==='budlower'){S.P.bud=+v;delete S.budWas;delete S.budBack;save();gen()}
+ else if(a==='lowskip'){if(CHG)CHG.low=false;R();toast('Budget stays at '+rm(S.P.bud),'budget')}
+ else if(a=='done'){CHG=null;day=wd();go('app','home')}
  else if(a==='gap'){sheet={t:'gap',d:D};R()}
  else if(a==='data'){sheet={t:'data'};R()}
  else if(a==='newmeals'){const old=S.plan,n=freshPlan(true);if(!n)return toast('No other meals fit your budget and food rules.','empty');if(n.late)return toast('You get new meals tomorrow.','plan');if(n.only)return toast('Only these meals fit your budget and food rules.','empty');
@@ -3492,12 +3517,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
   if($('#whatif-budget').value!==sheet.value)return;
   const result=makeBudgetPreview(sheet.value);
   if(!result.plan?.days){sheet.preview=result;R();return}
-  S.P.bud=result.profile.bud;delete S.budWas;delete S.budBack;S.plan=result.plan;PL=result.plan;day=wd();save();go('app','plan');toast('Plan updated','plan');
+  S.P.bud=result.profile.bud;delete S.budWas;delete S.budBack;S.plan=PL=keepEaten(result.plan);day=wd();save();go('app','plan');toast('Plan updated','plan');
  }
  else if(a==='scanopen'&&scanConfigured()){sheet={t:'scan',step:'cam',slot:mealSlotNow(),cost:'',name:'',estimate:null,busy:false};R()}
  else if(a==='camshot'&&sheet?.t==='scan'){t.disabled=true;void camShot(sheet)}
  else if(a==='scantype'&&sheet?.t==='scan'){sheet.step='res';sheet.editName=true;R();$('#scan-name')?.focus({preventScroll:true})}
- else if(a==='scanagain'&&sheet?.t==='scan'&&!sheet.busy){Object.assign(sheet,{step:'cam',photo:null,preview:'',estimate:null,name:'',message:'',editName:false,sure:''});R()}
+ else if(a==='scanagain'&&sheet?.t==='scan'&&!sheet.busy){Object.assign(sheet,{step:'cam',photo:null,preview:'',estimate:null,name:'',message:'',editName:false,sure:''});$('#sh .sheet').scrollTop=0;R()}
  else if(a==='campeek'&&sheet?.t==='scan'){$('#sh .cam').classList.toggle('peek')}
  else if((a==='take63'||a==='gallery63')&&sheet?.t==='scan'&&!sheet.busy){$(a==='take63'?'#scan-file':'#scan-upload').click()}
  else if(a==='scanrun'&&sheet?.t==='scan'){void analyzeScan(sheet)}
@@ -3632,7 +3657,7 @@ async function boot(u){
  }
  if(raw!==null&&!presenting)setBase(raw);
  S=okState(d)?d:freshS();
- for(const p of[S.P,S.plan?.P])if(p)delete p.gt; /* the old Describe box is gone */
+ for(const p of[S.P,S.plan?.P])if(p){delete p.gt;if(p.gen==='self')p.gen='skip'} /* the old Self-describe used the same calories */
  S.P.goal=currentGoal(S.P.goal);if(!S.P.name)S.P.name=u.displayName||signupName||'';signupName='';reviewEdit=false;errs={};step=Number.isInteger(S.setupStep)&&S.setupStep>=0&&S.setupStep<=4?S.setupStep:0;PL=S.plan;V=S.plan?'app':'wiz';tab='home';day=wd();dayOn=today();syncAt=Date.now();document.documentElement.dataset.theme=S.theme||'';
  if(own||fail)save();if(!safePlan())return remindersReady();const redo=!!S.plan?.days&&!S.plan.tr?.hc&&HNa(S.P).some(x=>x!=='meds')&&!missing().length;if(redo&&!replan())return remindersReady();const nw=newWeek();R();remindersReady();if(nw&&!redo)toast('New meals for this week.','plan');if(redo)toast('New meal plan made for your health notes')}
 /* After midnight, show the new day without waiting for a tap */
