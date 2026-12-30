@@ -389,6 +389,8 @@ body{min-height:var(--full);background:linear-gradient(#f1e8fa calc(env(safe-are
 .cam-view{position:absolute;left:50%;top:var(--vt,0px);width:min(100%,520px);height:var(--vh,100%);transform:translateX(-50%)}
 /* behind the keyboard: the panel's own colour, never the dark page */
 :root.kb .cam-bk.done .cam-view::after{content:"";position:absolute;left:0;right:0;top:100%;height:100vh;background:var(--card)}
+/* Ubi stands on the purple card, like on Today and Progress */
+.week-page .week-heading,.explore-page .explore-heading{margin-bottom:-10px}.week-heading>.sp,.explore-heading>.sp{align-self:end}.week-heading>.sp img,.explore-heading>.sp img{object-position:bottom}
 .lgp{display:block;justify-self:start;font-style:normal;font-size:13px;font-weight:700;color:var(--pri)}
 .sheet.cam{position:absolute;inset:0;width:100%;height:100%;max-height:none!important;border-radius:0;padding:0!important;gap:0;display:block;background:#1B0F2E;color:#fff;overflow:hidden}
 .cam-top{position:absolute;z-index:8;top:0;left:0;width:100%;transform:translateZ(0);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px 26px;background:linear-gradient(#1B0F2Ecc,#1B0F2E00);pointer-events:none}.cam-top>*{pointer-events:auto}
